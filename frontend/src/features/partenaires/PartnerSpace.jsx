@@ -37,13 +37,13 @@ export default function PartnerSpace() {
   const accountName = useAuth().user.name.toLowerCase();
   const own = associations.find(item => item.name.toLowerCase() === accountName);
   const [currentId, setCurrentId] = useState((own || associations[0]).id);
-  const [view, setView] = useState('bilan');
+  const [view, setView] = useState('impact');
   const association = associations.find(item => item.id === currentId);
   const state = partners.find(partner => partner.id === currentId) || { id: currentId };
   const conflicts = slotConflicts(association, events, TODAY);
   return <div className="partner-space">
     <header className="landing-hero"><p className="eyebrow">ESPACE ASSOCIATIONS</p><h1>{heroes[view][0]}</h1><p>{heroes[view][1]}</p></header>
-    <div className="site-tabs" role="tablist" aria-label="Rubrique">{[['bilan', 'Notre bilan du mois'], ['impact', 'Mesures d’impact'], ['agenda', 'Agenda commun']].map(([id, label]) => <button key={id} className="chip" role="tab" aria-selected={view === id} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>)}</div>
+    <div className="site-tabs" role="tablist" aria-label="Rubrique">{[['impact', 'Mesures d’impact'], ['bilan', 'Notre bilan du mois'], ['agenda', 'Agenda commun']].map(([id, label]) => <button key={id} className="chip" role="tab" aria-selected={view === id} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>)}</div>
     {view === 'bilan' && <PartnerBilan />}
     {view === 'impact' && <PartnerImpact />}
     {view === 'agenda' && !own && <div className="site-tabs" role="tablist" aria-label="Association">{associations.map(item => <button key={item.id} className="chip" role="tab" aria-pressed={item.id === currentId} onClick={() => setCurrentId(item.id)}>{item.name}</button>)}</div>}
