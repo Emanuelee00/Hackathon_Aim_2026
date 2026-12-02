@@ -1,5 +1,6 @@
 // The history of the invoices issued (backend/features/equipe/quotes/history): read, add, mark paid, import the team's
 // « Facturation » workbook, and what the page counts from it.
+import { useEffect, useState } from 'react';
 import { toBody } from '../accounting/accounting.js';
 
 async function call(path, options = {}) {
@@ -18,9 +19,10 @@ export const saveEntry = entry => call(`/${encodeURIComponent(entry.number)}`, {
 export const removeEntry = number => call(`/${encodeURIComponent(number)}`, { method: 'DELETE' });
 
 // An invoice just downloaded, as the history keeps it; its payment, if already known, stays as it was.
-export const keepInvoice = (doc, email = '') => saveEntry({ ...toBody('facture', doc), email });
+export const keepInvoice = (doc, email = '') => { clientsRequest = null; return saveEntry({ ...toBody('facture', doc), email }); };
 
 export function importHistory(file) {
+  clientsRequest = null;
   const body = new FormData();
   body.append('file', file);
   return call('/import', { method: 'POST', body });
@@ -47,4 +49,29 @@ export function filterEntries(entries, { year, query, status }) {
     && (!text || `${entry.number} ${entry.name} ${entry.nature}`.toLocaleLowerCase('fr').includes(text))
     && (status !== 'due' || leftToPay(entry) > 0)
     && (status !== 'paid' || (entry.paid && !isCredit(entry))));
+}
+
+// The clients already invoiced, the latest details first: typed again, their address and e-mail come back.
+export function clientsOf(entries) {
+  const byName = new Map();
+  [...entries].sort((a, b) => b.date.localeCompare(a.date)).forEach(({ name, address, postal_code, city, email }) => {
+    const key = name.trim().toLocaleLowerCase('fr');
+    const known = byName.get(key);
+    if (!known) byName.set(key, { name, address, postal_code, city, email });
+    else if (!known.email && email) known.email = email;
+  });
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+}
+
+export const findClient = (clients, name) => clients.find(client => client.name.trim().toLocaleLowerCase('fr') === String(name).trim().toLocaleLowerCase('fr'));
+
+// Read once per page: the history gives the clients to suggest in the quote, invoice and e-mail fields.
+let clientsRequest = null;
+export function useKnownClients() {
+  const [clients, setClients] = useState([]);
+  useEffect(() => {
+    clientsRequest ||= loadHistory().then(clientsOf, () => { clientsRequest = null; return []; });
+    clientsRequest.then(setClients);
+  }, []);
+  return clients;
 }

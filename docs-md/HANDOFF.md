@@ -1,17 +1,44 @@
 # Handoff — Chez Marthe
 
-Aggiornato il **25 novembre 2026**. È il punto di partenza di ogni nuova sessione: dice dove siamo,
+Aggiornato il **2 dicembre 2026** (§0; il resto è del 25 novembre). È il punto di partenza di ogni nuova sessione: dice dove siamo,
 cosa è stato deciso e perché, e cosa resta da fare. Ordine di lettura: questo file → `docs-md/Guide.md`
 (regole di lavoro) → `docs-md/TODO.md` (backlog, in francese) → `deploy/README.md` (server).
 `docs-md/CONTESTO_SESSIONE.md` è la versione precedente (16/11): utile per la storia, superata per lo stato.
 
 > Il repo è **pubblico**. Qui non vanno mai password, chiavi, token, `deploy/.env` o `deploy/secrets/`.
 
+## 0. Lavoro in corso, non ancora in `main` (02/12/2026)
+
+Due branch, uno sopra l'altro, **non pushati e non in produzione**: si uniscono a `main` in quest'ordine,
+`impact` poi `factures` (`factures` parte da `impact` perché il database locale ha già la migrazione `0004`).
+`make check` verde su entrambi. Prima di andare in produzione: OK dell'utente, poi la procedura di §2.1 (la migrazione parte da sola).
+
+- **`impact`**: occhio per mostrare la password al login; **« Mesures d'impact »** (`features/equipe/impact/`, front e back):
+  ogni associazione vede e compila il proprio foglio del file dell'équipe « Mesures d'impact_Tableau à renseigner.xlsx »
+  (valori di partenza in `seed.json`), come i tavoli dei Financements (import/export Excel, colonne e righe da
+  aggiungere, spostare, eliminare); i numeri degli indicatori sono **per mese** (`row["2026-11"]`, un mese alla volta
+  sulla pagina, una colonna per mese in Excel; i Février–Mai delle Sistas messi nel 2026, da confermare). Pagina équipe:
+  tutti i fogli, « Totaux du lieu » (totali scelti dall'équipe: per ogni struttura la riga che conta, o per HAS/JUST le
+  donne presenti nel mese dalle date), Excel con un foglio per struttura. **Strutture**: `features/structures/` (le 6 fisse
+  + quelle create dall'équipe, un documento ciascuna); approvando un'associazione l'équipe sceglie o crea la sua struttura
+  (`users.structure`, migrazione `0004`); i vecchi account restano trovati per nome. Code review del branch fatta, 10 punti corretti.
+- **`factures`**: **« Historique des factures »** (`features/equipe/quotes/history/`): import del foglio « Factures » del file
+  dell'équipe `Facturation.xlsx`, filtri, « à encaisser », PDF di nuovo, export Excel; al download di una fattura la pagina
+  chiede se aggiungerla. Un documento per fattura (`invoices/<numero>`): i dati dei clienti stanno **solo nel database**;
+  `Facturation*.xlsx` è in `.gitignore` (repo pubblico). Numeri come nel file (`FA-2026-021`, `DE-…`, `AV-…`): **importare il
+  file prima di fare nuove fatture**, se no il sito riparte da 001. Clienti già fatturati suggeriti mentre si scrive il nome
+  (indirizzo compilato) o l'e-mail. Tariffe del foglio « listes » aggiunte (prezzi in conflitto: scelti quelli fatturati, da
+  confermare). `invoicing/routes.py` (483 righe) diviso in `docx`, `pdf`, `numbers`, `mail`, `models`, `routes`.
+- **In attesa dell'utente**: conferma dei prezzi e dell'anno delle Sistas; tenere o no « Notre bilan du mois »; totali
+  d'impatto nel file Excel; proposte fatture non fatte (avoir dallo storico, duplicare una fattura per il mese dopo).
+- **Pulizia locale in sospeso**: tag `archivio/design-locale` (non pushato), stash di `CONTESTO_SESSIONE.md`, cartelle non
+  tracciate `web/`, `page/`, `design/`, `.vercel/`, e gli xlsx nella root (non vanno mai committati).
+
 ## 1. Stato al 25/11/2026
 
 | Cosa | Stato |
 | --- | --- |
-| `main` su GitHub | contiene tutto il lavoro: refactor `main2` + le sessioni del 25/11 (§4). È l'unico branch. |
+| `main` su GitHub | contiene tutto il lavoro: refactor `main2` + le sessioni del 25/11 (§4). In locale anche `impact` e `factures` (§0). |
 | VM di produzione (Google Cloud, IP `34.155.50.2`) | **aggiornata il 25/11/2026** al nuovo `main` (refactor incluso), 2 worker avviati, dati intatti. Backup del giorno in `~/backup-2026-11-25.sql.gz` e `~/config-2026-11-25.tgz` (solo sulla VM); immagine di ritorno `deploy-app:precedente`; codice di ritorno: tag `main-prima-refactor-2026-11`. Accesso da questo PC: `ssh marthe`. Nessun dominio punta ancora alla VM. |
 | `chezmarthe.org` (DNS su IONOS) | **online sulla VM dal 25/11/2026**: `@` `A` → `34.155.50.2`, `www` e i 4 spazi `CNAME` → `chezmarthe.org` (un solo IP da cambiare al cambio di server), HTTPS Caddy, `www.` e `*.34-155-50-2.sslip.io` (indirizzi provvisori di prima) rimandano a `chezmarthe.org`. `bilan.` non esiste: diventerà `/bilan`. Email intatte. Record prima/dopo e ritorno a Odoo: `docs-md/DNS-chezmarthe-org.md`. |
 | Trascrivi (`trascrivi.chezmarthe.org`, **altra app**, aggiunta il 01/12/2026) | l'app di trascrizione del proprietario (repo `app_trascrivi`) gira sulla stessa VM ma **separata** da marthe: cartella `~/trascrivi`, progetto compose `trascrivi`, immagine e dati suoi, nessuna porta pubblicata. Entra nella rete `deploy_default` e il nostro Caddy le manda solo `trascrivi.chezmarthe.org` (l'ultimo blocco di `deploy/Caddyfile`, commit `80cb54f`). Il Caddyfile è montato nel container: per cambiarlo a mano sulla VM si aggiunge (mai `sed -i`, che crea un file nuovo che Caddy non vede) e poi `docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile`. DNS IONOS: `trascrivi` `CNAME` → `chezmarthe.org`. Prima della modifica: backup `~/marthe-2026-12-01-2048.sql.gz`, `deploy-app:precedente`, copia del Caddyfile in `~/Caddyfile.backup-*`. Fermare o cancellare Trascrivi non tocca marthe; togliere il blocco dal Caddyfile lo stacca da internet. |
@@ -114,6 +141,8 @@ docs-md/             Guide, TODO, HANDOFF, TECH_DEBT, business plan, QR, PDF deg
 - **Ciclo tra package** `equipe` ↔ `public`/`sharing` (in `TECH_DEBT.md`): rimedio, spostare `french_date` in `core/`.
 - **Copie Excel automatiche dei finanziatori** (`excel-sauvegarde/`) dentro il container: si perdono a ogni ricostruzione; la fonte resta il sito.
 - **Backup automatico del database** fuori dalla VM: non esiste ancora (prima voce di `TODO.md`).
+- **`make_pdf`** (`quotes/invoicing/pdf.py`): una sola funzione di ~160 righe (la Guide chiede ~25): da dividere per blocchi
+  della pagina (intestazione, cliente, tabella, totali, condizioni).
 - `/api/bilans` leggibile da ogni account connesso: voluto, ognuno vede solo i bilans che lo riguardano; l'export Excel è solo équipe.
 
 ## 7. Come verificare un cambiamento (cosa ha funzionato)

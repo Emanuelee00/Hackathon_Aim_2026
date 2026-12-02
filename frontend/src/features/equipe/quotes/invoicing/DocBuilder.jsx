@@ -4,6 +4,8 @@ import { blankDoc, checkDoc, docTotals, euros, newId, toNumber } from '../accoun
 import DocPreview from './DocPreview.jsx';
 import { downloadDoc, suggestNumber } from './documentsApi.js';
 import AddToHistory from '../history/AddToHistory.jsx';
+import ClientList from '../history/ClientList.jsx';
+import { findClient, useKnownClients } from '../history/history.js';
 import PriceManager from './PriceManager.jsx';
 import { designationOf } from './priceList.js';
 
@@ -31,6 +33,13 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
   const [downloaded, setDownloaded] = useState(null);
   const lastLine = useRef(null);
   const set = (name, value) => setDoc(current => ({ ...current, [name]: value }));
+  const clients = useKnownClients();
+  // A client already invoiced: its address fills the fields still empty, its e-mail goes to the history.
+  const setName = name => {
+    const known = findClient(clients, name);
+    setDoc(current => ({ ...current, name, ...(known && Object.fromEntries(['address', 'postal_code', 'city'].filter(key => !current[key]).map(key => [key, known[key]]))) }));
+  };
+  const clientEmail = email || findClient(clients, doc.name)?.email || '';
   const setLine = (id, name, value) => setDoc(current => ({ ...current, lines: current.lines.map(line => line.id === id ? { ...line, [name]: value } : line) }));
 
   const { lines: priced, total, deposit, due } = useMemo(() => docTotals(kind, doc), [kind, doc]);
@@ -71,7 +80,7 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
       {error && <p className="doc-error" role="alert">{error}</p>}
       <div className="doc-actions">{downloads}{children}</div>
     </div>
-    {downloaded && <AddToHistory doc={downloaded} email={email} onClose={() => setDownloaded(null)} />}
+    {downloaded && <AddToHistory doc={downloaded} email={clientEmail} onClose={() => setDownloaded(null)} />}
   </div>;
 
   const label = kind === 'devis' ? 'devis' : 'facture';
@@ -82,7 +91,7 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
         <div className="doc-grid">
           <label className="field"><span>{kind === 'devis' ? 'Numéro du devis' : 'Numéro de la facture'} *</span><input value={doc.number} onChange={event => set('number', event.target.value)} /></label>
           <label className="field"><span>Date *</span><input type="date" value={doc.date} onChange={event => set('date', event.target.value)} /></label>
-          <label className="field doc-wide"><span>Nom du client *</span><input value={doc.name} onChange={event => set('name', event.target.value)} placeholder="Association, entreprise ou personne" /></label>
+          <label className="field doc-wide"><span>Nom du client *</span><input value={doc.name} list={`clients-${kind}`} onChange={event => setName(event.target.value)} placeholder="Association, entreprise ou personne" /><ClientList id={`clients-${kind}`} clients={clients} field="name" /></label>
           <label className="field doc-wide"><span>Adresse</span><input value={doc.address} onChange={event => set('address', event.target.value)} /></label>
           <label className="field"><span>Code postal</span><input value={doc.postal_code} onChange={event => set('postal_code', event.target.value)} /></label>
           <label className="field"><span>Ville</span><input value={doc.city} onChange={event => set('city', event.target.value)} /></label>
@@ -135,6 +144,6 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
         </div>
       </div>
     </aside>
-    {downloaded && <AddToHistory doc={downloaded} email={email} onClose={() => setDownloaded(null)} />}
+    {downloaded && <AddToHistory doc={downloaded} email={clientEmail} onClose={() => setDownloaded(null)} />}
   </div>;
 }

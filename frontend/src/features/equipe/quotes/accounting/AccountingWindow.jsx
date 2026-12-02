@@ -4,6 +4,8 @@ import { spaceById } from '../../../../shared/data/spaces.js';
 import { dateLabel } from '../../../../shared/lib/format.js';
 import { checkDoc, describe, invoiceFromQuote, locked, quoteFromEvent, today } from './accounting.js';
 import DocBuilder from '../invoicing/DocBuilder.jsx';
+import ClientList from '../history/ClientList.jsx';
+import { useKnownClients } from '../history/history.js';
 import { sendDoc, takeNumber, usePriceList } from '../invoicing/documentsApi.js';
 import '../quotes.css';
 
@@ -23,6 +25,7 @@ function DocumentStep({ kind, entry, event, prices, onUpdate, notify, mailReady,
   const [doc, setDoc] = useState(entry.doc);
   const [panel, setPanel] = useState('');
   const [to, setTo] = useState(entry.sentTo || event.email || '');
+  const clients = useKnownClients();
   const [who, setWho] = useState(entry.acceptedBy || event.organizer || '');
   const [when, setWhen] = useState(today());
   const [busy, setBusy] = useState(false);
@@ -84,7 +87,7 @@ function DocumentStep({ kind, entry, event, prices, onUpdate, notify, mailReady,
   return <div className="account-step">
     <p className={`account-status status-${entry.status}`}>{describe(kind, entry)}{!readOnly && <small> · enregistré automatiquement</small>}</p>
     {panel === 'send' && <form className="account-form" onSubmit={send}>
-      <label className="field"><span>Adresse e-mail du client *</span><input type="email" required value={to} onChange={change => setTo(change.target.value)} placeholder="client@exemple.org" /></label>
+      <label className="field"><span>Adresse e-mail du client *</span><input type="email" required list="account-emails" value={to} onChange={change => setTo(change.target.value)} placeholder="client@exemple.org" /><ClientList id="account-emails" clients={clients} field="email" /></label>
       <button className="button button-dark" disabled={busy}>{busy ? 'Envoi…' : `Envoyer ${isQuote ? 'le devis' : 'la facture'} en PDF`}</button>
       <p className="doc-note">{mailReady === false ? 'L’envoi des e-mails n’est pas encore branché sur le serveur : ce bouton fonctionnera dès qu’il le sera. En attendant, téléchargez le PDF.' : 'Le texte de l’e-mail se modifie dans la page Messages (« Factures et devis »).'}</p>
       {error && <p className="doc-error" role="alert">{error}</p>}
