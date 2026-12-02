@@ -59,6 +59,12 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
     setDoc(current => ({ ...current, lines: [...current.lines, { id: newId(), source: '', designation: '', quantity: '1', unit_price: '' }] }));
     setTimeout(() => lastLine.current?.focus(), 50);
   };
+  // A discount: in euros (a line below zero) or in % of the other lines.
+  const addDiscount = percent => {
+    setError('');
+    setDoc(current => ({ ...current, lines: [...current.lines, { id: newId(), source: '', designation: percent ? 'Remise 10 %' : 'Remise', quantity: '1', unit_price: '', ...(percent ? { percent: '10' } : { discount: true }) }] }));
+    setTimeout(() => lastLine.current?.focus(), 50);
+  };
   const step = (id, delta) => setDoc(current => ({ ...current, lines: current.lines.map(line => line.id === id ? { ...line, quantity: String(Math.max(1, toNumber(line.quantity) + delta)) } : line) }));
   const remove = id => setDoc(current => ({ ...current, lines: current.lines.filter(line => line.id !== id) }));
 
@@ -111,7 +117,7 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
                 <em>{item.price === 0 ? 'gratuit' : euros(item.price)}</em>
               </button>)}</div>
             </div>)}
-            <div className="price-group"><b>Autre prestation</b><div className="price-chips"><button type="button" className="price-chip" onClick={addFree}><span>Ligne libre</span><em>+ ligne</em></button></div></div></div>
+            <div className="price-group"><b>Autre prestation</b><div className="price-chips"><button type="button" className="price-chip" onClick={addFree}><span>Ligne libre</span><em>prix à écrire</em></button><button type="button" className="price-chip" onClick={() => addDiscount(false)}><span>Remise en €</span><em>− montant</em></button><button type="button" className="price-chip" onClick={() => addDiscount(true)}><span>Remise en %</span><em>− %</em></button></div><p className="doc-note">Une prestation offerte : prix à 0 (écrivez « offert » dans la désignation).</p></div></div>
           </>}
 
         <div className="doc-lines2">
@@ -123,7 +129,9 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
               <input aria-label="Quantité" inputMode="decimal" value={line.quantity} onChange={event => setLine(line.id, 'quantity', event.target.value)} />
               <button type="button" onClick={() => step(line.id, 1)} aria-label="Plus">+</button>
             </div>
-            <label className="line-price"><input aria-label="Prix unitaire HT" inputMode="decimal" value={line.unit_price} onChange={event => setLine(line.id, 'unit_price', event.target.value)} placeholder="0,00" />€</label>
+            {line.percent !== undefined
+              ? <label className="line-price"><input aria-label="Remise en pourcentage" inputMode="decimal" value={line.percent} onChange={event => setLine(line.id, 'percent', event.target.value)} />%</label>
+              : <label className="line-price"><input aria-label="Prix unitaire HT" inputMode="decimal" value={line.unit_price} onChange={event => setLine(line.id, 'unit_price', event.target.value)} placeholder="0,00" />€</label>}
             <strong className="line-total">{euros(line.lineTotal)}</strong>
             <button type="button" className="line-remove" onClick={() => remove(line.id)} aria-label="Retirer cette ligne">×</button>
           </div>)}

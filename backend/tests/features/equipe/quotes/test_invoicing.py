@@ -245,3 +245,19 @@ def test_resend_gets_the_pdf_as_an_attachment(monkeypatch):
     assert "340,50\xa0€" in payload["text"]
     assert payload["attachments"][0]["filename"] == "Devis 2026-014.pdf"
     assert base64.b64decode(payload["attachments"][0]["content"]).startswith(b"%PDF")
+
+
+def test_a_discount_line_is_taken_off_but_never_below_zero():
+    discount = {"designation": "Remise", "quantity": 1, "unit_price": -100}
+    document = modeles.Document.model_validate(
+        {**BODY, "lines": [*BODY["lines"], discount]}
+    )
+    assert modeles.totals(document)["total"] == 34050 - 10000
+    too_much = {**discount, "unit_price": -1000}
+    try:
+        modeles.Document.model_validate({**BODY, "lines": [*BODY["lines"], too_much]})
+    except ValueError as problem:
+        assert "remise" in str(problem)
+    else:
+        raise AssertionError("a discount above the total was accepted")
+    assert modeles.make_pdf("facture", document)[:4] == b"%PDF"

@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from features.accounts.models import User
 from features.accounts.sessions import team_member
@@ -39,7 +39,8 @@ class Line(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     designation: Text = Field(min_length=1)
     quantity: float = Field(gt=0, le=1_000_000)
-    unit_price: float = Field(ge=0, le=100_000_000)
+    # Below zero: a discount (« Remise », « Geste commercial »); a benefit offered is at 0.
+    unit_price: float = Field(ge=-100_000_000, le=100_000_000)
 
 
 class Document(BaseModel):
@@ -53,6 +54,12 @@ class Document(BaseModel):
     nature: Text = ""
     lines: list[Line] = Field(min_length=1, max_length=30)
     deposit: float = Field(default=0, ge=0, le=100_000_000)  # invoice only
+
+    @model_validator(mode="after")
+    def discounts_within_total(self) -> Document:
+        if sum(line.quantity * line.unit_price for line in self.lines) < 0:
+            raise ValueError("La remise dépasse le total du document.")
+        return self
 
 
 def cents(value: float) -> int:

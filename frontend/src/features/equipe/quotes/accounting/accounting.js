@@ -13,10 +13,12 @@ export const newId = () => `l${Date.now()}-${counter++}`;
 export const blankDoc = (number = '') => ({ number, date: today(), name: '', address: '', postal_code: '', city: '', nature: '', lines: [], deposit: '' });
 
 // Les lignes avec leur total, et les totaux du document (en centimes pour ne pas perdre d'argent en route).
+// A discount (line.discount: an amount taken off; line.percent: that share of the other lines, recomputed as they change).
 export function docTotals(kind, doc) {
+  const base = doc.lines.filter(line => !line.percent && !line.discount).reduce((sum, line) => sum + toNumber(line.quantity) * toNumber(line.unit_price), 0);
   const lines = doc.lines.map(line => {
-    const quantity = toNumber(line.quantity);
-    const price = toNumber(line.unit_price);
+    const quantity = line.percent ? 1 : toNumber(line.quantity);
+    const price = line.percent ? -Math.round(base * toNumber(line.percent)) / 100 : line.discount ? -Math.abs(toNumber(line.unit_price)) : toNumber(line.unit_price);
     return { ...line, price, lineTotal: Math.round(quantity * price * 100) / 100 };
   });
   const total = Math.round(lines.reduce((sum, line) => sum + line.lineTotal * 100, 0)) / 100;

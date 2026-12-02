@@ -56,3 +56,13 @@ test('what can still be changed, and the request waits for the accepted quote', 
   assert.equal(locked('facture', { status: 'issued' }), true);
   assert.equal(describe('facture', undefined), 'Pas encore de facture');
 });
+
+test('a discount comes off the total: an amount, or a share of the other lines', () => {
+  const doc = { lines: [
+    { designation: 'Salle', quantity: '2', unit_price: '150' },
+    { designation: 'Remise', quantity: '1', unit_price: '50', discount: true },
+    { designation: 'Remise 10 %', quantity: '1', unit_price: '', percent: '10' },
+  ], deposit: '' };
+  assert.equal(docTotals('devis', doc).total, 220);
+  assert.deepEqual(toBody('devis', { ...doc, number: 'DE-2026-011', date: '2026-12-02', name: 'X', address: '', postal_code: '', city: '', nature: '' }).lines.map(line => line.unit_price), [150, -50, -30]);
+});
