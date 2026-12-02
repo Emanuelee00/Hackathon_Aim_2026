@@ -7,11 +7,16 @@ cosa è stato deciso e perché, e cosa resta da fare. Ordine di lettura: questo 
 
 > Il repo è **pubblico**. Qui non vanno mai password, chiavi, token, `deploy/.env` o `deploy/secrets/`.
 
-## 0. Lavoro in corso, non ancora in `main` (02/12/2026)
+## 0. In produzione dal 02/12/2026: Mesures d'impact, storico fatture e devis, schede clienti
 
-Due branch, uno sopra l'altro, **non pushati e non in produzione**: si uniscono a `main` in quest'ordine,
-`impact` poi `factures` (`factures` parte da `impact` perché il database locale ha già la migrazione `0004`).
-`make check` verde su entrambi. Prima di andare in produzione: OK dell'utente, poi la procedura di §2.1 (la migrazione parte da sola).
+**Aggiornamento del 02/12/2026 (fatto, su richiesta dell'utente)**: `impact` e `factures` uniti in `main` (fast-forward,
+`97b2b4f`), VM aggiornata e verificata (app avviata, migrazione `0004` applicata, sito e spazi 200, Trascrivi intatta).
+Storico importato in produzione da `deploy/secrets/Facturation.xlsx`: 21 fatture, 10 devis, 17 schede clienti; prossimi
+numeri `FA-2026-021` e `DE-2026-011`.
+**Per tornare indietro**: codice = tag `main-prima-impact-2026-12-02` (`779fd49`); immagine = `deploy-app:prima-impact-2026-12-02`
+(anche `deploy-app:precedente`); database = `~/backup-2026-12-02-1314.sql.gz`; configurazione = `~/config-2026-12-02-1314.tgz`
+(`.env`, `secrets/`, `Caddyfile`, `docker-compose.yml`). Copia dei due file sul PC: `~/backups-chezmarthe/`.
+I branch `impact` e `factures` sono ora uguali a `main` (si possono cancellare).
 
 - **`impact`**: occhio per mostrare la password al login; **« Mesures d'impact »** (`features/equipe/impact/`, front e back):
   ogni associazione vede e compila il proprio foglio del file dell'équipe « Mesures d'impact_Tableau à renseigner.xlsx »
@@ -38,10 +43,9 @@ Due branch, uno sopra l'altro, **non pushati e non in produzione**: si uniscono 
   **Import automatico**: con `FACTURATION_FILE` (in locale `make dev`/`make run` puntano al `Facturation.xlsx` della root; sul
   server `deploy/secrets/Facturation.xlsx`, vedi `deploy/README.md`) lo storico vuoto si riempie da solo, una volta.
   « Télécharger (Excel) » dà una nuova copia nello stesso formato del file dell'équipe (onglets Factures e Devis), reimportabile.
-- **`Facturation.xlsx` è già sulla VM** (02/12/2026, `~/marthe/deploy/secrets/`, impronta verificata, produzione non toccata).
-  **Al prossimo aggiornamento della VM** (dopo l'OK e il merge in `main`): **prima il backup** (database + `tar` di `deploy/.env`
-  e `deploy/secrets/`, procedura in `deploy/README.md` § « Historique des factures et devis »), poi `git pull` e
-  `docker compose up -d --build`; aprire Factures et devis › Historique e controllare che proponga `FA-2026-021`.
+- **`Facturation.xlsx` è sulla VM** (`~/marthe/deploy/secrets/`) ed è stato importato il 02/12/2026 (una volta sola).
+  **Ad ogni aggiornamento della VM: prima il backup** (database + `tar` di `deploy/.env` e `deploy/secrets/` + tag
+  dell'immagine), procedura in `deploy/README.md` § « Historique des factures et devis ».
 - **In attesa dell'utente**: conferma dei prezzi e dell'anno delle Sistas; tenere o no « Notre bilan du mois »; totali
   d'impatto nel file Excel; proposte fatture non fatte (avoir dallo storico, duplicare una fattura per il mese dopo).
 - **Pulizia locale in sospeso**: tag `archivio/design-locale` (non pushato), stash di `CONTESTO_SESSIONE.md`, cartelle non
@@ -51,7 +55,7 @@ Due branch, uno sopra l'altro, **non pushati e non in produzione**: si uniscono 
 
 | Cosa | Stato |
 | --- | --- |
-| `main` su GitHub | contiene tutto il lavoro: refactor `main2` + le sessioni del 25/11 (§4). In locale anche `impact` e `factures` (§0). |
+| `main` su GitHub | contiene tutto il lavoro, compresi Mesures d'impact, storico fatture/devis e schede clienti (§0, in produzione dal 02/12/2026). |
 | VM di produzione (Google Cloud, IP `34.155.50.2`) | **aggiornata il 25/11/2026** al nuovo `main` (refactor incluso), 2 worker avviati, dati intatti. Backup del giorno in `~/backup-2026-11-25.sql.gz` e `~/config-2026-11-25.tgz` (solo sulla VM); immagine di ritorno `deploy-app:precedente`; codice di ritorno: tag `main-prima-refactor-2026-11`. Accesso da questo PC: `ssh marthe`. Nessun dominio punta ancora alla VM. |
 | `chezmarthe.org` (DNS su IONOS) | **online sulla VM dal 25/11/2026**: `@` `A` → `34.155.50.2`, `www` e i 4 spazi `CNAME` → `chezmarthe.org` (un solo IP da cambiare al cambio di server), HTTPS Caddy, `www.` e `*.34-155-50-2.sslip.io` (indirizzi provvisori di prima) rimandano a `chezmarthe.org`. `bilan.` non esiste: diventerà `/bilan`. Email intatte. Record prima/dopo e ritorno a Odoo: `docs-md/DNS-chezmarthe-org.md`. |
 | Trascrivi (`trascrivi.chezmarthe.org`, **altra app**, aggiunta il 01/12/2026) | l'app di trascrizione del proprietario (repo `app_trascrivi`) gira sulla stessa VM ma **separata** da marthe: cartella `~/trascrivi`, progetto compose `trascrivi`, immagine e dati suoi, nessuna porta pubblicata. Entra nella rete `deploy_default` e il nostro Caddy le manda solo `trascrivi.chezmarthe.org` (l'ultimo blocco di `deploy/Caddyfile`, commit `80cb54f`). Il Caddyfile è montato nel container: per cambiarlo a mano sulla VM si aggiunge (mai `sed -i`, che crea un file nuovo che Caddy non vede) e poi `docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile`. DNS IONOS: `trascrivi` `CNAME` → `chezmarthe.org`. Prima della modifica: backup `~/marthe-2026-12-01-2048.sql.gz`, `deploy-app:precedente`, copia del Caddyfile in `~/Caddyfile.backup-*`. Fermare o cancellare Trascrivi non tocca marthe; togliere il blocco dal Caddyfile lo stacca da internet. |

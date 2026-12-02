@@ -189,8 +189,8 @@ Pour la brancher :
 Le fichier de l'équipe `Facturation.xlsx` contient les noms et adresses e-mail des clients : il ne va **jamais** dans Git
 (le dépôt est public). Pour que le site l'importe tout seul la première fois :
 
-**État au 02/12/2026 : le fichier est déjà sur la VM** (`~/marthe/deploy/secrets/Facturation.xlsx`, copié depuis le poste
-de travail, empreinte vérifiée). Il sera importé quand le code des branches `impact` et `factures` sera en production.
+**État au 02/12/2026 : fait.** Le fichier est sur la VM (`~/marthe/deploy/secrets/Facturation.xlsx`) et a été importé
+le jour de la mise à jour (21 factures, 10 devis, 17 fiches clients). Les étapes ci-dessous servent de modèle.
 
 1. (Fait le 02/12/2026.) Depuis le poste de travail : `scp Facturation.xlsx marthe:~/marthe/deploy/secrets/Facturation.xlsx`.
 2. **Avant la mise à jour, une sauvegarde** (la base et les fichiers hors Git, dont ce classeur) :
