@@ -1,4 +1,5 @@
-"""The « Factures » and « Devis » sheets of the team's « Facturation » workbook to history entries, and back to Excel."""
+"""The team's « Facturation » workbook (sheets « Factures » and « Devis ») to history entries, and back: the file
+downloaded has the same sheets and columns, so it can be imported again (as the funding tracker)."""
 
 import datetime as dt
 from io import BytesIO
@@ -6,9 +7,20 @@ from io import BytesIO
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill
 
-LINES = 4  # « Prestation 1 » … « Prestation 4 »
-# The column of the numbers says what a sheet holds.
+# The column of the numbers says what a sheet holds; the sheet's name, when the file is written.
 NUMBERS = {"N° FA": "facture", "N° DE": "devis"}
+SHEETS = {"facture": ("Factures", "N° FA"), "devis": ("Devis", "N° DE")}
+CLIENT = [
+    "Date",
+    "Nom",
+    "Adresse",
+    "Code postal",
+    "Ville",
+    "Adresse mail",
+    "Nature prestation",
+]
+SLOTS = 4  # the workbook offers « Prestation 1 » … « Prestation 4 »; more when a document has more lines
+YES_NO = {"TRUE": True, "VRAI": True, "FALSE": False, "FAUX": False}
 
 
 def _text(value: object) -> str:
@@ -23,8 +35,7 @@ def _flag(value: object) -> bool | None:
     """TRUE / FALSE, or « SO » (sans objet): no deposit to pay."""
     if isinstance(value, bool):
         return value
-    text = _text(value).upper()
-    return {"TRUE": True, "VRAI": True, "FALSE": False, "FAUX": False}.get(text)
+    return YES_NO.get(_text(value).upper())
 
 
 def _number(value: object) -> float:
@@ -34,13 +45,9 @@ def _number(value: object) -> float:
         return 0.0
 
 
-def _entry(row: dict, column: str) -> dict | None:
-    number = _text(row.get(column))
-    when = row.get("Date")
-    if not number or not isinstance(when, dt.datetime | dt.date):
-        return None
-    lines = []
-    for n in range(1, LINES + 1):
+def _lines(row: dict) -> list[dict]:
+    lines, n = [], 1
+    while f"Prestation {n}" in row:
         designation = _text(row.get(f"Prestation {n}"))
         quantity = _number(row.get(f"Qté {n}"))
         if designation and quantity > 0:
@@ -48,6 +55,16 @@ def _entry(row: dict, column: str) -> dict | None:
             lines.append(
                 {"designation": designation, "quantity": quantity, "unit_price": price}
             )
+        n += 1
+    return lines
+
+
+def _entry(row: dict, column: str) -> dict | None:
+    """A line with a number and a date; a number kept ready (no date) is not a document yet."""
+    number = _text(row.get(column))
+    when = row.get("Date")
+    if not number or not isinstance(when, dt.datetime | dt.date):
+        return None
     return {
         "number": number,
         "date": (when.date() if isinstance(when, dt.datetime) else when).isoformat(),
@@ -57,8 +74,9 @@ def _entry(row: dict, column: str) -> dict | None:
         "city": _text(row.get("Ville")),
         "email": _text(row.get("Adresse mail")),
         "nature": _text(row.get("Nature prestation")),
-        "lines": lines,
+        "lines": _lines(row),
         "deposit": _number(row.get("Acompte versé")),
+        "quote": _text(row.get("Devis associé")),
         "sent": bool(_flag(row.get("Envoi"))),
         "deposit_paid": _flag(row.get("Paiement acompte")),
         "paid": bool(_flag(row.get("Paiement solde"))),
@@ -85,56 +103,83 @@ def total(entry: dict) -> float:
     )
 
 
-# The columns of the file for the accountant, with their widths.
-COLUMNS = [
-    ("N°", 14),
-    ("Date", 12),
-    ("Client", 32),
-    ("Nature prestation", 48),
-    ("Total HT", 12),
-    ("Acompte versé", 14),
-    ("Reste à payer", 14),
-    ("Envoyée", 10),
-    ("Payée", 10),
-]
+def _heading(kind: str, slots: int) -> list[str]:
+    lines = [
+        f"{name} {n}"
+        for n in range(1, slots + 1)
+        for name in ("Prestation", "Qté", "Prix unit.", "Total")
+    ]
+    money = ["Acompte versé", "Total HT à payer"] if kind == "facture" else []
+    follow = (
+        ["Envoi", "Paiement acompte", "Paiement solde", "Devis associé"]
+        if kind == "facture"
+        else ["Envoi"]
+    )
+    return [SHEETS[kind][1], *CLIENT, *lines, "Total HT", *money, *follow]
 
 
-def _line(entry: dict) -> list:
+def _row(kind: str, entry: dict, slots: int) -> list:
     amount = total(entry)
-    left = 0 if entry["paid"] else round(amount - entry["deposit"], 2)
-    yes = {True: "oui", False: "non"}
-    return [
+    lines = [
+        value
+        for line in entry["lines"]
+        for value in (
+            line["designation"],
+            line["quantity"],
+            line["unit_price"],
+            round(line["quantity"] * line["unit_price"], 2),
+        )
+    ]
+    lines += [None] * (slots * 4 - len(lines))
+    client = [
+        entry["name"],
+        entry["address"],
+        entry["postal_code"],
+        entry["city"],
+        entry.get("email", ""),
+        entry["nature"],
+    ]
+    row = [
         entry["number"],
         dt.date.fromisoformat(entry["date"]),
-        entry["name"],
-        entry["nature"],
+        *client,
+        *lines,
         amount,
-        entry["deposit"],
-        left,
-        yes[entry["sent"]],
-        yes[entry["paid"]],
     ]
+    if kind == "devis":
+        return [*row, bool(entry.get("sent"))]
+    paid_deposit = "SO" if entry.get("deposit_paid") is None else entry["deposit_paid"]
+    due = round(amount - entry.get("deposit", 0), 2)
+    follow = [
+        bool(entry.get("sent")),
+        paid_deposit,
+        bool(entry.get("paid")),
+        entry.get("quote", ""),
+    ]
+    return [*row, entry.get("deposit", 0), due, *follow]
 
 
-# A quote has no payment: its file stops at the total.
-SHOWN = {"facture": len(COLUMNS), "devis": 5}
-
-
-def write_documents(entries: list[dict], kind: str) -> bytes:
-    """One line per invoice (as « Tableau FA », with what is still to collect) or per quote."""
-    columns = COLUMNS[: SHOWN[kind]]
-    book = Workbook()
-    page = book.active
-    page.title = "Factures" if kind == "facture" else "Devis"
-    page.append([name for name, _ in columns])
-    for cell, (_, width) in zip(page[1], columns, strict=True):
+def _sheet(book: Workbook, kind: str, entries: list[dict]) -> None:
+    page = book.create_sheet(SHEETS[kind][0])
+    slots = max([SLOTS, *(len(e["lines"]) for e in entries)])
+    page.append(_heading(kind, slots))
+    for cell in page[1]:
         cell.font = Font(bold=True, color="FFFFFF")
         cell.fill = PatternFill("solid", fgColor="6B2C7E")
-        page.column_dimensions[cell.column_letter].width = width
     for entry in entries:
-        page.append(_line(entry)[: SHOWN[kind]])
+        page.append(_row(kind, entry, slots))
         page.cell(page.max_row, 2).number_format = "DD/MM/YYYY"
-    page.freeze_panes = "A2"
+    for letter, width in (("A", 14), ("B", 12), ("C", 30), ("D", 30), ("I", 36)):
+        page.column_dimensions[letter].width = width
+    page.freeze_panes = "B2"
+
+
+def write_documents(documents: dict[str, list[dict]]) -> bytes:
+    """The workbook as the team's « Facturation »: a sheet « Factures », a sheet « Devis »."""
+    book = Workbook()
+    book.remove(book.active)
+    for kind in SHEETS:
+        _sheet(book, kind, documents.get(kind, []))
     output = BytesIO()
     book.save(output)
     return output.getvalue()

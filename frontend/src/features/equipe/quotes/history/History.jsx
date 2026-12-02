@@ -83,7 +83,7 @@ export default function History() {
       <input type="search" value={filters.query} onChange={set('query')} placeholder="Client, numéro…" aria-label="Rechercher" />
       <span className="history-files"><input ref={fileInput} type="file" accept=".xlsx" hidden onChange={importFile} />
         <button type="button" className="button button-quiet button-small" onClick={() => fileInput.current.click()}><Icon name="file" size={16} />Importer depuis Excel</button>
-        <a className="button button-quiet button-small" href={`/api/historique/${kind}/excel`}><Icon name="download" size={16} />Exporter (Excel)</a></span>
+        <a className="button button-quiet button-small" href="/api/historique/excel" title="Une nouvelle copie du fichier « Facturation » (onglets Factures et Devis), à réimporter si besoin"><Icon name="download" size={16} />Télécharger (Excel)</a></span>
     </div>
     {message && <p className="notice" role="status">{message}</p>}
     {!entries ? <p className="doc-hint">Chargement…</p> : <>

@@ -14,7 +14,9 @@ export OPENAI_MODEL
 endif
 
 # The backend as uvicorn starts it everywhere (see Guide.md, entry point).
-SERVER := uv run uvicorn main:app --app-dir backend
+# The team's « Facturation » workbook (never in Git): imported by itself into an empty invoice history.
+FACTURATION_FILE ?= $(CURDIR)/Facturation.xlsx
+SERVER := FACTURATION_FILE="$(FACTURATION_FILE)" uv run uvicorn main:app --app-dir backend
 OLLAMA_MODELS_LIST := qwen2.5:0.5b qwen2.5:3b
 
 .DEFAULT_GOAL := help

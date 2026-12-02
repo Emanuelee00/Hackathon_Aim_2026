@@ -183,3 +183,14 @@ Pour la brancher :
 2. Dans `deploy/.env`, renseigner `GOOGLE_CALENDAR_ID` (l'identifiant du calendrier partagé avec le compte de service).
 3. `docker compose up -d` : seul le conteneur de l'app est recréé.
 4. Contrôle : `curl -s https://<le site>/api/programmation` doit répondre avec des évènements (`"events": [...]`).
+
+## Historique des factures et devis (fichier « Facturation »)
+
+Le fichier de l'équipe `Facturation.xlsx` contient les noms et adresses e-mail des clients : il ne va **jamais** dans Git
+(le dépôt est public). Pour que le site l'importe tout seul la première fois :
+
+1. Depuis le poste de travail : `scp Facturation.xlsx marthe:~/marthe/deploy/secrets/Facturation.xlsx`.
+2. Sur la VM : `cd ~/marthe/deploy && docker compose up -d` (la variable `FACTURATION_FILE` est déjà dans `docker-compose.yml`).
+3. À la première ouverture de « Factures et devis › Historique », les factures, les devis et les fiches clients sont importés,
+   une seule fois (un historique déjà rempli n'est pas touché). Ensuite : « Importer depuis Excel » pour en ajouter,
+   « Télécharger (Excel) » pour une nouvelle copie au même format, réimportable.

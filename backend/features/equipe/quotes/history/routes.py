@@ -2,6 +2,9 @@
 "invoices/<number>"), team only. Each is linked to its client's card (clients/). Client names and e-mails live in the
 database, never in the repository."""
 
+import datetime as dt
+import os
+from pathlib import Path
 from typing import Annotated
 from urllib.parse import quote
 from zipfile import BadZipFile
@@ -19,9 +22,12 @@ from .excel import read_documents, write_documents
 
 router = APIRouter(prefix="/api/historique")
 FOLDERS = {"devis": "quotes/", "facture": "invoices/"}
-NAMES = {"devis": "Devis", "facture": "Factures"}
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 FLAGS = {"sent": False, "paid": False, "deposit_paid": None}
+# The team's workbook, imported by itself the first time the history is read while empty. It holds client names and
+# e-mails: never in Git. On the server: deploy/secrets/Facturation.xlsx (docker-compose.yml); on a computer: the path
+# given to `make dev` / `make run` (the file at the root of the project).
+SEEDED = "historique-import-initial"
 
 
 class Entry(Document):
@@ -71,8 +77,34 @@ def keep(kind: str, entry: Entry) -> dict:
     return saved
 
 
+def seed_once() -> None:
+    """Imports the team's workbook once, if it is there and the history is still empty."""
+    path = Path(os.getenv("FACTURATION_FILE", ""))
+    if store.load_document(SEEDED) is not None or not path.is_file():
+        return
+    if not any(store.list_keys(folder) for folder in FOLDERS.values()):
+        found = read_documents(path.read_bytes())
+        for kind, rows in found.items():
+            _import(kind, rows)
+    store.save_document(SEEDED, [path.name])
+
+
+@router.get("/excel")
+def export(_: Team) -> Response:
+    """A new copy of the workbook, as the team's « Facturation »: it can be imported again."""
+    today = dt.datetime.now(dt.UTC).date().isoformat()
+    name = quote(f"Facturation - Chez Marthe - {today}.xlsx")
+    content = write_documents({kind: entries(kind) for kind in FOLDERS})
+    return Response(
+        content,
+        media_type=XLSX,
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"},
+    )
+
+
 @router.get("/{kind}")
 def read(kind: str, _: Team) -> list[dict]:
+    seed_once()
     return entries(kind)
 
 
@@ -122,13 +154,3 @@ async def import_file(file: UploadFile, _: Team) -> dict:
             "Aucune facture (« N° FA ») ni aucun devis (« N° DE ») dans ce fichier.",
         )
     return {kind: _import(kind, rows) for kind, rows in found.items()}
-
-
-@router.get("/{kind}/excel")
-def export(kind: str, _: Team) -> Response:
-    name = quote(f"Historique - {NAMES.get(kind, '')} - Chez Marthe.xlsx")
-    return Response(
-        write_documents(entries(kind), kind),
-        media_type=XLSX,
-        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"},
-    )

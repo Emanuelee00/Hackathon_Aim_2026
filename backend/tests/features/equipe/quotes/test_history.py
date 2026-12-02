@@ -194,24 +194,52 @@ def test_an_invoice_downloaded_again_keeps_its_payment(client_as):
     assert len(client.get("/api/historique/facture").json()) == 2
 
 
-def test_the_history_goes_to_excel_with_what_is_left_to_collect(client_as):
+def test_the_file_downloaded_is_the_teams_workbook_and_reads_back(client_as):
     client, _ = imported(client_as)
-    page = load_workbook(
-        BytesIO(client.get("/api/historique/facture/excel").content)
-    ).active
-    rows = list(page.iter_rows(min_row=2, values_only=True))
-    assert [r[0] for r in rows] == ["FA-2026-001", "FA-2026-002", "AV-2026-01"]
-    assert rows[1][6] == 140 and rows[0][6] == 0
-    quotes = load_workbook(
-        BytesIO(client.get("/api/historique/devis/excel").content)
-    ).active
-    assert [c.value for c in quotes[1]] == [
-        "N°",
-        "Date",
-        "Client",
-        "Nature prestation",
-        "Total HT",
+    content = client.get("/api/historique/excel").content
+    assert load_workbook(BytesIO(content)).sheetnames == ["Factures", "Devis"]
+    before = read_documents(workbook())
+    again = read_documents(content)
+    assert again["facture"] == before["facture"]
+    assert [q["number"] for q in again["devis"]] == ["DE-2026-001", "DE-2026-003"]
+    # A document with more lines than the workbook's four, and a discount, come back whole.
+    many = {
+        **before["facture"][0],
+        "number": "FA-2026-009",
+        "lines": [
+            {"designation": f"L{n}", "quantity": 1.0, "unit_price": 10.0}
+            for n in range(6)
+        ],
+    }
+    many["lines"].append({"designation": "Remise", "quantity": 1.0, "unit_price": -5.0})
+    assert (
+        client.put("/api/historique/facture/FA-2026-009", json=many).status_code == 200
+    )
+    [back] = [
+        e
+        for e in read_documents(client.get("/api/historique/excel").content)["facture"]
+        if e["number"] == "FA-2026-009"
     ]
+    assert back["lines"] == many["lines"]
+
+
+def test_the_teams_workbook_is_imported_by_itself_once(
+    client_as, tmp_path, monkeypatch
+):
+    path = tmp_path / "Facturation.xlsx"
+    path.write_bytes(workbook())
+    monkeypatch.setenv("FACTURATION_FILE", str(path))
+    client = team(client_as)
+    assert len(client.get("/api/historique/facture").json()) == 3
+    assert len(client.get("/api/historique/devis").json()) == 2
+    client.delete("/api/historique/facture/FA-2026-001")
+    # Read again, nothing comes back: the file is imported only once.
+    assert len(client.get("/api/historique/facture").json()) == 2
+
+
+def test_without_the_workbook_the_history_starts_empty(client_as, monkeypatch):
+    monkeypatch.setenv("FACTURATION_FILE", "/nulle/part.xlsx")
+    assert team(client_as).get("/api/historique/facture").json() == []
 
 
 def test_a_client_card_is_edited_but_never_doubled(client_as):
