@@ -26,4 +26,5 @@
 @import '../features/auth/auth.css';
 @import '../features/chatbot/chatbot.css';
 @import '../features/equipe/questions/questions.css';
+@import '../features/equipe/access/access.css';
 @import './responsive.css';

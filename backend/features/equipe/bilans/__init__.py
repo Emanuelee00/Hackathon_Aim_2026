@@ -3,7 +3,6 @@
 from .excel import workbook
 from .routes import router
 from .schema import (
-    BY_ID,
     COMMON,
     KEY,
     MAX_NUMBER,
@@ -12,6 +11,8 @@ from .schema import (
     MONTHS,
     STRUCTURES,
     XLSX,
+    all_structures,
+    by_id,
     clean_answers,
     entries,
     own_structure,
@@ -22,7 +23,6 @@ from .schema import (
 )
 
 __all__ = [
-    "BY_ID",
     "COMMON",
     "KEY",
     "MAX_NUMBER",
@@ -31,6 +31,8 @@ __all__ = [
     "MONTHS",
     "STRUCTURES",
     "XLSX",
+    "all_structures",
+    "by_id",
     "clean_answers",
     "entries",
     "own_structure",

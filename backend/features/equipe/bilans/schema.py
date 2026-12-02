@@ -6,6 +6,7 @@ from typing import Any
 from core import store
 from fastapi import HTTPException
 
+from features import structures
 from features.accounts.models import User
 
 KEY = "bilans"
@@ -94,11 +95,10 @@ COMMON = [
     },
 ]
 
-STRUCTURES: list[dict[str, Any]] = [
+# The questions of each fixed structure (names and accounts: features/structures).
+_OWN: list[dict[str, Any]] = [
     {
         "id": "chez-marthe",
-        "name": "Chez Marthe",
-        "accounts": (),
         "sections": [
             {
                 "title": "Gouvernance et pilotage",
@@ -140,8 +140,6 @@ STRUCTURES: list[dict[str, Any]] = [
     },
     {
         "id": "has",
-        "name": "Habitat Alternatif Social (HAS)",
-        "accounts": ("has", "habitat alternatif social"),
         "sections": [
             {
                 "title": "Hébergement (des nombres, jamais de noms)",
@@ -174,8 +172,6 @@ STRUCTURES: list[dict[str, Any]] = [
     },
     {
         "id": "just",
-        "name": "JUST",
-        "accounts": ("just",),
         "sections": [
             {
                 "title": "Hébergement des étudiantes (des nombres, jamais de noms)",
@@ -195,8 +191,6 @@ STRUCTURES: list[dict[str, Any]] = [
     },
     {
         "id": "sista4good",
-        "name": "Sista4good (les Sistas)",
-        "accounts": ("sista4good", "sister4good", "les sistas"),
         "sections": [
             {
                 "title": "Activités dans la chapelle",
@@ -224,8 +218,6 @@ STRUCTURES: list[dict[str, Any]] = [
     },
     {
         "id": "cantines",
-        "name": "Les Petites Cantines",
-        "accounts": ("les petites cantines", "petites cantines"),
         "sections": [
             {
                 "title": "La cantine",
@@ -243,8 +235,6 @@ STRUCTURES: list[dict[str, Any]] = [
     },
     {
         "id": "benenova",
-        "name": "Bénénova",
-        "accounts": ("benenova", "bénénova"),
         "sections": [
             {
                 "title": "Le bénévolat",
@@ -260,7 +250,20 @@ STRUCTURES: list[dict[str, Any]] = [
         ],
     },
 ]
-BY_ID = {structure["id"]: structure for structure in STRUCTURES}
+SECTIONS = {structure["id"]: structure["sections"] for structure in _OWN}
+# The fixed structures with their questions; one the team adds has the common questions only.
+STRUCTURES = [{**s, "sections": SECTIONS[s["id"]]} for s in structures.FIXED]
+
+
+def all_structures() -> list[dict]:
+    return [
+        {**s, "sections": SECTIONS.get(s["id"], [])}
+        for s in structures.all_structures()
+    ]
+
+
+def by_id(structure_id: str) -> dict | None:
+    return next((s for s in all_structures() if s["id"] == structure_id), None)
 
 
 def sections(structure: dict) -> list[dict]:
@@ -272,16 +275,15 @@ def questions(structure: dict) -> dict[str, dict]:
 
 
 def own_structure(user: User) -> str | None:
-    """Une association se connecte avec un compte au nom de sa structure."""
-    name = user.name.strip().casefold()
-    return next((s["id"] for s in STRUCTURES if name in s["accounts"]), None)
+    """The structure the team linked the account to (or, for older accounts, the one of its name)."""
+    return structures.find(user.structure, user.name)
 
 
 def visible(user: User) -> list[dict]:
     if user.role == "equipe":
-        return STRUCTURES
+        return all_structures()
     own = own_structure(user) if user.role == "partenaires" else None
-    return [BY_ID[own]] if own else []
+    return [s for s in all_structures() if s["id"] == own]
 
 
 def public(structure: dict) -> dict:

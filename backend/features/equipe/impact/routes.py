@@ -17,15 +17,15 @@ from pydantic import BaseModel, Field
 
 from features.accounts.models import User
 from features.accounts.sessions import current_user, team_member
-from features.equipe.bilans import BY_ID as STRUCTURES
-from features.equipe.bilans import XLSX, own_structure, visible
+from features.equipe.bilans import XLSX, all_structures, by_id, own_structure, visible
 
 from .workbook import CHOICES, read_book, write_book
 
 router = APIRouter(prefix="/api/impact")
 Account = Annotated[User, Depends(current_user)]
 # The tables of each structure as written in its sheet of « Mesures d'impact_Tableau à renseigner.xlsx »
-# (read with workbook.read_sheet), values included.
+# (read with workbook.read_sheet), values included; "_modele" is for a structure the team adds (the Petites
+# Cantines' sheet, its questions made general).
 SEED: dict[str, list[dict]] = json.loads(
     (Path(__file__).parent / "seed.json").read_text(encoding="utf-8")
 )
@@ -59,11 +59,18 @@ def _key(structure_id: str, table_id: str) -> str:
     return f"impact/{structure_id}/{table_id}"
 
 
+def _start(structure_id: str) -> list[dict]:
+    if structure_id in SEED:
+        return SEED[structure_id]
+    name = by_id(structure_id)["name"]  # type: ignore[index]
+    return [{**table, "title": name.upper()} for table in SEED["_modele"]]
+
+
 def tables(structure_id: str) -> list[dict]:
     """The structure's tables, as last saved, or as in the workbook."""
     return [
         store.load_document(_key(structure_id, table["id"])) or table  # type: ignore[misc]
-        for table in SEED.get(structure_id, [])
+        for table in _start(structure_id)
     ]
 
 
@@ -74,14 +81,14 @@ def clean(table: Table) -> dict:
 
 
 def _allowed(user: User, structure_id: str) -> dict:
-    structure = STRUCTURES.get(structure_id)
+    structure = by_id(structure_id)
     if not structure or structure not in visible(user):
         raise HTTPException(403, "Ces tableaux ne sont pas ceux de votre structure.")
     return structure
 
 
 def _sheet_title(structure_id: str) -> str:
-    return SHEETS.get(structure_id, (STRUCTURES[structure_id]["name"],))[0]
+    return SHEETS.get(structure_id, (by_id(structure_id)["name"],))[0]  # type: ignore[index]
 
 
 def _excel(content: bytes, name: str) -> Response:
@@ -106,9 +113,7 @@ def read(user: Account) -> dict:
 @router.put("/{structure_id}/{table_id}")
 def save(structure_id: str, table_id: str, user: Account, table: Table) -> dict:
     _allowed(user, structure_id)
-    if table.id != table_id or table_id not in {
-        t["id"] for t in SEED.get(structure_id, [])
-    }:
+    if table.id != table_id or table_id not in {t["id"] for t in _start(structure_id)}:
         raise HTTPException(404, "Tableau inconnu.")
     cleaned = clean(table)
     store.save_document(_key(structure_id, table_id), cleaned)  # type: ignore[arg-type]
@@ -125,7 +130,10 @@ async def import_file(structure_id: str, file: UploadFile, user: Account) -> dic
         raise HTTPException(
             422, "Ce fichier n’est pas un Excel (.xlsx) lisible."
         ) from exc
-    names = {n.casefold() for n in SHEETS.get(structure_id, ())}
+    names = {
+        n.casefold()
+        for n in (*SHEETS.get(structure_id, ()), _sheet_title(structure_id))
+    }
     found = next((t for title, t in book.items() if title.casefold() in names), None)
     if found is None and len(book) == 1:
         found = next(iter(book.values()))
@@ -133,7 +141,7 @@ async def import_file(structure_id: str, file: UploadFile, user: Account) -> dic
         raise HTTPException(
             422, f"Aucun onglet « {_sheet_title(structure_id)} » dans ce fichier."
         )
-    known = [t["id"] for t in SEED.get(structure_id, [])]
+    known = [t["id"] for t in _start(structure_id)]
     return {"tables": [t for t in found if t["id"] in known]}
 
 
@@ -152,5 +160,5 @@ def export(
 @router.get("/excel")
 def export_all(_: Annotated[User, Depends(team_member)]) -> Response:
     """The whole workbook: every structure's sheet, as the team's file."""
-    sheets = [(_sheet_title(s), tables(s)) for s in STRUCTURES if SEED.get(s)]
+    sheets = [(_sheet_title(s["id"]), tables(s["id"])) for s in all_structures()]
     return _excel(write_book(sheets), "Mesures d'impact - toutes les structures.xlsx")

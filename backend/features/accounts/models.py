@@ -24,6 +24,8 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(20))
     password_hash: Mapped[str] = mapped_column(String(255))
     status: Mapped[str] = mapped_column(String(10), default="active")
+    # Association accounts: the structure the team linked them to (features/structures).
+    structure: Mapped[str | None] = mapped_column(String(40), default=None)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
@@ -61,3 +63,14 @@ class UserOut(BaseModel):
 
 class AccountRequest(UserOut):
     created_at: datetime
+    # For an association: its structure if the team already knows it, else the one its name suggests.
+    structure: str | None = None
+
+
+class Approval(BaseModel):
+    """For an association: an existing structure, or the name of a new one."""
+
+    structure: str | None = Field(default=None, max_length=40)
+    new_structure: str | None = Field(
+        default=None, alias="newStructure", min_length=1, max_length=120
+    )

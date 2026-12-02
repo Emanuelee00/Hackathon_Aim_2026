@@ -5,11 +5,12 @@ from io import BytesIO
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 
-from .schema import COMMON, MONTHS, STRUCTURES, sections
+from .schema import COMMON, MONTHS, all_structures, sections
 
 
 def workbook(year: int, saved: list[dict]) -> bytes:
     """Une feuille « Indicateurs communs » (l'année, par structure) puis une feuille par structure (une colonne par mois)."""
+    shown = all_structures()
     book = Workbook()
     head = Font(bold=True, color="FFFFFF")
     fill = PatternFill("solid", fgColor="6B2C7E")
@@ -22,22 +23,22 @@ def workbook(year: int, saved: list[dict]) -> bytes:
     numbers = [
         q for section in COMMON for q in section["questions"] if q["type"] == "number"
     ]
-    summary.append([f"Année {year}", *(s["name"] for s in STRUCTURES), "Total"])
+    summary.append([f"Année {year}", *(s["name"] for s in shown), "Total"])
     for question in numbers:
         values = [
             sum(by_key.get((s["id"], m), {}).get(question["id"], 0) for m in months)
-            for s in STRUCTURES
+            for s in shown
         ]
         summary.append([question["label"], *values, sum(values)])
     summary.append([])
     summary.append(
         [
             "Bilans remplis (mois)",
-            *(sum((s["id"], m) in by_key for m in months) for s in STRUCTURES),
+            *(sum((s["id"], m) in by_key for m in months) for s in shown),
         ]
     )
 
-    for structure in STRUCTURES:
+    for structure in shown:
         page = book.create_sheet(
             structure["name"][:31].replace("(", "").replace(")", "")
         )

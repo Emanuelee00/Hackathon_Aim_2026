@@ -49,6 +49,7 @@ def test_every_structure_starts_with_its_sheet_of_the_workbook():
         "sista4good",
         "cantines",
         "benenova",
+        "_modele",
     }
     sistas = SEED["sista4good"][0]
     assert [c["label"] for c in sistas["columns"]][:4] == [

@@ -1,15 +1,18 @@
 from typing import Annotated
 
 from core.db import get_session
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Body, Cookie, Depends, HTTPException, Request, Response
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+
+from features import structures
 
 from .models import (
     OPEN_SIGNUP,
     REQUEST_SIGNUP,
     AccountRequest,
+    Approval,
     Credentials,
     Registration,
     User,
@@ -78,7 +81,18 @@ def me(user: Annotated[User, Depends(current_user)]) -> UserOut:
 @router.get("/requests")
 def list_requests(db: Db, _: Team) -> list[AccountRequest]:
     query = select(User).where(User.status == "pending").order_by(User.created_at)
-    return db.scalars(query).all()
+    return [
+        AccountRequest.model_validate(user).model_copy(
+            update={"structure": structures.find(user.structure, user.name)}
+        )
+        for user in db.scalars(query)
+    ]
+
+
+@router.get("/structures")
+def list_structures(_: Team) -> list[dict]:
+    """The structures an association account can be linked to."""
+    return [{"id": s["id"], "name": s["name"]} for s in structures.all_structures()]
 
 
 def _pending(db: Session, user_id: int) -> User:
@@ -88,9 +102,25 @@ def _pending(db: Session, user_id: int) -> User:
     return user
 
 
+def _structure(choice: Approval) -> str:
+    """An association is linked to a structure the team picks, or creates for it."""
+    if choice.new_structure:
+        return structures.add(choice.new_structure)["id"]
+    if structures.get(choice.structure):
+        return choice.structure  # type: ignore[return-value]
+    raise HTTPException(422, "Choisissez la structure de cette association.")
+
+
 @router.post("/requests/{user_id}/approve")
-def approve_request(user_id: int, db: Db, _: Team) -> UserOut:
+def approve_request(
+    user_id: int,
+    db: Db,
+    _: Team,
+    choice: Annotated[Approval, Body()] = Approval(),  # noqa: B008
+) -> UserOut:
     user = _pending(db, user_id)
+    if user.role == "partenaires":
+        user.structure = _structure(choice)
     user.status = "active"
     db.commit()
     return UserOut.model_validate(user)

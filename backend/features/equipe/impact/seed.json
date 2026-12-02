@@ -1421,5 +1421,194 @@
    ],
    "id": "t1"
   }
+ ],
+ "_modele": [
+  {
+   "title": "MODÈLE",
+   "columns": [
+    {
+     "key": "c0",
+     "label": "Indicateur",
+     "kind": "text",
+     "width": 304
+    },
+    {
+     "key": "c1",
+     "label": "Choix",
+     "kind": "choice",
+     "width": 304
+    },
+    {
+     "key": "c2",
+     "label": "Commentaire libre",
+     "kind": "text",
+     "width": 84
+    }
+   ],
+   "rows": [
+    {
+     "c0": "Votre activité",
+     "kind": "part",
+     "id": "modele-0"
+    },
+    {
+     "c0": "Nombre d'ouvertures cette semaine :",
+     "id": "modele-1"
+    },
+    {
+     "c0": "Nombre total de personnes accueillies :",
+     "id": "modele-2"
+    },
+    {
+     "c0": "Moyenne par ouverture :",
+     "id": "modele-3"
+    },
+    {
+     "c0": "Nouveaux participants :",
+     "id": "modele-4"
+    },
+    {
+     "c0": "Leurs motivations à venir",
+     "id": "modele-5"
+    },
+    {
+     "c0": "Comment elles vous ont connu·e·s",
+     "id": "modele-6"
+    },
+    {
+     "c0": "Moments marquants / retours :",
+     "id": "modele-7"
+    },
+    {
+     "c0": "Vie de voisinage & passages spontanés",
+     "kind": "part",
+     "id": "modele-8"
+    },
+    {
+     "c0": "Nombre estimé de voisins passés :",
+     "id": "modele-9"
+    },
+    {
+     "c0": "Nature des échanges / visites :",
+     "id": "modele-10"
+    },
+    {
+     "c0": "Nouvelles connexions ou opportunités :",
+     "id": "modele-11"
+    },
+    {
+     "c0": "Interaction avec les dames",
+     "kind": "part",
+     "id": "modele-12"
+    },
+    {
+     "c0": "Nombre de dames étant passé",
+     "id": "modele-13"
+    },
+    {
+     "c0": "Nombre de dames ayant participé à une activité",
+     "id": "modele-14"
+    },
+    {
+     "c0": "Observation qualitative libre, observations de changements ? Faits marquants ? Observation ou constat à valoriser ?",
+     "id": "modele-16"
+    },
+    {
+     "c0": "Connexion avec les autres associations présentes dans le lieu",
+     "kind": "part",
+     "id": "modele-17"
+    },
+    {
+     "c0": "Fréquence de contact avec une ou plusieurs autres associaitons présentes Chez Marthe (nombre de rencontre hébdomadaires)",
+     "id": "modele-18"
+    },
+    {
+     "c0": "Nature des échanges / rencontres",
+     "id": "modele-19"
+    },
+    {
+     "c0": "Nombre de personne que vous orientez vers l'une des associations présentes chez Marthe",
+     "id": "modele-20"
+    },
+    {
+     "c0": "Nombre de personnes qui vous sont orientées par l'une des associations présentes",
+     "id": "modele-21"
+    },
+    {
+     "c0": "Autre donnée intéressante à renseigner",
+     "kind": "part",
+     "id": "modele-22"
+    },
+    {
+     "c0": "Préciser",
+     "id": "modele-23"
+    },
+    {
+     "c0": "Préciser",
+     "id": "modele-24"
+    },
+    {
+     "c0": "Préciser",
+     "id": "modele-25"
+    },
+    {
+     "c0": "Préciser",
+     "id": "modele-26"
+    },
+    {
+     "c0": "Ce qui s'est passé cette semaine (récit libre)",
+     "kind": "part",
+     "id": "modele-27"
+    },
+    {
+     "c0": "Décrire en quelques lignes la vie du lieu : ambiance, dynamiques, surprises, difficultés, réussites.",
+     "id": "modele-28"
+    },
+    {
+     "c0": "Apprentissages & points d'attention",
+     "kind": "part",
+     "id": "modele-29"
+    },
+    {
+     "c0": "Ce qui fonctionne bien :",
+     "id": "modele-30"
+    },
+    {
+     "c0": "Ce qui est à améliorer :",
+     "id": "modele-31"
+    },
+    {
+     "c0": "Besoins ou décisions à prendre :",
+     "id": "modele-32"
+    },
+    {
+     "c0": "Intensité de la semaine (mémoire du lieu)",
+     "kind": "part",
+     "id": "modele-33"
+    },
+    {
+     "c0": "Décrire rapidement la densité et la diversité de la semaine pour garder une trace qualitative.",
+     "id": "modele-34"
+    },
+    {
+     "c0": "Noter ici les journées particulièrement actives afin de pouvoir comparer les périodes dans le temps.",
+     "id": "modele-35"
+    },
+    {
+     "c0": "Noter ici quelques faits marquants, anecdotes, verbatims",
+     "id": "modele-36"
+    },
+    {
+     "c0": "Priorités pour la semaine prochaine",
+     "kind": "part",
+     "id": "modele-37"
+    },
+    {
+     "c0": "Préciser",
+     "id": "modele-38"
+    }
+   ],
+   "id": "t1"
+  }
  ]
 }

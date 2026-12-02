@@ -13,10 +13,10 @@ from features.accounts.sessions import current_user, team_member
 
 from .excel import workbook
 from .schema import (
-    BY_ID,
     KEY,
     MONTH,
     XLSX,
+    by_id,
     clean_answers,
     entries,
     own_structure,
@@ -46,7 +46,7 @@ def save(
     user: Annotated[User, Depends(current_user)],
     answers: Annotated[dict, Body(embed=True)],
 ) -> dict:
-    structure = BY_ID.get(structure_id)
+    structure = by_id(structure_id)
     if not structure or structure not in visible(user):
         raise HTTPException(403, "Ce bilan n’est pas celui de votre structure.")
     if not MONTH.match(month):
