@@ -20,6 +20,11 @@ I branch `impact` e `factures` sono ora uguali a `main` (si possono cancellare).
 **Secondo aggiornamento, 02/12/2026 13:42** (`86735dc`, solo colori dei temi scuri: storico, clienti, tarifs, assistente):
 backup `~/backup-2026-12-02-1342.sql.gz` e `~/config-2026-12-02-1342.tgz` (anche in `~/backups-chezmarthe/` sul PC), immagine
 `deploy-app:prima-temi-2026-12-02-1342`. Su richiesta dell'utente **si tengono entrambi i backup** del 02/12 (13:14 e 13:42).
+**Password (02/12/2026)**: ogni account la cambia da solo in « Mot de passe » (accanto a « Se déconnecter », tutti gli
+spazi; le altre sessioni dell'account si chiudono). Le password non sono leggibili da nessuno (solo hash, scelta voluta):
+se un'associazione la dimentica, il webmaster ne dà una nuova con `reset_password` (`deploy/README.md` §2, in locale
+`make password EMAIL=...`). Gli account delle 5 associazioni sono stati creati dall'utente con una password comune, da
+cambiare al primo accesso. Da proporre: « Mot de passe oublié ? » con link per e-mail (serve l'invio di mail sul server).
 
 - **`impact`**: occhio per mostrare la password al login; **« Mesures d'impact »** (`features/equipe/impact/`, front e back):
   ogni associazione vede e compila il proprio foglio del file dell'équipe « Mesures d'impact_Tableau à renseigner.xlsx »

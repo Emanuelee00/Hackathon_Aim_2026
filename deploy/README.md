@@ -73,6 +73,14 @@ Primo account dell'équipe:
 docker compose exec app /opt/venv/bin/python -m features.accounts.create_user email@... "Nome" equipe
 ```
 
+Password dimenticata (qualsiasi account): nessuno può leggere una password, il sito tiene solo la sua impronta (hash).
+Il webmaster ne dà una nuova; la chiede il comando, senza mostrarla né lasciarla nella cronologia, e chiude tutte le
+sessioni di quell'account. La persona entra con quella e la cambia da sola in « Mot de passe », accanto a « Se déconnecter ».
+
+```sh
+docker compose exec app /opt/venv/bin/python -m features.accounts.reset_password email@...
+```
+
 ## 3. Tappa 2: `chezmarthe.org` (IONOS)
 
 Su IONOS → *Domini & SSL* → `chezmarthe.org` → *DNS*: **aggiungere** questi record e

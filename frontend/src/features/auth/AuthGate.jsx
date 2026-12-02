@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { fetchMe, signOut } from './api.js';
+import PasswordChange from './PasswordChange.jsx';
 import SignIn from './SignIn.jsx';
 
 const Auth = createContext(null);
@@ -26,6 +27,11 @@ export const useAuth = () => useContext(Auth);
 
 export function AccountMenu() {
   const auth = useAuth();
+  const [changing, setChanging] = useState(false);
   if (!auth) return null;
-  return <span className="account-menu"><strong>{auth.user.name}</strong><button className="text-link" onClick={auth.logout}>Se déconnecter</button></span>;
+  return <span className="account-menu"><strong>{auth.user.name}</strong>
+    <button className="text-link" onClick={() => setChanging(true)}>Mot de passe</button>
+    <button className="text-link" onClick={auth.logout}>Se déconnecter</button>
+    {changing && <PasswordChange onClose={() => setChanging(false)} />}
+  </span>;
 }

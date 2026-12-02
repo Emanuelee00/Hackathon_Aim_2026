@@ -44,3 +44,6 @@
 .resident-topbar .account-menu { color: #f1e6f3; }
 .resident-topbar .account-menu strong { color: white; }
 .resident-topbar .account-menu .text-link { color: var(--pink); }
+/* « Changer mon mot de passe » (the window opened from « Mot de passe »). */
+.password-change { display: grid; gap: 14px; max-width: 420px; }
+.password-change .button { justify-self: start; }

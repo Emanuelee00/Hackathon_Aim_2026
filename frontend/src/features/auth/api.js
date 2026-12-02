@@ -12,7 +12,7 @@ async function post(path, body) {
 export async function errorMessage(response) {
   const detail = (await response.json().catch(() => ({}))).detail;
   if (typeof detail === 'string') return detail;
-  if (Array.isArray(detail) && detail.some(error => error.loc?.includes('password'))) return 'Le mot de passe doit contenir au moins 8 caractères.';
+  if (Array.isArray(detail) && detail.some(error => error.loc?.some(part => String(part).includes('password')))) return 'Le mot de passe doit contenir au moins 8 caractères.';
   if (Array.isArray(detail) && detail.some(error => error.loc?.includes('email'))) return 'Cette adresse e-mail n’est pas valide.';
   return offline;
 }
@@ -28,3 +28,4 @@ export async function fetchMe() {
 export const signIn = (space, { email, password }) => post('login', { space, email, password });
 export const signUp = (space, { name, email, password }) => post('register', { space, name, email, password });
 export const signOut = () => post('logout', {});
+export const changePassword = ({ password, new_password }) => post('password', { password, new_password });

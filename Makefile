@@ -112,5 +112,9 @@ user: ## Create an account: make user EMAIL=... NAME=... ROLE=equipe
 	@test -n "$(EMAIL)" -a -n "$(NAME)" -a -n "$(ROLE)" || { echo "Usage: make user EMAIL=... NAME=... ROLE=equipe"; exit 1; }
 	PYTHONPATH=backend uv run python -m features.accounts.create_user "$(EMAIL)" "$(NAME)" "$(ROLE)"
 
+password: ## Give an account a new password (it is asked, never shown): make password EMAIL=...
+	@test -n "$(EMAIL)" || { echo "Usage: make password EMAIL=..."; exit 1; }
+	PYTHONPATH=backend uv run python -m features.accounts.reset_password "$(EMAIL)"
+
 seed: ## Demo accounts, local development only (never on the VM)
 	PYTHONPATH=backend uv run python -m features.accounts.seed_demo

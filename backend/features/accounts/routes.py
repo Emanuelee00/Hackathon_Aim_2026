@@ -14,12 +14,20 @@ from .models import (
     AccountRequest,
     Approval,
     Credentials,
+    PasswordChange,
     Registration,
     User,
     UserOut,
 )
 from .passwords import DUMMY_HASH, hash_password, verify_password
-from .sessions import COOKIE, close_session, current_user, open_session, team_member
+from .sessions import (
+    COOKIE,
+    close_other_sessions,
+    close_session,
+    current_user,
+    open_session,
+    team_member,
+)
 
 router = APIRouter(prefix="/api/auth")
 Db = Annotated[Session, Depends(get_session)]
@@ -71,6 +79,23 @@ def logout(
     token: Annotated[str | None, Cookie(alias=COOKIE)] = None,
 ):
     close_session(db, token, response)
+
+
+@router.post("/password", status_code=204)
+def change_password(
+    form: PasswordChange,
+    db: Db,
+    user: Annotated[User, Depends(current_user)],
+    token: Annotated[str | None, Cookie(alias=COOKIE)] = None,
+):
+    """Any signed-in account changes its own password; its other sessions are closed."""
+    if not verify_password(form.password, user.password_hash):
+        raise HTTPException(403, "Le mot de passe actuel n’est pas le bon.")
+    if form.new_password == form.password:
+        raise HTTPException(422, "Choisissez un mot de passe différent de l’actuel.")
+    user.password_hash = hash_password(form.new_password)
+    close_other_sessions(db, user, token)
+    db.commit()
 
 
 @router.get("/me")

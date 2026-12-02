@@ -49,6 +49,11 @@ class Credentials(BaseModel):
     space: Role
 
 
+class PasswordChange(BaseModel):
+    password: str = Field(max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
 class Registration(Credentials):
     name: str = Field(min_length=1, max_length=120)
 

@@ -48,6 +48,16 @@ def close_session(db: Session, token: str | None, response: Response) -> None:
     response.delete_cookie(COOKIE)
 
 
+def close_other_sessions(db: Session, user: User, token: str | None) -> None:
+    """Signs the account out everywhere but here: after a new password, the old one opens nothing any more."""
+    keep = _digest(token) if token else ""
+    db.execute(
+        delete(UserSession).where(
+            UserSession.user_id == user.id, UserSession.token_hash != keep
+        )
+    )
+
+
 def current_user(
     db: Annotated[Session, Depends(get_session)],
     token: Annotated[str | None, Cookie(alias=COOKIE)] = None,

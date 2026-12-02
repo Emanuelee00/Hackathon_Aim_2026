@@ -3,6 +3,7 @@ import Icon from '../../shared/components/Icon.jsx';
 import { spaces, spaceUrl } from '../../shared/lib/spaces.js';
 import { Brand } from '../public/landing/shell/Brand.jsx';
 import { signIn, signUp } from './api.js';
+import PasswordInput from './PasswordInput.jsx';
 
 // Same rules as accounts/models.py: team accounts are created by the team, residents and associations request one.
 const openSignUp = ['benevoles'];
@@ -15,15 +16,6 @@ const welcome = {
   benevoles: { photo: '/foto/jardin.webp', title: 'Merci pour le coup de main', text: 'Choisissez les missions qui vous plaisent, l’équipe vous confirme la veille.' },
   partenaires: { photo: '/foto/cantine.webp', title: 'Un seul agenda pour tout le lieu', text: 'Vos créneaux, votre agenda synchronisé et vos réservations d’espaces.' },
 };
-
-// The eye on the right shows the password while it is typed, and hides it again.
-function PasswordInput({ value, onChange, autoComplete }) {
-  const [shown, setShown] = useState(false);
-  return <span className="password-input">
-    <input name="password" type={shown ? 'text' : 'password'} value={value} onChange={onChange} autoComplete={autoComplete} required minLength={8} />
-    <button type="button" className="password-toggle" aria-label={shown ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={shown} title={shown ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onClick={() => setShown(!shown)}><Icon name={shown ? 'eyeOff' : 'eye'} size={18} /></button>
-  </span>;
-}
 
 function Fields({ spaceId, signingUp, form, change }) {
   const association = spaceId === 'partenaires';
