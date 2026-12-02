@@ -1,0 +1,10 @@
+/* « Mesures d'impact » (équipe and associations): the tables reuse the funding and « Financeurs potentiels » styles. */
+.impact-partner { display: grid; gap: 16px; }
+.impact-actions { justify-content: flex-end; margin: 4px 0 10px; }
+.impact-tabs { margin-bottom: 12px; }
+.impact-number { text-align: right; }
+.impact-read { cursor: default; }
+.impact-read:hover { border-color: transparent; background: none; }
+.impact-totals { margin-bottom: 18px; }
+.impact-totals-scroll { overflow-x: auto; }
+.impact-totals tfoot th, .impact-totals tfoot td { font-weight: 800; border-top: 2px solid var(--line); }

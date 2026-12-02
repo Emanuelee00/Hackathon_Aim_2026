@@ -16,6 +16,7 @@ from features.agents.routes import router as agents_router
 from features.equipe.bilans import router as bilans_router
 from features.equipe.funding.reminders import start_daily as start_reminders
 from features.equipe.funding.routes import router as funding_router
+from features.equipe.impact import router as impact_router
 from features.equipe.messages import router as messages_router
 from features.equipe.opportunities import router as matching_router
 from features.equipe.profiles import router as profils_router
@@ -58,6 +59,7 @@ app.include_router(editor_router)
 app.include_router(espaces_router)
 app.include_router(site_router)
 app.include_router(bilans_router)
+app.include_router(impact_router)
 app.include_router(profils_router)
 
 

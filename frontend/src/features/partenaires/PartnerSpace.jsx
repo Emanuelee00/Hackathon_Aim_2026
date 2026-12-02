@@ -8,7 +8,14 @@ import { slotConflicts } from '../equipe/calendar/week.js';
 import BookingForm from './BookingForm.jsx';
 import SyncPanel from './SyncPanel.jsx';
 import PartnerBilan from '../equipe/bilans/PartnerBilan.jsx';
+import PartnerImpact from '../equipe/impact/PartnerImpact.jsx';
 
+// The title and sentence at the top of each tab.
+const heroes = {
+  bilan: ['Le bilan du mois', 'Ce que votre structure a vécu ce mois-ci, pour le bilan commun de tout le lieu.'],
+  impact: ['Nos mesures d’impact', 'Vos tableaux de suivi, comme dans votre fichier Excel : à remplir ici, à importer ou à télécharger.'],
+  agenda: ['Un seul agenda pour tout le lieu', 'Gardez vos outils : l’outil commun se synchronise avec eux.'],
+};
 const dayNames = ['', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
 
 function Slots({ association, conflicts }) {
@@ -35,9 +42,10 @@ export default function PartnerSpace() {
   const state = partners.find(partner => partner.id === currentId) || { id: currentId };
   const conflicts = slotConflicts(association, events, TODAY);
   return <div className="partner-space">
-    <header className="landing-hero"><p className="eyebrow">ESPACE ASSOCIATIONS</p><h1>{view === 'bilan' ? 'Le bilan du mois' : 'Un seul agenda pour tout le lieu'}</h1><p>{view === 'bilan' ? 'Ce que votre structure a vécu ce mois-ci, pour le bilan commun de tout le lieu.' : 'Gardez vos outils : l’outil commun se synchronise avec eux.'}</p></header>
-    <div className="site-tabs" role="tablist" aria-label="Rubrique">{[['bilan', 'Notre bilan du mois'], ['agenda', 'Agenda commun']].map(([id, label]) => <button key={id} className="chip" role="tab" aria-selected={view === id} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>)}</div>
+    <header className="landing-hero"><p className="eyebrow">ESPACE ASSOCIATIONS</p><h1>{heroes[view][0]}</h1><p>{heroes[view][1]}</p></header>
+    <div className="site-tabs" role="tablist" aria-label="Rubrique">{[['bilan', 'Notre bilan du mois'], ['impact', 'Mesures d’impact'], ['agenda', 'Agenda commun']].map(([id, label]) => <button key={id} className="chip" role="tab" aria-selected={view === id} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>)}</div>
     {view === 'bilan' && <PartnerBilan />}
+    {view === 'impact' && <PartnerImpact />}
     {view === 'agenda' && !own && <div className="site-tabs" role="tablist" aria-label="Association">{associations.map(item => <button key={item.id} className="chip" role="tab" aria-pressed={item.id === currentId} onClick={() => setCurrentId(item.id)}>{item.name}</button>)}</div>}
     {view === 'agenda' && <div className="partner-layout">
       <div className="partner-column"><div className="panel partner-panel"><h2>{association.name}</h2><p>{association.role}</p></div><Slots association={association} conflicts={conflicts} /><BookingForm association={association} /></div>

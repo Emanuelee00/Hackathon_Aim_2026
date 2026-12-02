@@ -12,6 +12,7 @@ export const navigation = [
   { id: 'spaces', label: 'Nos espaces', icon: 'space' },
   { id: 'reports', label: 'Bilans & impact', icon: 'heart' },
   { id: 'bilans', label: 'Bilans des structures', icon: 'checks' },
+  { id: 'impact', label: 'Mesures d’impact', icon: 'target' },
   { id: 'stats', label: 'Statistiques & conseils', icon: 'dashboard' },
   { id: 'funding', label: 'Financements', icon: 'euro' },
   { id: 'prospection', label: 'Financeurs potentiels', icon: 'target' },

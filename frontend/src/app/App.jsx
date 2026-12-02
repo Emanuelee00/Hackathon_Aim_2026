@@ -18,6 +18,7 @@ import Funding from '../features/equipe/funding/Funding.jsx';
 import Prospection from '../features/equipe/prospection/Prospection.jsx';
 import SiteEditor from '../features/equipe/site/SiteEditor.jsx';
 import StructureBilans from '../features/equipe/bilans/StructureBilans.jsx';
+import TeamImpact from '../features/equipe/impact/TeamImpact.jsx';
 import Messages from '../features/equipe/messages/Messages.jsx';
 import Quotes from '../features/equipe/quotes/Quotes.jsx';
 import AccountingWindow from '../features/equipe/quotes/accounting/AccountingWindow.jsx';
@@ -51,6 +52,7 @@ const PAGES = {
   spaces: h => <Spaces onBook={h.openSpaceRequest} onOpen={h.openEvent} />,
   reports: h => <Reports onOpen={h.openEvent} onReport={h.openReport} />,
   bilans: () => <StructureBilans />,
+  impact: () => <TeamImpact />,
   stats: () => <Stats />,
   funding: () => <Funding />,
   prospection: h => <Prospection navigate={h.navigate} />,

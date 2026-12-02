@@ -13,7 +13,7 @@ import { EU_STATES, FITS, PATRON_TYPES, STATUSES, filterOptions, filterRows, sor
 // Un tableau comme dans Excel : on clique une cellule pour l'écrire, la modification est enregistrée en la quittant.
 // Mêmes outils que le tableau des financements : colonnes à glisser, à élargir, à trier, à colorer ; lignes colorées.
 
-function TextCell({ value, label, onSave, strong = false }) {
+export function TextCell({ value, label, onSave, strong = false }) {
   const [editing, setEditing] = useState(false);
   if (editing) {
     return <textarea autoFocus className="sheet-edit" defaultValue={value} aria-label={label} rows={Math.min(10, Math.max(3, Math.ceil(value.length / 32)))}
@@ -31,7 +31,7 @@ function TextCell({ value, label, onSave, strong = false }) {
 // Statut ou adéquation : une pastille de couleur avec un menu de toutes les valeurs ; « Autre » permet d'écrire la sienne.
 // (Pas de liste de suggestions du navigateur : elle ne montrait que les valeurs proches de celle déjà choisie.)
 const OTHER = '\u0000autre';
-function ChoiceCell({ value, label, options, onSave }) {
+export function ChoiceCell({ value, label, options, onSave }) {
   const [writing, setWriting] = useState(false);
   if (writing) {
     return <span className="sheet-pill tone-none">
@@ -51,7 +51,7 @@ function ChoiceCell({ value, label, options, onSave }) {
   </span>;
 }
 
-function DateCell({ value, label, onSave }) {
+export function DateCell({ value, label, onSave }) {
   return <input key={value} type="date" className="funding-cell" defaultValue={value} aria-label={label}
     onBlur={event => { if (event.target.value !== value) onSave(event.target.value); }} onKeyDown={event => { if (event.key === 'Enter') event.target.blur(); }} />;
 }
