@@ -1,6 +1,7 @@
 """The structures of the place. Six are known from the start; the team adds the others when it validates a new
 association's access request (kept in the store, "structures"). An association account is linked to its structure
 by the team (users.structure); accounts made before that are still found by their name.
+Each added structure is its own document ("structures/<id>"), so two approvals at once cannot overwrite each other.
 """
 
 import re
@@ -8,7 +9,8 @@ import unicodedata
 
 from core import store
 
-KEY = "structures"
+PREFIX = "structures/"
+ID_LENGTH = 40  # users.structure
 FIXED: list[dict] = [
     {"id": "chez-marthe", "name": "Chez Marthe", "accounts": ()},
     {
@@ -32,7 +34,8 @@ FIXED: list[dict] = [
 
 
 def _added() -> list[dict]:
-    return store.load_document(KEY) or []  # type: ignore[return-value]
+    found = (store.load_document(key) for key in store.list_keys(PREFIX))
+    return [document[0] for document in found if document]
 
 
 def all_structures() -> list[dict]:
@@ -53,24 +56,35 @@ def find(structure_id: str | None, account_name: str) -> str | None:
 
 def _slug(name: str) -> str:
     plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
-    return re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-")[:40] or "structure"
+    return re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-") or "structure"
+
+
+def _free_id(name: str) -> str:
+    """The name's slug, numbered if taken, never longer than users.structure allows."""
+    taken = {s["id"] for s in all_structures()}
+    base = _slug(name)
+    for suffix in ("", *(f"-{n}" for n in range(2, 1000))):
+        candidate = base[: ID_LENGTH - len(suffix)].rstrip("-") + suffix
+        if candidate not in taken:
+            return candidate
+    raise ValueError(name)
+
+
+def sheet_name(title: str) -> str:
+    """A title Excel accepts for a sheet: no / \\ ? * [ ] :, at most 31 characters."""
+    return re.sub(r"[\\/?*\[\]:]", "-", title).strip()[:31].strip() or "Structure"
 
 
 def add(name: str) -> dict:
     """A new structure; an existing one of the same name is given back instead of a double."""
     name = " ".join(name.split())[:120]
+    if not name:
+        raise ValueError("A structure needs a name.")
     same = next(
         (s for s in all_structures() if s["name"].casefold() == name.casefold()), None
     )
     if same:
         return same
-    taken = {s["id"] for s in all_structures()}
-    base = _slug(name)
-    structure_id = next(
-        candidate
-        for candidate in (base, *(f"{base}-{n}" for n in range(2, 1000)))
-        if candidate not in taken
-    )
-    structure = {"id": structure_id, "name": name, "accounts": []}
-    store.save_document(KEY, [*_added(), structure])
+    structure = {"id": _free_id(name), "name": name, "accounts": []}
+    store.save_document(PREFIX + structure["id"], [structure])
     return structure

@@ -15,6 +15,8 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.worksheet.datavalidation import DataValidation
 
+from features.structures import sheet_name
+
 CHOICES = [
     "On le mesure déjà",
     "On ne le fait pas encore mais on pourrait",
@@ -23,6 +25,8 @@ CHOICES = [
 HEAD = PatternFill("solid", fgColor="E7DCEE")
 PART = PatternFill("solid", fgColor="F6EEF8")
 PX_PER_CHAR = 7
+# Widths the site accepts for a column, in pixels (routes.Column).
+MIN_WIDTH, MAX_WIDTH = 20, 2000
 
 
 def text(value: object) -> str:
@@ -87,7 +91,10 @@ def _table(block, choices, widths, sheet_title: str) -> dict:
             "kind": "text"
             if index == 0
             else _kind(heading[index], indicator and index == 1),
-            "width": round(widths.get(index, 12) * PX_PER_CHAR),
+            "width": min(
+                MAX_WIDTH,
+                max(MIN_WIDTH, round(widths.get(index, 12) * PX_PER_CHAR)),
+            ),
         }
         for index in range(size)
     ]
@@ -140,7 +147,9 @@ def _write_table(page, table: dict, start: int, menu: DataValidation) -> int:
         cell.font = Font(bold=True)
         cell.fill = HEAD
         cell.alignment = Alignment(wrap_text=True, vertical="top")
-    for offset, row in enumerate(table["rows"], start=1):
+    # An empty line would read back as the end of the table: it is left out.
+    rows = [r for r in table["rows"] if any(r.get(c["key"]) for c in columns)]
+    for offset, row in enumerate(rows, start=1):
         number = start + offset
         page.append([row.get(c["key"], "") for c in columns])
         kind = row.get("kind")
@@ -152,7 +161,7 @@ def _write_table(page, table: dict, start: int, menu: DataValidation) -> int:
                 cell.fill = PART
             elif index and (kind == "choices" or column["kind"] == "choice"):
                 menu.add(cell.coordinate)
-    return start + len(table["rows"]) + 3
+    return start + len(rows) + 3
 
 
 def write_book(sheets: list[tuple[str, list[dict]]]) -> bytes:
@@ -160,7 +169,7 @@ def write_book(sheets: list[tuple[str, list[dict]]]) -> bytes:
     book = Workbook()
     book.remove(book.active)
     for title, tables in sheets:
-        page = book.create_sheet(title[:31])
+        page = book.create_sheet(sheet_name(title))
         menu = DataValidation(type="list", formula1='"' + ",".join(CHOICES) + '"')
         page.add_data_validation(menu)
         start = 1

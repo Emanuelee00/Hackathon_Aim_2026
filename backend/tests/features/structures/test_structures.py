@@ -95,3 +95,27 @@ def test_older_association_accounts_are_still_found_by_name():
     assert structures.find(None, "Benenova") == "benenova"
     assert structures.find("supprimee", "Les Sistas") == "sista4good"
     assert structures.find(None, "Inconnue") is None
+
+
+def test_long_or_odd_names_still_make_valid_ids_and_sheets(client_as):
+    client_as("equipe")
+    long = "Association des habitantes et habitants du quartier"
+    first, second = structures.add(long), structures.add(long + " bis")
+    assert len(first["id"]) <= 40 and len(second["id"]) <= 40
+    assert first["id"] != second["id"]
+    assert structures.sheet_name("Femmes / Enfants [13]") == "Femmes - Enfants -13-"
+    assert len(structures.sheet_name(long)) == 31
+
+
+def test_a_new_structure_needs_a_name(client_as):
+    team = clients(client_as)
+    _, request = request_access(team, "Sans nom")
+    approve = f"/api/auth/requests/{request['id']}/approve"
+    assert team.post(approve, json={"newStructure": "   "}).status_code == 422
+
+
+def test_odd_structure_names_do_not_break_the_excel_files(client_as):
+    team = clients(client_as)
+    structures.add("Femmes / Enfants")
+    assert team.get("/api/impact/excel").status_code == 200
+    assert team.get("/api/bilans/excel?annee=2026").status_code == 200

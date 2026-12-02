@@ -29,8 +29,8 @@ function AllStructures({ data }) {
     <ImpactTable key={`${structure.id}-${table.id}`} table={{ ...table, title: `${structure.name} · ${table.title}` }} choices={data.choices} layoutKey={`marthe-impact-all-${structure.id}-${table.id}-v3`} />))}</div>;
 }
 
-// Espace équipe › « Mesures d'impact » : l'onglet de chaque structure du fichier de l'équipe, rempli depuis l'espace
-// associations ; ici toutes ensemble et dans un seul fichier Excel. L'équipe remplit celui de Chez Marthe, ou un autre à sa place.
+// Team space › « Mesures d'impact »: each structure's sheet of the team's workbook, filled in from the associations'
+// space; here all together, and in one Excel file. The team fills in Chez Marthe's, or another in a structure's place.
 export default function TeamImpact() {
   const { notify } = useStore();
   const [data, setData] = useState(null);

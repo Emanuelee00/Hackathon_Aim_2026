@@ -140,3 +140,12 @@ def test_the_teams_file_has_one_sheet_per_structure(client_as):
         "Benenova Marseille",
     ]
     assert len(book["Les Sistas"]) == 2
+
+
+def test_an_empty_line_does_not_cut_a_table_in_two():
+    [table] = read_book(preparatory_like())["Benenova Marseille"]
+    table["rows"].insert(1, {"id": "blank"})
+    [back] = read_book(write_book([("Benenova Marseille", [table])]))[
+        "Benenova Marseille"
+    ]
+    assert len(back["rows"]) == 3

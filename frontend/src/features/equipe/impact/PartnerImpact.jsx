@@ -3,7 +3,7 @@ import { useStore } from '../../../app/store.jsx';
 import ImpactSheets from './ImpactSheets.jsx';
 import { loadImpact, useAutosave } from './impact.js';
 
-// Espace associations › « Mesures d'impact » : les tableaux de la structure du compte connecté, et d'elle seule.
+// Associations' space › « Mesures d'impact »: the tables of the signed-in account's structure, and of it alone.
 export default function PartnerImpact() {
   const { notify } = useStore();
   const [data, setData] = useState(null);

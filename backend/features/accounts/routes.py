@@ -104,7 +104,7 @@ def _pending(db: Session, user_id: int) -> User:
 
 def _structure(choice: Approval) -> str:
     """An association is linked to a structure the team picks, or creates for it."""
-    if choice.new_structure:
+    if choice.new_structure and choice.new_structure.strip():
         return structures.add(choice.new_structure)["id"]
     if structures.get(choice.structure):
         return choice.structure  # type: ignore[return-value]

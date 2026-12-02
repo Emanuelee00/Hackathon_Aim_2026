@@ -9,9 +9,9 @@ import { addColumn, insertRow, removeColumn, sortRows } from './impact.js';
 // The cells come from « Financeurs potentiels », with their styles.
 import '../prospection/prospection.css';
 
-// Un tableau du fichier « Mesures d'impact », tel que dans l'onglet de la structure : les parties en lignes de titre,
-// le menu « Choix » là où le fichier le propose. Mêmes outils que le tableau des financements (colonnes à glisser,
-// élargir, colorer, cadre à élargir) ; il tient dans la largeur de la page. Sans onChange, il se lit seulement.
+// A table of the « Mesures d'impact » workbook, as in the structure's sheet: parts as title lines, the « Choix » menu
+// where the file offers it. The same tools as the funding table (columns to drag, widen, colour; a frame to widen);
+// it fits the page's width. Without onChange it is read only.
 
 function Cell({ column, row, choices, first, onSave }) {
   const value = row[column.key] || '';
@@ -49,7 +49,7 @@ function Row({ row, table, choices, layout, isNew, onSave, onRemove, onInsert })
   </td>)}</tr>;
 }
 
-// « Ajouter une colonne » : un nom, puis la colonne arrive avant « Commentaire libre ».
+// « Ajouter une colonne »: a name, then the column comes before « Commentaire libre ».
 function NewColumn({ table, onChange }) {
   const [open, setOpen] = useState(false);
   if (!open) return <button type="button" className="button button-quiet button-small" onClick={() => setOpen(true)}><Icon name="plus" size={16} />Ajouter une colonne</button>;
@@ -59,7 +59,7 @@ function NewColumn({ table, onChange }) {
   </form>;
 }
 
-export default function ImpactTable({ table, choices, onChange, layoutKey }) {
+function Table({ table, choices, onChange, layoutKey }) {
   const [dragging, setDragging] = useState(null);
   const [target, setTarget] = useState(null);
   // The line just added: the page scrolls to it, so it is seen even at the bottom of a long table.
@@ -67,9 +67,8 @@ export default function ImpactTable({ table, choices, onChange, layoutKey }) {
   const slot = useRef(null);
   const { columns } = table;
   const parts = table.rows.some(row => row.kind === 'part');
-  // A new column starts a new layout: the saved widths are those of the old columns.
   const tableLayout = useTableLayout(slot, {
-    storageKey: `${layoutKey}-${columns.length}`, columns: [...columns.map(column => [column.key, column.label.split('\n')[0], column.width]), ['card', '', onChange ? 120 : 12]],
+    storageKey: `${layoutKey}-${columnKeys(table)}`, columns: [...columns.map(column => [column.key, column.label.split('\n')[0], column.width]), ['card', '', onChange ? 120 : 12]],
     fixed: ['card', ...columns.filter(column => column.kind === 'date').map(column => column.key)], sortable: parts ? [] : columns.map(column => column.key),
   });
   // « Supprimer la colonne » in each heading's menu, except the first column's.
@@ -104,4 +103,11 @@ export default function ImpactTable({ table, choices, onChange, layoutKey }) {
     <Edge label="Bord gauche du tableau" value={total} step={-40} className="funding-table-edge left" onDrag={event => layout.startLeft(event, leftLimit())} onResize={width => layout.resizeFromLeft(width, leftLimit())} onReset={layout.reset} />
     <Edge label="Bord droit du tableau" value={total} step={40} className="funding-table-edge" onDrag={layout.startTable} onResize={layout.resizeTable} onReset={layout.reset} />
   </section></div>;
+}
+
+const columnKeys = table => table.columns.map(column => column.key).join('.');
+
+// The layout (order, widths) is read once per table: a column added or removed starts a new one, saved apart.
+export default function ImpactTable(props) {
+  return <Table key={columnKeys(props.table)} {...props} />;
 }

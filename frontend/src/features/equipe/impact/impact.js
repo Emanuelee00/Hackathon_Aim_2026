@@ -1,5 +1,5 @@
-// « Mesures d'impact » : les tableaux de chaque structure, tels que dans son onglet du fichier de l'équipe
-// (backend/features/equipe/impact), leur enregistrement automatique, l'Excel, et ce que l'équipe en compte.
+// « Mesures d'impact »: each structure's tables, as in its sheet of the team's workbook
+// (backend/features/equipe/impact), their autosave, the Excel files, and what the team counts from them.
 import { useEffect, useRef, useState } from 'react';
 import { download } from '../../../shared/lib/exports.js';
 
@@ -14,7 +14,7 @@ export async function loadImpact() {
   return response.json();
 }
 
-// Le fichier est lu par le serveur (l'onglet de la structure) ; la page demande ensuite avant de remplacer ses tableaux.
+// The server reads the file (the structure's sheet); the page then asks before replacing its tables.
 export async function readExcel(structure, file) {
   const body = new FormData();
   body.append('file', file);
@@ -23,41 +23,54 @@ export async function readExcel(structure, file) {
   return (await response.json()).tables;
 }
 
-// Les tableaux tels que la page les montre, pour ne rien perdre d'une modification pas encore partie.
+// The tables as the page shows them, so a change not saved yet is not missed.
 export async function saveExcel(structure, tables) {
   const response = await fetch(`/api/impact/${structure.id}/excel`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tables }) });
   if (!response.ok) throw await failure(response, 'L’enregistrement du fichier Excel a échoué.');
   download(`Mesures d'impact - ${structure.name}.xlsx`, await response.blob(), response.headers.get('Content-Type'));
 }
 
-// Chaque tableau part au serveur peu après sa dernière modification ; en quittant la page, ce qui attend part aussitôt.
+// Each table goes to the server shortly after its last change, one request at a time per table, so an older version
+// never lands after a newer one; what is waiting goes at once when the page is left or closed.
 export function useAutosave() {
   const [error, setError] = useState('');
-  const waiting = useRef({});
-  const send = (key, keepalive = false) => {
-    const { url, table } = waiting.current[key];
-    delete waiting.current[key];
-    return fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(table), keepalive })
-      .then(response => { if (!response.ok) throw new Error(url); setError(''); })
-      .catch(() => setError('Les dernières modifications ne sont pas enregistrées : vérifiez la connexion, elles repartiront à la prochaine modification.'));
+  // Per table: the version not sent yet, its timer, whether a request is on its way.
+  const tables = useRef({});
+  const send = (key, leaving = false) => {
+    const entry = tables.current[key];
+    clearTimeout(entry.timer);
+    if (!entry.table || (entry.busy && !leaving)) return;
+    const { table } = entry;
+    entry.table = null;
+    entry.busy = true;
+    fetch(`/api/impact/${key}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(table), keepalive: leaving })
+      .then(response => { if (!response.ok) throw new Error(key); setError(''); })
+      .catch(() => setError('Les dernières modifications ne sont pas enregistrées : vérifiez la connexion, elles repartiront à la prochaine modification.'))
+      .finally(() => { entry.busy = false; send(key); });
   };
-  useEffect(() => () => Object.keys(waiting.current).forEach(key => { clearTimeout(waiting.current[key].timer); send(key, true); }), []);
+  useEffect(() => {
+    const flush = () => Object.keys(tables.current).forEach(key => send(key, true));
+    window.addEventListener('pagehide', flush);
+    return () => { window.removeEventListener('pagehide', flush); flush(); };
+  }, []);
   const save = (structureId, table) => {
     const key = `${structureId}/${table.id}`;
-    clearTimeout(waiting.current[key]?.timer);
-    waiting.current[key] = { url: `/api/impact/${key}`, table, timer: setTimeout(() => send(key), 400) };
+    const entry = (tables.current[key] ||= {});
+    entry.table = table;
+    clearTimeout(entry.timer);
+    entry.timer = setTimeout(() => send(key), 400);
   };
   return { save, error };
 }
 
-// « 1 200 », « 3,5 » : un nombre ; une case vide ou du texte n'en est pas un.
+// « 1 200 », « 3,5 »: a number; an empty cell or text is not.
 export function numberOf(value) {
   const text = String(value ?? '').replace(/[\s  ]/g, '').replace(',', '.');
   if (!text || !/^-?\d+(\.\d+)?$/.test(text)) return null;
   return Number(text);
 }
 
-// Trié comme une liste de boutique ; les nombres comme des nombres, les cases vides toujours à la fin.
+// Sorted like a listing: numbers as numbers, empty cells always last.
 export function sortRows(rows, sort) {
   if (!sort) return rows;
   const sign = sort.direction === 'desc' ? -1 : 1;
@@ -72,7 +85,7 @@ export function sortRows(rows, sort) {
   });
 }
 
-// Les réponses au menu « Choix » d'une structure : combien d'indicateurs déjà mesurés, à mesurer, pas pertinents.
+// A structure's answers to the « Choix » menu: how many figures are measured already, could be, or are not relevant.
 export function choiceCounts(tables, choices) {
   const counts = Object.fromEntries(choices.map(choice => [choice, 0]));
   for (const table of tables) {
@@ -85,7 +98,7 @@ export function choiceCounts(tables, choices) {
   return counts;
 }
 
-// Une colonne de plus (un mois, une semaine…), avant « Commentaire libre » s'il est en dernier, comme dans le fichier.
+// One more column (a month, a week…), before a last « Commentaire libre » column, as in the file.
 export function addColumn(table, label) {
   const key = `c${Math.max(...table.columns.map(column => Number(column.key.slice(1)))) + 1}`;
   const column = { key, label, kind: 'text', width: 120 };
@@ -94,19 +107,19 @@ export function addColumn(table, label) {
   return { ...table, columns };
 }
 
-// Le nombre de lignes déjà écrites qu'un import remplacerait.
+// How many lines already written an import would replace.
 export function replacedRows(tables, imported) {
   return imported.reduce((count, table) => count + (tables.find(item => item.id === table.id)?.rows.length || 0), 0);
 }
 
-// Une colonne retirée avec ce qui y est écrit ; la première (les indicateurs, les repères) reste toujours.
+// A column removed with what is written in it; the first one (indicators, markers) always stays.
 export function removeColumn(table, key) {
   if (key === table.columns[0].key) return table;
   const rows = table.rows.map(({ [key]: _removed, ...row }) => row);
   return { ...table, columns: table.columns.filter(column => column.key !== key), rows };
 }
 
-// Une ligne vide, sous une ligne donnée ou à la fin du tableau.
+// An empty line, under a given line or at the end of the table.
 export function insertRow(table, afterId) {
   const row = { id: crypto.randomUUID() };
   const index = table.rows.findIndex(item => item.id === afterId);

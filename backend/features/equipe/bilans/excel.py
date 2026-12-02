@@ -5,6 +5,8 @@ from io import BytesIO
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 
+from features.structures import sheet_name
+
 from .schema import COMMON, MONTHS, all_structures, sections
 
 
@@ -40,7 +42,7 @@ def workbook(year: int, saved: list[dict]) -> bytes:
 
     for structure in shown:
         page = book.create_sheet(
-            structure["name"][:31].replace("(", "").replace(")", "")
+            sheet_name(structure["name"].replace("(", "").replace(")", ""))
         )
         page.append(
             [structure["name"], *(f"{MONTHS[i]} {year}" for i in range(12)), "Total"]

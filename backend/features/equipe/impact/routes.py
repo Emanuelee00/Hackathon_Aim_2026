@@ -13,11 +13,12 @@ from core import store
 from fastapi import APIRouter, Body, Depends, HTTPException, UploadFile
 from fastapi.responses import Response
 from openpyxl.utils.exceptions import InvalidFileException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from features.accounts.models import User
 from features.accounts.sessions import current_user, team_member
 from features.equipe.bilans import XLSX, all_structures, by_id, own_structure, visible
+from features.structures import sheet_name
 
 from .workbook import CHOICES, read_book, write_book
 
@@ -131,10 +132,12 @@ async def import_file(structure_id: str, file: UploadFile, user: Account) -> dic
             422, "Ce fichier n’est pas un Excel (.xlsx) lisible."
         ) from exc
     names = {
-        n.casefold()
+        sheet_name(n).casefold()
         for n in (*SHEETS.get(structure_id, ()), _sheet_title(structure_id))
     }
-    found = next((t for title, t in book.items() if title.casefold() in names), None)
+    found = next(
+        (t for title, t in book.items() if sheet_name(title).casefold() in names), None
+    )
     if found is None and len(book) == 1:
         found = next(iter(book.values()))
     if not found:
@@ -142,7 +145,16 @@ async def import_file(structure_id: str, file: UploadFile, user: Account) -> dic
             422, f"Aucun onglet « {_sheet_title(structure_id)} » dans ce fichier."
         )
     known = [t["id"] for t in _start(structure_id)]
-    return {"tables": [t for t in found if t["id"] in known]}
+    try:
+        # What the page could not save afterwards is refused now.
+        shown = [clean(Table.model_validate(t)) for t in found if t["id"] in known]
+    except ValidationError as exc:
+        raise HTTPException(
+            422,
+            "Ce tableau dépasse ce que la page accepte "
+            "(40 colonnes, 2000 lignes, 3000 caractères par case).",
+        ) from exc
+    return {"tables": shown}
 
 
 @router.post("/{structure_id}/excel")
