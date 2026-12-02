@@ -63,6 +63,7 @@ def workbook() -> bytes:
         ]
     )
     quotes.append(["DE-2026-002"])
+    quotes.append(cells("DE-2026-003", 5, [], "Chantier Solidaire"))
     page = book.create_sheet("Factures")
     page.append(INVOICES)
     salle = [("Location de salle", 1.0, 550.0), ("Déjeuner", 15.0, 15.0)]
@@ -130,14 +131,15 @@ def test_the_invoices_and_quotes_sheets_are_read_line_by_line():
     assert first["postal_code"] == "13001" and total(first) == 775
     assert (first["sent"], first["paid"], first["deposit_paid"]) == (True, True, None)
     assert not second["paid"] and credit["number"] == "AV-2026-01"
-    # A quote without a date or lines is left out.
-    assert [q["number"] for q in found["devis"]] == ["DE-2026-001"]
+    # A number kept ready (no date) is left out; a quote without its benefits is kept, at 0 €.
+    assert [q["number"] for q in found["devis"]] == ["DE-2026-001", "DE-2026-003"]
+    assert found["devis"][1]["lines"] == [] and total(found["devis"][1]) == 0
 
 
 def test_the_history_is_imported_once_and_the_numbers_follow(client_as):
     client, sent = imported(client_as)
     assert sent["facture"] == {"added": 3, "known": 0, "refused": []}
-    assert sent["devis"]["added"] == 1
+    assert sent["devis"]["added"] == 2
     again = client.post(
         "/api/historique/import", files={"file": ("f.xlsx", workbook())}
     ).json()
@@ -145,7 +147,7 @@ def test_the_history_is_imported_once_and_the_numbers_follow(client_as):
     numbers = [e["number"] for e in client.get("/api/historique/facture").json()]
     assert numbers == ["FA-2026-001", "FA-2026-002", "AV-2026-01"]
     last = modeles.last_numbers()
-    assert (last["facture-2026"], last["avoir-2026"], last["devis-2026"]) == (2, 1, 1)
+    assert (last["facture-2026"], last["avoir-2026"], last["devis-2026"]) == (2, 1, 3)
     refused = client.post("/api/historique/import", files={"file": ("x.xlsx", b"rien")})
     assert refused.status_code == 422
 
@@ -154,10 +156,14 @@ def test_each_document_is_on_its_clients_card(client_as):
     client, _ = imported(client_as)
     cards = client.get("/api/clients").json()
     # « ATELIER  SOLEIL » and « Atelier Soleil » are one client.
-    assert [c["name"] for c in cards] == ["Atelier Soleil", "Danse du lundi"]
+    assert [c["name"] for c in cards] == [
+        "Atelier Soleil",
+        "Chantier Solidaire",
+        "Danse du lundi",
+    ]
     soleil = cards[0]["id"]
     invoices = client.get("/api/historique/facture").json()
-    assert [e["client"] for e in invoices] == [soleil, cards[1]["id"], soleil]
+    assert [e["client"] for e in invoices] == [soleil, cards[2]["id"], soleil]
     assert client.get("/api/historique/devis").json()[0]["client"] == soleil
     assert cards[0]["email"] == "a@exemple.org"
 
@@ -210,7 +216,7 @@ def test_the_history_goes_to_excel_with_what_is_left_to_collect(client_as):
 
 def test_a_client_card_is_edited_but_never_doubled(client_as):
     client, _ = imported(client_as)
-    card = client.get("/api/clients").json()[1]
+    card = client.get("/api/clients").json()[2]
     changed = {**card, "phone": "06 00 00 00 00", "note": "Le lundi soir"}
     assert (
         client.put(f"/api/clients/{card['id']}", json=changed).json()["phone"]
@@ -221,7 +227,7 @@ def test_a_client_card_is_edited_but_never_doubled(client_as):
     )
     assert double.status_code == 409
     assert client.delete(f"/api/clients/{card['id']}").status_code == 204
-    assert len(client.get("/api/clients").json()) == 1
+    assert len(client.get("/api/clients").json()) == 2
 
 
 def test_only_the_team_sees_the_history_and_the_clients(client_as):

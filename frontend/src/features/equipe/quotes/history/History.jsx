@@ -29,12 +29,12 @@ export function HistoryRow({ kind, entry, onSave, onRemove, onError }) {
   const word = kind === 'devis' ? 'le devis' : 'la facture';
   return <tr className={credit ? 'history-credit' : ''}>
     <td><strong>{entry.number}</strong><small>{frDate(entry.date)}</small></td>
-    <td><strong>{entry.name}</strong><small>{[entry.nature, entry.quote && `Devis n° ${entry.quote}`].filter(Boolean).join(' · ')}</small></td>
+    <td><strong>{entry.name}</strong><small>{[entry.nature, entry.quote && `Devis n° ${entry.quote}`, !entry.lines.length && 'sans prestation écrite'].filter(Boolean).join(' · ')}</small></td>
     <td className="history-amount">{credit ? '− ' : ''}{euros(amountOf(entry))}{kind === 'facture' && leftToPay(entry) > 0 && <small>reste {euros(leftToPay(entry))}</small>}</td>
     <td><label className="history-flag"><input type="checkbox" checked={!!entry.sent} onChange={() => toggle('sent')} />{kind === 'devis' ? 'Envoyé' : 'Envoyée'}</label>
       {kind === 'facture' && !credit && <label className="history-flag"><input type="checkbox" checked={!!entry.paid} onChange={() => toggle('paid')} />Payée</label>}</td>
     <td className="history-actions">
-      {!credit && <button type="button" className="funding-menu-button" aria-label={`Télécharger ${word} ${entry.number} en PDF`} title="Télécharger en PDF" onClick={() => downloadDoc(kind, entry, 'pdf').catch(problem => onError(problem.message))}><Icon name="download" size={15} /></button>}
+      {!credit && entry.lines.length > 0 && <button type="button" className="funding-menu-button" aria-label={`Télécharger ${word} ${entry.number} en PDF`} title="Télécharger en PDF" onClick={() => downloadDoc(kind, entry, 'pdf').catch(problem => onError(problem.message))}><Icon name="download" size={15} /></button>}
       {onRemove && <Popover label={`Retirer ${entry.number} de l’historique`} icon="trash" up danger>{close => <div className="funding-remove">
         <p><b>Retirer {entry.number} de l’historique ?</b> Le document n’est pas annulé pour autant (pour une facture : un avoir).</p>
         <div><button type="button" className="button button-small funding-remove-yes" onClick={() => { close(); onRemove(entry); }}>Oui, retirer</button><button type="button" className="button button-quiet button-small" onClick={close}>Annuler</button></div>

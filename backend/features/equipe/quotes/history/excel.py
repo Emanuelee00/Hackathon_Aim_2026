@@ -48,8 +48,6 @@ def _entry(row: dict, column: str) -> dict | None:
             lines.append(
                 {"designation": designation, "quantity": quantity, "unit_price": price}
             )
-    if not lines:
-        return None
     return {
         "number": number,
         "date": (when.date() if isinstance(when, dt.datetime) else when).isoformat(),

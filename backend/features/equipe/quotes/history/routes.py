@@ -14,6 +14,7 @@ from pydantic import Field, ValidationError
 
 from .. import clients
 from ..invoicing import NUMBER, Document, Team, record_number
+from ..invoicing.models import Line
 from .excel import read_documents, write_documents
 
 router = APIRouter(prefix="/api/historique")
@@ -28,6 +29,8 @@ class Entry(Document):
     A flag left out keeps its value (an invoice downloaded again stays paid)."""
 
     number: str = Field(pattern=NUMBER.pattern)
+    # A document written without its benefits (in the workbook, a quote left at 0 €) is kept as it is.
+    lines: list[Line] = Field(default_factory=list, max_length=30)
     email: Annotated[str, Field(max_length=254)] = ""
     client: Annotated[str, Field(max_length=60)] = ""
     sent: bool | None = None
