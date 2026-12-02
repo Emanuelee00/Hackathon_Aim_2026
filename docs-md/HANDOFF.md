@@ -17,6 +17,9 @@ numeri `FA-2026-021` e `DE-2026-011`.
 (anche `deploy-app:precedente`); database = `~/backup-2026-12-02-1314.sql.gz`; configurazione = `~/config-2026-12-02-1314.tgz`
 (`.env`, `secrets/`, `Caddyfile`, `docker-compose.yml`). Copia dei due file sul PC: `~/backups-chezmarthe/`.
 I branch `impact` e `factures` sono ora uguali a `main` (si possono cancellare).
+**Secondo aggiornamento, 02/12/2026 13:42** (`86735dc`, solo colori dei temi scuri: storico, clienti, tarifs, assistente):
+backup `~/backup-2026-12-02-1342.sql.gz` e `~/config-2026-12-02-1342.tgz` (anche in `~/backups-chezmarthe/` sul PC), immagine
+`deploy-app:prima-temi-2026-12-02-1342`. Su richiesta dell'utente **si tengono entrambi i backup** del 02/12 (13:14 e 13:42).
 
 - **`impact`**: occhio per mostrare la password al login; **« Mesures d'impact »** (`features/equipe/impact/`, front e back):
   ogni associazione vede e compila il proprio foglio del file dell'équipe « Mesures d'impact_Tableau à renseigner.xlsx »
