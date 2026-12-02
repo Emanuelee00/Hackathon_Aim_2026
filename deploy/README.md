@@ -189,8 +189,21 @@ Pour la brancher :
 Le fichier de l'équipe `Facturation.xlsx` contient les noms et adresses e-mail des clients : il ne va **jamais** dans Git
 (le dépôt est public). Pour que le site l'importe tout seul la première fois :
 
-1. Depuis le poste de travail : `scp Facturation.xlsx marthe:~/marthe/deploy/secrets/Facturation.xlsx`.
-2. Sur la VM : `cd ~/marthe/deploy && docker compose up -d` (la variable `FACTURATION_FILE` est déjà dans `docker-compose.yml`).
-3. À la première ouverture de « Factures et devis › Historique », les factures, les devis et les fiches clients sont importés,
-   une seule fois (un historique déjà rempli n'est pas touché). Ensuite : « Importer depuis Excel » pour en ajouter,
-   « Télécharger (Excel) » pour une nouvelle copie au même format, réimportable.
+**État au 02/12/2026 : le fichier est déjà sur la VM** (`~/marthe/deploy/secrets/Facturation.xlsx`, copié depuis le poste
+de travail, empreinte vérifiée). Il sera importé quand le code des branches `impact` et `factures` sera en production.
+
+1. (Fait le 02/12/2026.) Depuis le poste de travail : `scp Facturation.xlsx marthe:~/marthe/deploy/secrets/Facturation.xlsx`.
+2. **Avant la mise à jour, une sauvegarde** (la base et les fichiers hors Git, dont ce classeur) :
+   ```sh
+   cd ~/marthe && docker compose -f deploy/docker-compose.yml exec -T db pg_dump -U marthe marthe | gzip > ~/backup-$(date +%F).sql.gz
+   tar czf ~/config-$(date +%F).tgz -C ~/marthe/deploy .env secrets
+   docker tag deploy-app:latest deploy-app:precedente
+   ```
+3. Mise à jour : `git pull`, puis `cd deploy && docker compose up -d --build` (la variable `FACTURATION_FILE` est dans
+   `docker-compose.yml` ; la migration `0004` de la base se fait toute seule au démarrage).
+4. À la première ouverture de « Factures et devis › Historique », les factures, les devis et les fiches clients sont importés,
+   une seule fois (un historique déjà rempli n'est pas touché). Contrôle : le numéro proposé pour une nouvelle facture est
+   `FA-2026-021` (le suivant du fichier). Ensuite : « Importer depuis Excel » pour en ajouter, « Télécharger (Excel) » pour
+   une nouvelle copie au même format, réimportable.
+5. Le classeur n'est importé qu'une fois : le remplacer plus tard dans `secrets/` ne change rien ; pour ajouter des
+   factures, passer par « Importer depuis Excel ». Garder une copie du classeur hors de la VM (il n'est pas dans Git).

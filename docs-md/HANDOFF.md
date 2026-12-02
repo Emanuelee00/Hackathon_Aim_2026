@@ -38,6 +38,10 @@ Due branch, uno sopra l'altro, **non pushati e non in produzione**: si uniscono 
   **Import automatico**: con `FACTURATION_FILE` (in locale `make dev`/`make run` puntano al `Facturation.xlsx` della root; sul
   server `deploy/secrets/Facturation.xlsx`, vedi `deploy/README.md`) lo storico vuoto si riempie da solo, una volta.
   « Télécharger (Excel) » dà una nuova copia nello stesso formato del file dell'équipe (onglets Factures e Devis), reimportabile.
+- **`Facturation.xlsx` è già sulla VM** (02/12/2026, `~/marthe/deploy/secrets/`, impronta verificata, produzione non toccata).
+  **Al prossimo aggiornamento della VM** (dopo l'OK e il merge in `main`): **prima il backup** (database + `tar` di `deploy/.env`
+  e `deploy/secrets/`, procedura in `deploy/README.md` § « Historique des factures et devis »), poi `git pull` e
+  `docker compose up -d --build`; aprire Factures et devis › Historique e controllare che proponga `FA-2026-021`.
 - **In attesa dell'utente**: conferma dei prezzi e dell'anno delle Sistas; tenere o no « Notre bilan du mois »; totali
   d'impatto nel file Excel; proposte fatture non fatte (avoir dallo storico, duplicare una fattura per il mese dopo).
 - **Pulizia locale in sospeso**: tag `archivio/design-locale` (non pushato), stash di `CONTESTO_SESSIONE.md`, cartelle non
