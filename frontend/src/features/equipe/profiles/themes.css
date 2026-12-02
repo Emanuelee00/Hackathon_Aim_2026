@@ -124,3 +124,26 @@ html.theme-violet { --in-funding: #5a1f3a; }
 :is(.theme-dark, .theme-violet) :is(.bar-track, .journey-progress, .progress-bar) { background-color: var(--surface-2); }
 :is(.theme-dark, .theme-violet) .journey-steps span:not(.done) { color: var(--muted); background-color: var(--surface-2); }
 :is(.theme-dark, .theme-violet) :is(.account-list span, .doc-hint, .doc-note, .doc-line-head) { color: var(--muted); }
+
+/* Factures et devis : filtres et recherche de l'historique et des clients, l'avoir, les tarifs à cliquer. */
+:is(.theme-dark, .theme-violet) :is(.history-tools select, .history-tools input, .client-search input, .impact-source, .impact-new-column .funding-cell) {
+  color: var(--ink); background-color: var(--surface-2); border-color: var(--line);
+}
+:is(.theme-dark, .theme-violet) option { color: var(--ink); background-color: var(--paper); }
+:is(.theme-dark, .theme-violet) .history-credit td { background-color: #3a2030; }
+:is(.theme-dark, .theme-violet) .history-due strong { color: #ff9db3; }
+:is(.theme-dark, .theme-violet) .price-group { background-color: var(--surface-2); }
+:is(.theme-dark, .theme-violet) .price-group > b { color: var(--green); }
+:is(.theme-dark, .theme-violet) .price-chip em { color: #f2a1ab; }
+:is(.theme-dark, .theme-violet) .price-chip.price-chip:hover { color: #1b1319; background-color: #f3e1f8; }
+:is(.theme-dark, .theme-violet) .price-chip.price-chip:hover em { color: #682a7f; }
+:is(.theme-dark, .theme-violet) .price-chip.price-chip.just-added { color: white; background-color: var(--accent-fill); }
+:is(.theme-dark, .theme-violet) .price-chip.price-chip.just-added em { color: #ffd3de; }
+/* Mesures d'impact : les lignes de titre et de « Choix » gardent un fond à part, foncé. */
+:is(.theme-dark, .theme-violet) .impact-part td { background-color: #33203d; }
+:is(.theme-dark, .theme-violet) .impact-choices td { background-color: var(--surface-2); }
+/* « Une question ? » à côté du bouton de l'assistant : une étiquette foncée, comme les cartes. */
+:is(.theme-dark, .theme-violet) .chat-hint { background: var(--paper); border: 1px solid var(--line); box-shadow: 0 8px 22px rgba(0,0,0,.4); }
+/* La fenêtre de l'assistant : bandeau violet soutenu, bulles de réponse claires avec un texte foncé. */
+:is(.theme-dark, .theme-violet) .chat-panel header { background: linear-gradient(120deg, var(--accent-fill), #a25889); }
+:is(.theme-dark, .theme-violet) .chat-message.assistant { --ink: #1b1319; --green: #662b80; color: #1b1319; }
