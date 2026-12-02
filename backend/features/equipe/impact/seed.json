@@ -252,7 +252,8 @@
      "c0": "Nouvelles connexions ou opportunités"
     }
    ],
-   "id": "t1"
+   "id": "t1",
+   "monthly": true
   }
  ],
  "has": [
@@ -357,7 +358,8 @@
      "kind": "choices"
     }
    ],
-   "id": "t1"
+   "id": "t1",
+   "monthly": false
   }
  ],
  "just": [
@@ -444,7 +446,8 @@
      "kind": "choices"
     }
    ],
-   "id": "t1"
+   "id": "t1",
+   "monthly": false
   }
  ],
  "sista4good": [
@@ -465,30 +468,6 @@
     },
     {
      "key": "c2",
-     "label": "Fevrier",
-     "kind": "text",
-     "width": 122
-    },
-    {
-     "key": "c3",
-     "label": "Mars",
-     "kind": "text",
-     "width": 84
-    },
-    {
-     "key": "c4",
-     "label": "Avril",
-     "kind": "text",
-     "width": 84
-    },
-    {
-     "key": "c5",
-     "label": "Mai",
-     "kind": "text",
-     "width": 84
-    },
-    {
-     "key": "c6",
      "label": "Commentaire libre",
      "kind": "text",
      "width": 151
@@ -508,10 +487,10 @@
     {
      "id": "7ae283364cb54ddd9c6cfd3bc69d82b2",
      "c0": "Type d'événement",
-     "c2": "Soirée sista",
-     "c3": "Soirée sista",
-     "c4": "Soirée sista",
-     "c5": "Soirée sista"
+     "2026-02": "Soirée sista",
+     "2026-03": "Soirée sista",
+     "2026-04": "Soirée sista",
+     "2026-05": "Soirée sista"
     },
     {
      "id": "fccaeb2805d64218831f05ea4b8057c8",
@@ -520,18 +499,18 @@
     {
      "id": "03fbd2c60dad47fe9e1f8011eb6daf4b",
      "c0": "Nombre de participant.e.s",
-     "c2": "50",
-     "c3": "50",
-     "c4": "50",
-     "c5": "50"
+     "2026-02": "50",
+     "2026-03": "50",
+     "2026-04": "50",
+     "2026-05": "50"
     },
     {
      "id": "1a979ceda2ff464296db126535cf053e",
      "c0": "Dont nombre de dames",
-     "c2": "3",
-     "c3": "4",
-     "c4": "3",
-     "c5": "5"
+     "2026-02": "3",
+     "2026-03": "4",
+     "2026-04": "3",
+     "2026-05": "5"
     },
     {
      "id": "80d50f0f28294865a74c7b66f541c4fc",
@@ -704,7 +683,8 @@
      "c0": "Préciser"
     }
    ],
-   "id": "t1"
+   "id": "t1",
+   "monthly": true
   },
   {
    "title": "Feedback par semaine : Faits marquants",
@@ -1042,7 +1022,8 @@
      "c1": "Semaine 97"
     }
    ],
-   "id": "t2"
+   "id": "t2",
+   "monthly": false
   }
  ],
  "cantines": [
@@ -1235,7 +1216,8 @@
      "c0": "Préciser"
     }
    ],
-   "id": "t1"
+   "id": "t1",
+   "monthly": true
   }
  ],
  "benenova": [
@@ -1419,7 +1401,8 @@
      "c0": "Préciser"
     }
    ],
-   "id": "t1"
+   "id": "t1",
+   "monthly": true
   }
  ],
  "_modele": [
@@ -1608,7 +1591,8 @@
      "id": "modele-38"
     }
    ],
-   "id": "t1"
+   "id": "t1",
+   "monthly": true
   }
  ]
 }

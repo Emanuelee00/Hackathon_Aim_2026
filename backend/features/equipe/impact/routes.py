@@ -20,7 +20,7 @@ from features.accounts.sessions import current_user, team_member
 from features.equipe.bilans import XLSX, all_structures, by_id, own_structure, visible
 from features.structures import sheet_name
 
-from .workbook import CHOICES, read_book, write_book
+from .workbook import CHOICES, MONTH, read_book, write_book
 
 router = APIRouter(prefix="/api/impact")
 Account = Annotated[User, Depends(current_user)]
@@ -40,6 +40,7 @@ SHEETS = {
     "benenova": ("Benenova Marseille", "Benenova", "Bénénova"),
 }
 Text = Annotated[str, Field(max_length=3000)]
+TOTALS = "impact/totals"
 
 
 class Column(BaseModel):
@@ -54,6 +55,22 @@ class Table(BaseModel):
     title: Text
     columns: list[Column] = Field(min_length=1, max_length=40)
     rows: list[dict[str, Text]] = Field(max_length=2000)
+    # An indicator list: its figures are kept by month (row["2026-11"]).
+    monthly: bool = False
+
+
+class Source(BaseModel):
+    """Where a place total takes a structure's figure: an indicator line (its figure for the month), or, without
+    a line, the people of a one-line-per-person table present during the month."""
+
+    table: str = Field(pattern=r"^t\d{1,2}$")
+    row: str | None = Field(default=None, max_length=64)
+
+
+class Total(BaseModel):
+    id: str = Field(min_length=1, max_length=64)
+    name: Annotated[str, Field(max_length=120)]
+    sources: dict[str, Source] = Field(max_length=200)
 
 
 def _key(structure_id: str, table_id: str) -> str:
@@ -69,15 +86,20 @@ def _start(structure_id: str) -> list[dict]:
 
 def tables(structure_id: str) -> list[dict]:
     """The structure's tables, as last saved, or as in the workbook."""
-    return [
-        store.load_document(_key(structure_id, table["id"])) or table  # type: ignore[misc]
-        for table in _start(structure_id)
-    ]
+    found = []
+    for table in _start(structure_id):
+        saved = store.load_document(_key(structure_id, table["id"]))
+        found.append({"monthly": table.get("monthly", False), **(saved or table)})  # type: ignore[dict-item]
+    return found
 
 
 def clean(table: Table) -> dict:
     keys = {c.key for c in table.columns} | {"id", "kind", "color"}
-    rows = [{k: v for k, v in row.items() if k in keys and v} for row in table.rows]
+
+    def kept(key: str) -> bool:
+        return key in keys or (table.monthly and bool(MONTH.fullmatch(key)))
+
+    rows = [{k: v for k, v in row.items() if kept(k) and v} for row in table.rows]
     return {**table.model_dump(), "rows": rows}
 
 
@@ -108,7 +130,18 @@ def read(user: Account) -> dict:
         "structures": [{"id": s["id"], "name": s["name"]} for s in shown],
         "tables": {s["id"]: tables(s["id"]) for s in shown},
         "mine": own_structure(user) if user.role == "partenaires" else None,
+        "totals": (store.load_document(TOTALS) or []) if user.role == "equipe" else [],
     }
+
+
+@router.put("/totals")
+def save_totals(
+    totals: Annotated[list[Total], Body(max_length=100)],
+    _: Annotated[User, Depends(team_member)],
+) -> dict:
+    """The place totals the team chose: each a name and, per structure, the line it counts."""
+    store.save_document(TOTALS, [t.model_dump() for t in totals])
+    return {"totals": len(totals)}
 
 
 @router.put("/{structure_id}/{table_id}")

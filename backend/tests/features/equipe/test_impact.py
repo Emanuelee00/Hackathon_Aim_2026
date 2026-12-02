@@ -20,10 +20,10 @@ def preparatory_like() -> bytes:
     page = book.active
     page.title = "Benenova Marseille"
     for line in [
-        ("BENENOVA", "Choix", "Commentaire libre"),
+        ("BENENOVA", "Choix", "Mars 2026", "Commentaire libre"),
         ("Votre activité",),
-        ("Nombre d'ouvertures", "On le mesure déjà", "le mardi"),
-        ("Bénévoles accueillis", None, None),
+        ("Nombre d'ouvertures", "On le mesure déjà", "8", "le mardi"),
+        ("Bénévoles accueillis", None, None, None),
     ]:
         page.append(line)
     menu = DataValidation(type="list", formula1="'Menu listes'!$E$2:$E$4")
@@ -52,16 +52,17 @@ def test_every_structure_starts_with_its_sheet_of_the_workbook():
         "_modele",
     }
     sistas = SEED["sista4good"][0]
-    assert [c["label"] for c in sistas["columns"]][:4] == [
+    # The Sistas' month columns are figures of their month.
+    assert sistas["monthly"] and not SEED["has"][0]["monthly"]
+    assert [c["label"] for c in sistas["columns"]] == [
         "Indicateur",
         "Choix",
-        "Fevrier",
-        "Mars",
+        "Commentaire libre",
     ]
     participants = next(
         r for r in sistas["rows"] if r.get("c0") == "Nombre de participant.e.s"
     )
-    assert participants["c2"] == "50"
+    assert participants["2026-02"] == "50"
     assert SEED["has"][0]["rows"][0]["kind"] == "choices"
 
 
@@ -70,6 +71,7 @@ def test_indicator_lists_and_per_person_tables_read_and_write_back():
     [benenova] = book["Benenova Marseille"]
     assert [c["kind"] for c in benenova["columns"]] == ["text", "choice", "text"]
     assert [r.get("kind") for r in benenova["rows"]] == ["part", None, None]
+    assert benenova["rows"][1]["2026-03"] == "8" and benenova["monthly"]
     [has] = book["HAS"]
     assert has["columns"][0]["label"] == "Repère (sans nom)"
     assert has["columns"][1]["kind"] == "date"
@@ -149,3 +151,31 @@ def test_an_empty_line_does_not_cut_a_table_in_two():
         "Benenova Marseille"
     ]
     assert len(back["rows"]) == 3
+
+
+def test_the_team_keeps_its_place_totals(client_as):
+    team, asso, _ = clients(client_as)
+    total = {
+        "id": "dames",
+        "name": "Dames accueillies",
+        "sources": {"benenova": {"table": "t1", "row": "r1"}, "has": {"table": "t1"}},
+    }
+    assert team.put("/api/impact/totals", json=[total]).status_code == 200
+    assert team.get("/api/impact").json()["totals"] == [
+        {**total, "sources": {**total["sources"], "has": {"table": "t1", "row": None}}}
+    ]
+    assert asso.put("/api/impact/totals", json=[total]).status_code == 403
+    assert asso.get("/api/impact").json()["totals"] == []
+
+
+def test_a_month_figure_is_kept_only_in_a_monthly_table(client_as):
+    team, _, _ = clients(client_as)
+    [table] = team.get("/api/impact").json()["tables"]["benenova"]
+    table["rows"][1]["2026-11"] = "12"
+    team.put("/api/impact/benenova/t1", json=table)
+    [has] = team.get("/api/impact").json()["tables"]["has"]
+    has["rows"][0]["2026-11"] = "12"
+    team.put("/api/impact/has/t1", json=has)
+    tables = team.get("/api/impact").json()["tables"]
+    assert tables["benenova"][0]["rows"][1]["2026-11"] == "12"
+    assert "2026-11" not in tables["has"][0]["rows"][0]

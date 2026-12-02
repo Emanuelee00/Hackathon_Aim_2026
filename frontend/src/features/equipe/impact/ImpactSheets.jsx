@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import Icon from '../../../shared/components/Icon.jsx';
 import Modal from '../../../shared/components/Modal.jsx';
 import ImpactTable from './ImpactTable.jsx';
-import { readExcel, replacedRows, saveExcel } from './impact.js';
+import { monthLabel, readExcel, replacedRows, saveExcel, shiftMonth } from './impact.js';
 
 // The import waits for a yes when it would replace lines already written, as in « Financements ».
 function ImportConfirm({ pending, onConfirm, onCancel }) {
@@ -12,9 +12,18 @@ function ImportConfirm({ pending, onConfirm, onCancel }) {
   </Modal>;
 }
 
+// The month whose figures the tables show.
+export function MonthPicker({ month, onChange }) {
+  return <div className="impact-month" role="group" aria-label="Mois">
+    <button type="button" className="button button-quiet button-small" aria-label="Mois précédent" onClick={() => onChange(shiftMonth(month, -1))}>‹</button>
+    <strong aria-live="polite">{monthLabel(month)}</strong>
+    <button type="button" className="button button-quiet button-small" aria-label="Mois suivant" onClick={() => onChange(shiftMonth(month, 1))}>›</button>
+  </div>;
+}
+
 // One structure's sheet of the workbook: its tables one under the other on a single page, import and download in
 // Excel; every change saved at once.
-export default function ImpactSheets({ structure, choices, tables, onChange, notify }) {
+export default function ImpactSheets({ structure, choices, tables, month, onMonth, onChange, notify }) {
   const [pending, setPending] = useState(null);
   const fileInput = useRef(null);
   const apply = imported => {
@@ -32,11 +41,11 @@ export default function ImpactSheets({ structure, choices, tables, onChange, not
     } catch (error) { notify(error.message); }
   };
   return <>
-    <div className="funding-actions impact-actions"><input ref={fileInput} type="file" accept=".xlsx" hidden onChange={importFile} />
+    <div className="funding-actions impact-actions">{tables.some(table => table.monthly) && <MonthPicker month={month} onChange={onMonth} />}<input ref={fileInput} type="file" accept=".xlsx" hidden onChange={importFile} />
       <button type="button" className="button button-quiet button-small" onClick={() => fileInput.current.click()}><Icon name="file" size={16} />Importer depuis Excel</button>
       <button type="button" className="button button-quiet button-small" onClick={() => saveExcel(structure, tables).then(() => notify('Fichier Excel enregistré dans vos téléchargements.'), error => notify(error.message))}><Icon name="download" size={16} />Enregistrer dans Excel</button>
     </div>
-    <div className="impact-sheets">{tables.map(table => <ImpactTable key={table.id} table={table} choices={choices} onChange={onChange} layoutKey={`marthe-impact-${structure.id}-${table.id}-v3`} />)}</div>
+    <div className="impact-sheets">{tables.map(table => <ImpactTable key={table.id} table={table} month={month} choices={choices} onChange={onChange} layoutKey={`marthe-impact-${structure.id}-${table.id}-v3`} />)}</div>
     {pending && <ImportConfirm pending={pending} onConfirm={() => apply(pending)} onCancel={() => setPending(null)} />}
   </>;
 }

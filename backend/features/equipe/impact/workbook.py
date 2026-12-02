@@ -4,12 +4,17 @@ One sheet per structure. A sheet holds one or more tables, separated by empty li
 title then its column headings. Where the file offers the « Choix » menu (whether a figure is measured already),
 the cell is a choice: in an indicator list the menu sits in the second column and lines without it are part titles;
 in a table with one line per person hosted, the line of menus under the headings says which columns are measured.
+An indicator list may hold one column per month (« Mars 2026 », or « Mars » for the current year): on the site those
+figures belong to their month (row["2026-03"]), shown one month at a time, and come back as month columns in Excel.
 The same reading gives the starting tables (seed.json) and reads back a file saved from the site.
 """
 
 import re
+import unicodedata
+from datetime import datetime
 from io import BytesIO
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
@@ -25,6 +30,21 @@ CHOICES = [
 HEAD = PatternFill("solid", fgColor="E7DCEE")
 PART = PatternFill("solid", fgColor="F6EEF8")
 PX_PER_CHAR = 7
+MONTH = re.compile(r"\d{4}-\d{2}")
+MONTH_NAMES = [
+    "Janvier",
+    "Février",
+    "Mars",
+    "Avril",
+    "Mai",
+    "Juin",
+    "Juillet",
+    "Août",
+    "Septembre",
+    "Octobre",
+    "Novembre",
+    "Décembre",
+]
 # Widths the site accepts for a column, in pixels (routes.Column).
 MIN_WIDTH, MAX_WIDTH = 20, 2000
 
@@ -62,6 +82,26 @@ def _blocks(lines: list[tuple]) -> list[list[tuple[int, tuple]]]:
     return blocks + ([current] if current else [])
 
 
+def _plain(label: str) -> str:
+    return unicodedata.normalize("NFKD", label).encode("ascii", "ignore").decode()
+
+
+PLAIN_MONTHS = [_plain(name).lower() for name in MONTH_NAMES]
+
+
+def month_key(label: str, year: int) -> str | None:
+    """« Mars 2026 » or « Fevrier » (the given year): the month a heading names, as "2026-03"."""
+    found = re.fullmatch(r"([a-z]+)\s*(\d{4})?", _plain(label).lower().strip())
+    if not found or found[1] not in PLAIN_MONTHS:
+        return None
+    return f"{found[2] or year}-{PLAIN_MONTHS.index(found[1]) + 1:02d}"
+
+
+def month_label(key: str) -> str:
+    year, month = key.split("-")
+    return f"{MONTH_NAMES[int(month) - 1]} {year}"
+
+
 def _kind(label: str, choice: bool) -> str:
     if choice:
         return "choice"
@@ -84,9 +124,18 @@ def _table(block, choices, widths, sheet_title: str) -> dict:
     first = "Indicateur" if indicator else heading[0]
     if title.casefold() == sheet_title.casefold() and not indicator:
         first = "Repère (sans nom)"
+    # In an indicator list, month columns hold each month's figures.
+    year = datetime.now(ZoneInfo("Europe/Paris")).year
+    months = {
+        i: key
+        for i in range(2, size)
+        if indicator and (key := month_key(heading[i], year))
+    }
+    others = [i for i in range(size) if i not in months]
+    keys = {**months, **{i: f"c{n}" for n, i in enumerate(others)}}
     columns = [
         {
-            "key": f"c{index}",
+            "key": keys[index],
             "label": first if index == 0 else heading[index],
             "kind": "text"
             if index == 0
@@ -96,18 +145,18 @@ def _table(block, choices, widths, sheet_title: str) -> dict:
                 max(MIN_WIDTH, round(widths.get(index, 12) * PX_PER_CHAR)),
             ),
         }
-        for index in range(size)
+        for index in others
     ]
     rows = []
     for number, line in body:
-        values = {f"c{i}": text(v) for i, v in enumerate(line[:size]) if text(v)}
+        values = {keys[i]: text(v) for i, v in enumerate(line[:size]) if text(v)}
         row = {"id": uuid4().hex, **values}
         if number in per_line:
             row["kind"] = "choices"
         elif indicator and (number, 2) not in choices:
             row["kind"] = "part"
         rows.append(row)
-    return {"title": title, "columns": columns, "rows": rows}
+    return {"title": title, "columns": columns, "rows": rows, "monthly": indicator}
 
 
 def read_sheet(page) -> list[dict]:
@@ -140,8 +189,21 @@ def read_book(content: bytes) -> dict[str, list[dict]]:
     }
 
 
-def _write_table(page, table: dict, start: int, menu: DataValidation) -> int:
+def written_columns(table: dict) -> list[dict]:
+    """The table's columns, with one column per month written, after « Choix », for a monthly table."""
     columns = table["columns"]
+    if not table.get("monthly"):
+        return columns
+    months = sorted({k for row in table["rows"] for k in row if MONTH.fullmatch(k)})
+    shown = [
+        {"key": m, "label": month_label(m), "kind": "text", "width": 110}
+        for m in months
+    ]
+    return [*columns[:2], *shown, *columns[2:]]
+
+
+def _write_table(page, table: dict, start: int, menu: DataValidation) -> int:
+    columns = written_columns(table)
     page.append([table["title"], *[c["label"] for c in columns[1:]]])
     for cell in page[start]:
         cell.font = Font(bold=True)
@@ -177,12 +239,11 @@ def write_book(sheets: list[tuple[str, list[dict]]]) -> bytes:
             start = _write_table(page, table, start, menu)
             page.append([])
             page.append([])
-        widest = max((len(t["columns"]) for t in tables), default=0)
+        laid = [written_columns(t) for t in tables]
+        widest = max((len(columns) for columns in laid), default=0)
         for index in range(widest):
             width = max(
-                t["columns"][index]["width"]
-                for t in tables
-                if index < len(t["columns"])
+                columns[index]["width"] for columns in laid if index < len(columns)
             )
             letter = page.cell(1, index + 1).column_letter
             page.column_dimensions[letter].width = max(width / PX_PER_CHAR, 8)

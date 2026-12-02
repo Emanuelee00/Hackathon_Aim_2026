@@ -5,7 +5,7 @@ import { Edge, Heading, Popover, Swatches } from '../funding/table/TableMenus.js
 import { totalWidth } from '../funding/table/tableMath.js';
 import useTableLayout, { PANEL_CHROME } from '../funding/table/useTableLayout.js';
 import { ChoiceCell, DateCell, TextCell } from '../prospection/SheetTable.jsx';
-import { addColumn, insertRow, removeColumn, sortRows } from './impact.js';
+import { MONTH_KEY, addColumn, fromMonthView, insertRow, monthView, removeColumn, sortRows } from './impact.js';
 // The cells come from « Financeurs potentiels », with their styles.
 import '../prospection/prospection.css';
 
@@ -72,7 +72,7 @@ function Table({ table, choices, onChange, layoutKey }) {
     fixed: ['card', ...columns.filter(column => column.kind === 'date').map(column => column.key)], sortable: parts ? [] : columns.map(column => column.key),
   });
   // « Supprimer la colonne » in each heading's menu, except the first column's.
-  const layout = { ...tableLayout, removeColumn: key => onChange && key !== columns[0].key && (() => onChange(removeColumn(table, key))) };
+  const layout = { ...tableLayout, removeColumn: key => onChange && key !== columns[0].key && key !== MONTH_KEY && (() => onChange(removeColumn(table, key))) };
   useEffect(() => {
     if (added) slot.current.querySelector(`[data-row="${added}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }, [added]);
@@ -99,7 +99,7 @@ function Table({ table, choices, onChange, layoutKey }) {
     </table>
     {!table.rows.length && <p className="funding-muted funding-none">Aucune ligne pour l’instant.</p>}
     {tools && <div className="impact-bottom">{tools}</div>}
-    <p className="funding-hint">{onChange ? 'Cliquez une cellule pour l’écrire, comme dans Excel (Entrée pour valider, Maj+Entrée pour aller à la ligne, Échap pour annuler) : tout est enregistré automatiquement. ' : 'Pour modifier, choisissez la structure au-dessus. '}Glissez un titre pour déplacer sa colonne, son bord pour l’élargir, les bords gauche et droit du cadre pour élargir ou rétrécir le tableau ; « ⋯ » colore ou supprime la colonne, « + » ajoute une ligne en dessous, la corbeille la supprime{parts ? '' : ' ; les flèches trient'}.{layout.custom && <> <button type="button" className="text-link" onClick={layout.reset}>Largeurs et ordre par défaut</button></>}</p>
+    <p className="funding-hint">{table.monthly && 'Les chiffres sont ceux du mois choisi au-dessus : changez de mois pour écrire ou relire les autres. '}{onChange ? 'Cliquez une cellule pour l’écrire, comme dans Excel (Entrée pour valider, Maj+Entrée pour aller à la ligne, Échap pour annuler) : tout est enregistré automatiquement. ' : 'Pour modifier, choisissez la structure au-dessus. '}Glissez un titre pour déplacer sa colonne, son bord pour l’élargir, les bords gauche et droit du cadre pour élargir ou rétrécir le tableau ; « ⋯ » colore ou supprime la colonne, « + » ajoute une ligne en dessous, la corbeille la supprime{parts ? '' : ' ; les flèches trient'}.{layout.custom && <> <button type="button" className="text-link" onClick={layout.reset}>Largeurs et ordre par défaut</button></>}</p>
     <Edge label="Bord gauche du tableau" value={total} step={-40} className="funding-table-edge left" onDrag={event => layout.startLeft(event, leftLimit())} onResize={width => layout.resizeFromLeft(width, leftLimit())} onReset={layout.reset} />
     <Edge label="Bord droit du tableau" value={total} step={40} className="funding-table-edge" onDrag={layout.startTable} onResize={layout.resizeTable} onReset={layout.reset} />
   </section></div>;
@@ -108,6 +108,9 @@ function Table({ table, choices, onChange, layoutKey }) {
 const columnKeys = table => table.columns.map(column => column.key).join('.');
 
 // The layout (order, widths) is read once per table: a column added or removed starts a new one, saved apart.
-export default function ImpactTable(props) {
-  return <Table key={columnKeys(props.table)} {...props} />;
+// A monthly table shows the chosen month's figures in a column of their own.
+export default function ImpactTable({ table, month, onChange, ...props }) {
+  const view = monthView(table, month);
+  const change = onChange && (next => onChange(fromMonthView(next, month)));
+  return <Table key={columnKeys(view)} table={view} onChange={change} {...props} />;
 }

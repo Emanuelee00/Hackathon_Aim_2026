@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addColumn, choiceCounts, insertRow, numberOf, removeColumn, replacedRows, sortRows } from './impact.js';
+import { MONTH_KEY, addColumn, choiceCounts, fromMonthView, insertRow, monthLabel, monthView, numberOf, placeTotal, presentIn, removeColumn, replacedRows, shiftMonth, sortRows } from './impact.js';
 
 const CHOICES = ['On le mesure déjà', 'On ne le fait pas encore mais on pourrait', 'On ne le fait pas car pas pertinent'];
 const indicators = {
@@ -52,4 +52,35 @@ test('a new line goes under the chosen one, or at the end', () => {
   assert.deepEqual(under.table.rows.map(row => row.id), ['a', 'b', under.id, 'c', 'd']);
   const end = insertRow(indicators);
   assert.equal(end.table.rows.at(-1).id, end.id);
+});
+
+test('a monthly table shows the month in a column of its own, and keeps it by month', () => {
+  const table = { ...indicators, monthly: true, rows: [{ id: 'b', c0: 'Ouvertures', '2026-10': '4', '2026-11': '6' }] };
+  const view = monthView(table, '2026-11');
+  assert.deepEqual(view.columns.map(column => column.key), ['c0', 'c1', MONTH_KEY, 'c2']);
+  assert.equal(view.columns[2].label, 'Novembre 2026');
+  assert.equal(view.rows[0][MONTH_KEY], '6');
+  const written = fromMonthView({ ...view, rows: [{ ...view.rows[0], [MONTH_KEY]: '7' }] }, '2026-11');
+  assert.deepEqual(written.rows[0], { id: 'b', c0: 'Ouvertures', '2026-10': '4', '2026-11': '7' });
+  assert.deepEqual(written.columns, table.columns);
+  const cleared = fromMonthView({ ...view, rows: [{ id: 'b', c0: 'Ouvertures', '2026-10': '4', '2026-11': '6' }] }, '2026-11');
+  assert.equal(cleared.rows[0]['2026-11'], undefined);
+  assert.equal(addColumn(view, 'Note').columns.find(column => column.label === 'Note').key, 'c3');
+  assert.equal(monthView(perPerson, '2026-11'), perPerson);
+});
+
+test('months move across the year', () => {
+  assert.equal(shiftMonth('2026-12', 1), '2027-01');
+  assert.equal(shiftMonth('2026-01', -1), '2025-12');
+  assert.equal(monthLabel('2026-02'), 'Février 2026');
+});
+
+test('a place total adds each structure line, and the people present for a per-person table', () => {
+  const columns = [...perPerson.columns, { key: 'c3', label: 'Date de départ', kind: 'date' }];
+  const has = { ...perPerson, columns, rows: [...perPerson.rows, { id: 'z', c0: 'Dame B', c1: '2026-12-03' }, { id: 'w', c0: 'Dame C', c1: '2026-01-02', c3: '2026-10-30' }] };
+  const asNumbers = { ...indicators, monthly: true, rows: [{ id: 'b', c0: 'Dames', '2026-11': '12' }] };
+  assert.equal(presentIn(has, '2026-11'), 1);
+  assert.equal(presentIn(has, '2026-12'), 2);
+  const total = { id: 'x', name: 'Dames', sources: { has: { table: 't1', row: null }, cantines: { table: 't1', row: 'b' }, gone: { table: 't9', row: 'b' } } };
+  assert.equal(placeTotal(total, { has: [has], cantines: [asNumbers] }, '2026-11'), 13);
 });

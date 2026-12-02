@@ -20,3 +20,16 @@
 .funding-remove-column { color: #a2264a; }
 .impact-new-column { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .impact-new-column .funding-cell { width: 260px; border-color: var(--line); background: white; }
+/* The month shown, and « Totaux du lieu ». */
+.impact-actions { align-items: center; }
+.impact-month { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; }
+.impact-month strong { min-width: 130px; text-align: center; }
+.impact-place { margin-bottom: 18px; }
+.impact-place .impact-month { margin: 0 0 0 12px; }
+.impact-place-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 8px; }
+.impact-place-table th, .impact-place-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 14px; overflow-wrap: anywhere; }
+.impact-place-table thead th { font-size: 13px; color: var(--muted); font-weight: 600; }
+.impact-place-table th:last-child, .impact-place-table td:last-child { width: 44px; }
+.impact-source { width: 100%; max-width: 100%; font-size: 13px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: white; }
+.impact-figure { display: block; margin-top: 4px; font-weight: 700; color: var(--green); }
+.impact-sum { font-size: 20px; font-weight: 800; color: var(--green); }
