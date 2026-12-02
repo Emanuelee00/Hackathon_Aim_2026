@@ -29,6 +29,9 @@ Due branch, uno sopra l'altro, **non pushati e non in produzione**: si uniscono 
   file prima di fare nuove fatture**, se no il sito riparte da 001. Clienti già fatturati suggeriti mentre si scrive il nome
   (indirizzo compilato) o l'e-mail. Tariffe del foglio « listes » aggiunte (prezzi in conflitto: scelti quelli fatturati, da
   confermare). `invoicing/routes.py` (483 righe) diviso in `docx`, `pdf`, `numbers`, `mail`, `models`, `routes`.
+- **`factures`, dopo**: remise in € o in % (righe sotto zero, documento mai sotto zero); la fattura indica il suo devis
+  («Devis associé», scritto nel PDF/Word). Branch pushati su GitHub (non `main`). **Prossimo**: la **fiche client** (pagina
+  Clients, storico dei devis dal foglio « Devis », legami cliente ↔ devis ↔ fattura). I numeri restano modificabili (scelta utente).
 - **In attesa dell'utente**: conferma dei prezzi e dell'anno delle Sistas; tenere o no « Notre bilan du mois »; totali
   d'impatto nel file Excel; proposte fatture non fatte (avoir dallo storico, duplicare una fattura per il mese dopo).
 - **Pulizia locale in sospeso**: tag `archivio/design-locale` (non pushato), stash di `CONTESTO_SESSIONE.md`, cartelle non
