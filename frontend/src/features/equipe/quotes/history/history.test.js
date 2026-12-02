@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clientsOf, filterEntries, findClient, leftToPay, summary, yearsOf } from './history.js';
+import { filterEntries, leftToPay, summary, yearsOf } from './history.js';
 
 const line = (quantity, unit_price) => ({ designation: 'Location', quantity, unit_price });
 const entries = [
@@ -24,15 +24,3 @@ test('the history filters by year, text and payment', () => {
   assert.deepEqual(numbers({ status: 'paid' }), ['FA-2026-001']);
 });
 
-test('the clients already invoiced come back with their latest address and an e-mail', () => {
-  const withDetails = [
-    { ...entries[0], address: '1 rue Ancienne', city: 'Marseille', postal_code: '13001', email: 'soleil@exemple.org' },
-    { ...entries[2], address: '2 rue Nouvelle', city: 'Marseille', postal_code: '13002', email: '' },
-    { ...entries[1], address: '', city: '', postal_code: '', email: 'danse@exemple.org' },
-  ];
-  const clients = clientsOf(withDetails);
-  assert.deepEqual(clients.map(client => client.name), ['Atelier Soleil', 'Danse du lundi']);
-  assert.equal(clients[0].address, '2 rue Nouvelle');
-  assert.equal(clients[0].email, 'soleil@exemple.org');
-  assert.equal(findClient(clients, ' atelier soleil ').city, 'Marseille');
-});

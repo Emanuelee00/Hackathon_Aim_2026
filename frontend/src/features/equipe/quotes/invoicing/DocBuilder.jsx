@@ -4,8 +4,8 @@ import { blankDoc, checkDoc, docTotals, euros, newId, toNumber } from '../accoun
 import DocPreview from './DocPreview.jsx';
 import { downloadDoc, suggestNumber } from './documentsApi.js';
 import AddToHistory from '../history/AddToHistory.jsx';
-import ClientList from '../history/ClientList.jsx';
-import { findClient, useKnownClients } from '../history/history.js';
+import ClientList from '../clients/ClientList.jsx';
+import { findClient, useKnownClients } from '../clients/clients.js';
 import PriceManager from './PriceManager.jsx';
 import { designationOf } from './priceList.js';
 
@@ -14,7 +14,7 @@ import { designationOf } from './priceList.js';
 // numéro utilisé (partagé par l'équipe). Dans la fenêtre Comptabilité d'un évènement, `initial` est le document gardé dans l'évènement,
 // `onChange` reçoit chaque modification et `children` remplace les boutons du bas ; `readOnly` montre seulement l'aperçu.
 
-export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, initial, onChange, readOnly = false, email = '', children }) {
+export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, initial, onChange, readOnly = false, email = '', client = null, children }) {
   const [doc, setDoc] = useState(() => initial || blankDoc());
   // Sans document de départ, le numéro proposé est le suivant de l'équipe (tant qu'on ne l'a pas changé à la main).
   const suggested = useRef('');
@@ -29,7 +29,7 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
   const [error, setError] = useState('');
   const [added, setAdded] = useState('');
   const [editing, setEditing] = useState(false);
-  // An invoice just downloaded: the page offers to add it to « Historique des factures ».
+  // A document just downloaded: the page offers to add it to the history, on its client's card.
   const [downloaded, setDownloaded] = useState(null);
   const lastLine = useRef(null);
   const set = (name, value) => setDoc(current => ({ ...current, [name]: value }));
@@ -40,6 +40,11 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
     setDoc(current => ({ ...current, name, ...(known && Object.fromEntries(['address', 'postal_code', 'city'].filter(key => !current[key]).map(key => [key, known[key]]))) }));
   };
   const clientEmail = email || findClient(clients, doc.name)?.email || '';
+  // « Nouveau devis » or « Nouvelle facture » from a client card: its details fill the document.
+  useEffect(() => {
+    if (!client) return;
+    setDoc(current => ({ ...current, name: client.name, address: client.address || '', postal_code: client.postal_code || '', city: client.city || '' }));
+  }, [client]);
   const setLine = (id, name, value) => setDoc(current => ({ ...current, lines: current.lines.map(line => line.id === id ? { ...line, [name]: value } : line) }));
 
   const { lines: priced, total, deposit, due } = useMemo(() => docTotals(kind, doc), [kind, doc]);
@@ -73,7 +78,7 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
     const problem = checkDoc(kind, doc);
     if (problem) return setError(problem);
     setBusy(extension);
-    try { await downloadDoc(kind, doc, extension); if (kind === 'facture') setDownloaded(doc); } catch (failure) { setError(failure.message); } finally { setBusy(''); }
+    try { await downloadDoc(kind, doc, extension); setDownloaded(doc); } catch (failure) { setError(failure.message); } finally { setBusy(''); }
   };
 
   const downloads = <>
@@ -86,7 +91,7 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
       {error && <p className="doc-error" role="alert">{error}</p>}
       <div className="doc-actions">{downloads}{children}</div>
     </div>
-    {downloaded && <AddToHistory doc={downloaded} email={clientEmail} onClose={() => setDownloaded(null)} />}
+    {downloaded && <AddToHistory kind={kind} doc={downloaded} email={clientEmail} onClose={() => setDownloaded(null)} />}
   </div>;
 
   const label = kind === 'devis' ? 'devis' : 'facture';
@@ -153,6 +158,6 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
         </div>
       </div>
     </aside>
-    {downloaded && <AddToHistory doc={downloaded} email={clientEmail} onClose={() => setDownloaded(null)} />}
+    {downloaded && <AddToHistory kind={kind} doc={downloaded} email={clientEmail} onClose={() => setDownloaded(null)} />}
   </div>;
 }

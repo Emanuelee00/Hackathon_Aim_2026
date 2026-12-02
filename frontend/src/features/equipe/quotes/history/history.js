@@ -1,28 +1,28 @@
-// The history of the invoices issued (backend/features/equipe/quotes/history): read, add, mark paid, import the team's
-// « Facturation » workbook, and what the page counts from it.
-import { useEffect, useState } from 'react';
+// The quotes and invoices issued (backend/features/equipe/quotes/history): read, keep, mark sent or paid, import the
+// team's « Facturation » workbook, and what the page counts from them. kind: « devis » or « facture ».
 import { toBody } from '../accounting/accounting.js';
+import { forgetClients } from '../clients/clients.js';
 
 async function call(path, options = {}) {
   const init = options.body && !(options.body instanceof FormData) ? { ...options, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(options.body) } : options;
-  const response = await fetch(`/api/factures${path}`, init).catch(() => null);
+  const response = await fetch(`/api/historique${path}`, init).catch(() => null);
   if (!response) throw new Error('Le serveur est injoignable. Réessayez dans un instant.');
   if (!response.ok) {
     const detail = await response.json().then(data => (typeof data.detail === 'string' ? data.detail : ''), () => '');
-    throw new Error(detail || (response.status === 422 ? 'Le numéro doit être de la forme FA-2026-021 (ou AV-… pour un avoir).' : 'L’opération a échoué.'));
+    throw new Error(detail || (response.status === 422 ? 'Le numéro doit être de la forme FA-2026-021, DE-2026-011 ou AV-2026-02.' : 'L’opération a échoué.'));
   }
   return response.status === 204 ? null : response.json();
 }
 
-export const loadHistory = () => call('');
-export const saveEntry = entry => call(`/${encodeURIComponent(entry.number)}`, { method: 'PUT', body: entry });
-export const removeEntry = number => call(`/${encodeURIComponent(number)}`, { method: 'DELETE' });
+export const loadHistory = kind => call(`/${kind}`);
+export const saveEntry = (kind, entry) => { forgetClients(); return call(`/${kind}/${encodeURIComponent(entry.number)}`, { method: 'PUT', body: entry }); };
+export const removeEntry = (kind, number) => call(`/${kind}/${encodeURIComponent(number)}`, { method: 'DELETE' });
 
-// An invoice just downloaded, as the history keeps it; its payment, if already known, stays as it was.
-export const keepInvoice = (doc, email = '') => { clientsRequest = null; return saveEntry({ ...toBody('facture', doc), email }); };
+// A document just downloaded, as the history keeps it (on its client's card); a payment already known stays.
+export const keepDocument = (kind, doc, email = '') => saveEntry(kind, { ...toBody(kind, doc), email });
 
 export function importHistory(file) {
-  clientsRequest = null;
+  forgetClients();
   const body = new FormData();
   body.append('file', file);
   return call('/import', { method: 'POST', body });
@@ -49,29 +49,4 @@ export function filterEntries(entries, { year, query, status }) {
     && (!text || `${entry.number} ${entry.name} ${entry.nature}`.toLocaleLowerCase('fr').includes(text))
     && (status !== 'due' || leftToPay(entry) > 0)
     && (status !== 'paid' || (entry.paid && !isCredit(entry))));
-}
-
-// The clients already invoiced, the latest details first: typed again, their address and e-mail come back.
-export function clientsOf(entries) {
-  const byName = new Map();
-  [...entries].sort((a, b) => b.date.localeCompare(a.date)).forEach(({ name, address, postal_code, city, email }) => {
-    const key = name.trim().toLocaleLowerCase('fr');
-    const known = byName.get(key);
-    if (!known) byName.set(key, { name, address, postal_code, city, email });
-    else if (!known.email && email) known.email = email;
-  });
-  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
-}
-
-export const findClient = (clients, name) => clients.find(client => client.name.trim().toLocaleLowerCase('fr') === String(name).trim().toLocaleLowerCase('fr'));
-
-// Read once per page: the history gives the clients to suggest in the quote, invoice and e-mail fields.
-let clientsRequest = null;
-export function useKnownClients() {
-  const [clients, setClients] = useState([]);
-  useEffect(() => {
-    clientsRequest ||= loadHistory().then(clientsOf, () => { clientsRequest = null; return []; });
-    clientsRequest.then(setClients);
-  }, []);
-  return clients;
 }

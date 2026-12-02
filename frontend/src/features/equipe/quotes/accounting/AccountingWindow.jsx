@@ -4,8 +4,8 @@ import { spaceById } from '../../../../shared/data/spaces.js';
 import { dateLabel } from '../../../../shared/lib/format.js';
 import { checkDoc, describe, invoiceFromQuote, locked, quoteFromEvent, today } from './accounting.js';
 import DocBuilder from '../invoicing/DocBuilder.jsx';
-import ClientList from '../history/ClientList.jsx';
-import { useKnownClients } from '../history/history.js';
+import ClientList from '../clients/ClientList.jsx';
+import { useKnownClients } from '../clients/clients.js';
 import { sendDoc, takeNumber, usePriceList } from '../invoicing/documentsApi.js';
 import '../quotes.css';
 

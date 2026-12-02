@@ -181,3 +181,22 @@ mark.ph { color: inherit; }
 .history-credit td { background: #fbf3f6; }
 .history-flag { display: flex; align-items: center; gap: 6px; font-size: 14px; }
 .history-actions { display: flex; gap: 4px; }
+
+/* « Historique »: invoices or quotes. « Clients »: the list, and the card of the client chosen. */
+.history-kinds { display: inline-flex; gap: 6px; }
+.clients { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 18px; align-items: start; }
+.client-list { display: grid; gap: 10px; }
+.client-search { display: flex; gap: 6px; }
+.client-search input { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+.client-list ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; max-height: 70vh; overflow-y: auto; }
+.client-list li button { display: grid; width: 100%; gap: 2px; padding: 9px 11px; border: 1px solid transparent; border-radius: 10px; background: none; text-align: left; font: inherit; cursor: pointer; }
+.client-list li button:hover, .client-list li button[aria-pressed="true"] { border-color: var(--line); background: var(--cream); }
+.client-list small, .client-empty { color: var(--muted); }
+.client-card { display: grid; gap: 14px; }
+.client-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.client-head h3 { margin: 0; }
+.client-new { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.client-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.client-fields .doc-wide { grid-column: 1 / -1; }
+.client-card h4 { margin: 6px 0 0; }
+@media (max-width: 760px) { .clients, .client-fields { grid-template-columns: 1fr; } }

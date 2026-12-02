@@ -1,4 +1,4 @@
-"""The « Factures » sheet of the team's « Facturation » workbook to history entries, and the history back to Excel."""
+"""The « Factures » and « Devis » sheets of the team's « Facturation » workbook to history entries, and back to Excel."""
 
 import datetime as dt
 from io import BytesIO
@@ -7,6 +7,8 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill
 
 LINES = 4  # « Prestation 1 » … « Prestation 4 »
+# The column of the numbers says what a sheet holds.
+NUMBERS = {"N° FA": "facture", "N° DE": "devis"}
 
 
 def _text(value: object) -> str:
@@ -32,8 +34,8 @@ def _number(value: object) -> float:
         return 0.0
 
 
-def _entry(row: dict) -> dict | None:
-    number = _text(row.get("N° FA"))
+def _entry(row: dict, column: str) -> dict | None:
+    number = _text(row.get(column))
     when = row.get("Date")
     if not number or not isinstance(when, dt.datetime | dt.date):
         return None
@@ -65,18 +67,18 @@ def _entry(row: dict) -> dict | None:
     }
 
 
-def read_invoices(content: bytes) -> list[dict]:
-    """The invoices of the « Factures » sheet (or of the first sheet with a « N° FA » column)."""
+def read_documents(content: bytes) -> dict[str, list[dict]]:
+    """The invoices and the quotes of the workbook, by kind (« facture », « devis »)."""
     book = load_workbook(BytesIO(content), data_only=True, read_only=True)
-    pages = sorted(book.worksheets, key=lambda page: page.title != "Factures")
-    for page in pages:
+    found: dict[str, list[dict]] = {kind: [] for kind in NUMBERS.values()}
+    for page in book.worksheets:
         lines = page.iter_rows(values_only=True)
         heading = [_text(v) for v in next(lines, ())]
-        if "N° FA" not in heading:
-            continue
-        rows = (dict(zip(heading, line, strict=False)) for line in lines)
-        return [entry for row in rows if (entry := _entry(row))]
-    return []
+        column = next((c for c in NUMBERS if c in heading), None)
+        if column and not found[NUMBERS[column]]:
+            rows = (dict(zip(heading, line, strict=False)) for line in lines)
+            found[NUMBERS[column]] = [e for row in rows if (e := _entry(row, column))]
+    return found
 
 
 def total(entry: dict) -> float:
@@ -116,18 +118,23 @@ def _line(entry: dict) -> list:
     ]
 
 
-def write_invoices(entries: list[dict]) -> bytes:
-    """One line per invoice, as « Tableau FA », with what is still to collect."""
+# A quote has no payment: its file stops at the total.
+SHOWN = {"facture": len(COLUMNS), "devis": 5}
+
+
+def write_documents(entries: list[dict], kind: str) -> bytes:
+    """One line per invoice (as « Tableau FA », with what is still to collect) or per quote."""
+    columns = COLUMNS[: SHOWN[kind]]
     book = Workbook()
     page = book.active
-    page.title = "Factures"
-    page.append([name for name, _ in COLUMNS])
-    for cell, (_, width) in zip(page[1], COLUMNS, strict=True):
+    page.title = "Factures" if kind == "facture" else "Devis"
+    page.append([name for name, _ in columns])
+    for cell, (_, width) in zip(page[1], columns, strict=True):
         cell.font = Font(bold=True, color="FFFFFF")
         cell.fill = PatternFill("solid", fgColor="6B2C7E")
         page.column_dimensions[cell.column_letter].width = width
     for entry in entries:
-        page.append(_line(entry))
+        page.append(_line(entry)[: SHOWN[kind]])
         page.cell(page.max_row, 2).number_format = "DD/MM/YYYY"
     page.freeze_panes = "A2"
     output = BytesIO()
