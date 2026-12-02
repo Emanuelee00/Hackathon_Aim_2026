@@ -31,7 +31,15 @@ export function Popover({ label, icon, up = false, danger = false, children }) {
   </span>;
 }
 
-// Colour and position of a column, also reachable without dragging.
+// A column removed with its content: asked twice, in red, like a row.
+function RemoveColumn({ label, onRemove }) {
+  const [asking, setAsking] = useState(false);
+  if (!asking) return <button type="button" className="text-link funding-remove-column" onClick={() => setAsking(true)}><Icon name="trash" size={14} />Supprimer la colonne</button>;
+  return <div className="funding-remove"><p><b>Supprimer « {label} » ?</b> La colonne et ce qui y est écrit seront effacés.</p>
+    <div><button type="button" className="button button-small funding-remove-yes" onClick={onRemove}>Oui, supprimer</button><button type="button" className="button button-quiet button-small" onClick={() => setAsking(false)}>Annuler</button></div></div>;
+}
+
+// Colour and position of a column, also reachable without dragging; removal when the table allows it (layout.removeColumn).
 export function ColumnMenu({ column, label, layout }) {
   const index = layout.order.indexOf(column);
   const [before, after] = [layout.order[index - 1], layout.order[index + 1]];
@@ -42,6 +50,7 @@ export function ColumnMenu({ column, label, layout }) {
       <button type="button" className="text-link" disabled={!before} onClick={() => layout.move(column, before)}><Icon name="left" size={14} />Déplacer à gauche</button>
       <button type="button" className="text-link" disabled={!after || after === 'card'} onClick={() => layout.move(column, after)}>Déplacer à droite<Icon name="right" size={14} /></button>
     </div>
+    {layout.removeColumn?.(column) && <RemoveColumn label={label} onRemove={() => { close(); layout.removeColumn(column)(); }} />}
   </>}</Popover>;
 }
 

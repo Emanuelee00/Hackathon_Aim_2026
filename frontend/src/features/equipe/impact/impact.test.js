@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addColumn, choiceCounts, numberOf, replacedRows, sortRows } from './impact.js';
+import { addColumn, choiceCounts, insertRow, numberOf, removeColumn, replacedRows, sortRows } from './impact.js';
 
 const CHOICES = ['On le mesure déjà', 'On ne le fait pas encore mais on pourrait', 'On ne le fait pas car pas pertinent'];
 const indicators = {
@@ -38,4 +38,18 @@ test('numbers sort as numbers, empty cells last', () => {
 
 test('an import says how many written lines it would replace', () => {
   assert.equal(replacedRows([indicators], [{ id: 't1', rows: [] }, { id: 't2', rows: [] }]), 4);
+});
+
+test('a removed column takes its cells with it, the first column stays', () => {
+  const table = removeColumn(indicators, 'c2');
+  assert.deepEqual(table.columns.map(column => column.key), ['c0', 'c1']);
+  assert.ok(table.rows.every(row => !('c2' in row)));
+  assert.equal(removeColumn(indicators, 'c0'), indicators);
+});
+
+test('a new line goes under the chosen one, or at the end', () => {
+  const under = insertRow(indicators, 'b');
+  assert.deepEqual(under.table.rows.map(row => row.id), ['a', 'b', under.id, 'c', 'd']);
+  const end = insertRow(indicators);
+  assert.equal(end.table.rows.at(-1).id, end.id);
 });

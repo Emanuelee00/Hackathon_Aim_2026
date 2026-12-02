@@ -98,3 +98,18 @@ export function addColumn(table, label) {
 export function replacedRows(tables, imported) {
   return imported.reduce((count, table) => count + (tables.find(item => item.id === table.id)?.rows.length || 0), 0);
 }
+
+// Une colonne retirée avec ce qui y est écrit ; la première (les indicateurs, les repères) reste toujours.
+export function removeColumn(table, key) {
+  if (key === table.columns[0].key) return table;
+  const rows = table.rows.map(({ [key]: _removed, ...row }) => row);
+  return { ...table, columns: table.columns.filter(column => column.key !== key), rows };
+}
+
+// Une ligne vide, sous une ligne donnée ou à la fin du tableau.
+export function insertRow(table, afterId) {
+  const row = { id: crypto.randomUUID() };
+  const index = table.rows.findIndex(item => item.id === afterId);
+  const rows = index < 0 ? [...table.rows, row] : [...table.rows.slice(0, index + 1), row, ...table.rows.slice(index + 1)];
+  return { table: { ...table, rows }, id: row.id };
+}

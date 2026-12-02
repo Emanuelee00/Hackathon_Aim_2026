@@ -11,6 +11,12 @@
 .impact-part td { padding: 12px 6px 4px; background: #f6eef8; }
 .impact-part .sheet-text, .impact-part strong { color: var(--green); }
 .impact-choices td { background: #fbf8fc; }
-.impact-add-row { margin-left: auto; }
-.impact-new-column { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 6px 6px; }
+.impact-tools { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+.impact-bottom { display: flex; margin: 14px 6px 6px; }
+.impact-bottom .impact-tools { margin-left: 0; }
+.impact-new td { animation: impact-new 2.4s ease-out; }
+@keyframes impact-new { from { background: #ffe7a8; } }
+@media (prefers-reduced-motion: reduce) { .impact-new td { animation: none; background: #fff6dc; } }
+.funding-remove-column { color: #a2264a; }
+.impact-new-column { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .impact-new-column .funding-cell { width: 260px; border-color: var(--line); background: white; }
