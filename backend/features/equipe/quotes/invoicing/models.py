@@ -86,3 +86,26 @@ def totals(document: Document) -> dict:
 
 def long_date(value: dt.date) -> str:
     return value.strftime("%d/%m/%Y")
+
+
+# ---------- Price list (the rates the team clicks to fill a quote or an invoice) ----------
+
+Slug = Annotated[str, Field(min_length=1, max_length=60, pattern=r"^[\w-]+$")]
+
+
+class PriceItem(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    id: Slug
+    name: Text = Field(min_length=1, max_length=80)
+    price: float = Field(ge=0, le=1_000_000)
+
+
+class PriceGroup(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    id: Slug
+    name: Text = Field(min_length=1, max_length=80)
+    items: list[PriceItem] = Field(max_length=30)
+
+
+class PriceList(BaseModel):
+    groups: list[PriceGroup] = Field(max_length=20)

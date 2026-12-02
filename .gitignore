@@ -16,3 +16,6 @@ qr-demo.png
 marthe.db
 !.env.example
 *.migrate.lock
+
+# The team's files with client names and e-mails: they stay on the computer and the server, never in the public repo.
+Facturation*.xlsx

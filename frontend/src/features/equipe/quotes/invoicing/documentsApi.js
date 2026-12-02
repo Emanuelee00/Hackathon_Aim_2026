@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { toBody } from '../accounting/accounting.js';
-import { defaultGroups } from './priceList.js';
+import { defaultGroups, withNewGroups } from './priceList.js';
 
 // Les appels au serveur (modeles.py) pour les devis et les factures.
 
@@ -42,7 +42,7 @@ async function prices(method, groups) {
 // Les tarifs à cliquer : ceux de l'équipe s'ils ont été changés, sinon ceux d'origine.
 export function usePriceList() {
   const [groups, setGroups] = useState(defaultGroups);
-  useEffect(() => { prices('GET').then(data => { if (data.groups) setGroups(data.groups); }).catch(() => {}); }, []);
+  useEffect(() => { prices('GET').then(data => { if (data.groups) setGroups(withNewGroups(data.groups)); }).catch(() => {}); }, []);
   const save = async next => {
     try { setGroups((await prices('PUT', next)).groups); } catch (problem) {
       throw new Error(problem.message.startsWith('Vérifiez') ? 'Vérifiez les tarifs : chaque nom est obligatoire et chaque prix doit être un nombre positif.' : problem.message);

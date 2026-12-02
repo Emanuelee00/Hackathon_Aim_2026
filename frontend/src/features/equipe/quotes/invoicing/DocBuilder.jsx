@@ -3,6 +3,7 @@ import Icon from '../../../../shared/components/Icon.jsx';
 import { blankDoc, checkDoc, docTotals, euros, newId, toNumber } from '../accounting/accounting.js';
 import DocPreview from './DocPreview.jsx';
 import { downloadDoc, suggestNumber } from './documentsApi.js';
+import AddToHistory from '../history/AddToHistory.jsx';
 import PriceManager from './PriceManager.jsx';
 import { designationOf } from './priceList.js';
 
@@ -11,7 +12,7 @@ import { designationOf } from './priceList.js';
 // numéro utilisé (partagé par l'équipe). Dans la fenêtre Comptabilité d'un évènement, `initial` est le document gardé dans l'évènement,
 // `onChange` reçoit chaque modification et `children` remplace les boutons du bas ; `readOnly` montre seulement l'aperçu.
 
-export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, initial, onChange, readOnly = false, children }) {
+export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, initial, onChange, readOnly = false, email = '', children }) {
   const [doc, setDoc] = useState(() => initial || blankDoc());
   // Sans document de départ, le numéro proposé est le suivant de l'équipe (tant qu'on ne l'a pas changé à la main).
   const suggested = useRef('');
@@ -26,6 +27,8 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
   const [error, setError] = useState('');
   const [added, setAdded] = useState('');
   const [editing, setEditing] = useState(false);
+  // An invoice just downloaded: the page offers to add it to « Historique des factures ».
+  const [downloaded, setDownloaded] = useState(null);
   const lastLine = useRef(null);
   const set = (name, value) => setDoc(current => ({ ...current, [name]: value }));
   const setLine = (id, name, value) => setDoc(current => ({ ...current, lines: current.lines.map(line => line.id === id ? { ...line, [name]: value } : line) }));
@@ -55,7 +58,7 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
     const problem = checkDoc(kind, doc);
     if (problem) return setError(problem);
     setBusy(extension);
-    try { await downloadDoc(kind, doc, extension); } catch (failure) { setError(failure.message); } finally { setBusy(''); }
+    try { await downloadDoc(kind, doc, extension); if (kind === 'facture') setDownloaded(doc); } catch (failure) { setError(failure.message); } finally { setBusy(''); }
   };
 
   const downloads = <>
@@ -68,6 +71,7 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
       {error && <p className="doc-error" role="alert">{error}</p>}
       <div className="doc-actions">{downloads}{children}</div>
     </div>
+    {downloaded && <AddToHistory doc={downloaded} email={email} onClose={() => setDownloaded(null)} />}
   </div>;
 
   const label = kind === 'devis' ? 'devis' : 'facture';
@@ -131,5 +135,6 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
         </div>
       </div>
     </aside>
+    {downloaded && <AddToHistory doc={downloaded} email={email} onClose={() => setDownloaded(null)} />}
   </div>;
 }

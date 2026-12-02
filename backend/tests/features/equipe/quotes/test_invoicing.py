@@ -138,16 +138,16 @@ def test_price_list_is_checked(client_as):
 def test_numbers_are_shared_by_the_team_and_follow_the_last_one_used(client_as):
     team, resident, _ = teams(client_as)
     year = modeles.this_year()
-    assert team.get("/api/modeles/numeros/devis").json() == {"number": f"{year}-001"}
+    assert team.get("/api/modeles/numeros/devis").json() == {"number": f"DE-{year}-001"}
     taken = team.post("/api/modeles/numeros/devis", json={}).json()
-    assert taken == {"number": f"{year}-001", "next": f"{year}-002"}
+    assert taken == {"number": f"DE-{year}-001", "next": f"DE-{year}-002"}
     # A number typed by hand (here a higher one) moves the counter; invoices count apart.
     team.post("/api/modeles/numeros/devis", json={"number": f"{year}-010"})
-    assert team.get("/api/modeles/numeros/devis").json()["number"] == f"{year}-011"
-    assert team.get("/api/modeles/numeros/facture").json()["number"] == f"{year}-001"
+    assert team.get("/api/modeles/numeros/devis").json()["number"] == f"DE-{year}-011"
+    assert team.get("/api/modeles/numeros/facture").json()["number"] == f"FA-{year}-001"
     # A downloaded document counts as used too.
     team.post("/api/modeles/facture.pdf", json={**BODY, "number": f"{year}-004"})
-    assert team.get("/api/modeles/numeros/facture").json()["number"] == f"{year}-005"
+    assert team.get("/api/modeles/numeros/facture").json()["number"] == f"FA-{year}-005"
     assert resident.get("/api/modeles/numeros/devis").status_code == 403
     assert team.get("/api/modeles/numeros/contrat").status_code == 404
 

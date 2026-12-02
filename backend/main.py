@@ -22,6 +22,7 @@ from features.equipe.opportunities import router as matching_router
 from features.equipe.profiles import router as profils_router
 from features.equipe.prospection import router as prospection_router
 from features.equipe.quotes.editor import router as editor_router
+from features.equipe.quotes.history import router as history_router
 from features.equipe.quotes.invoicing import router as invoicing_router
 from features.equipe.site import router as espaces_router
 from features.equipe.site import site_router
@@ -54,6 +55,7 @@ app.include_router(agents_router)
 app.include_router(funding_router)
 app.include_router(prospection_router)
 app.include_router(messages_router)
+app.include_router(history_router)
 app.include_router(invoicing_router)
 app.include_router(editor_router)
 app.include_router(espaces_router)

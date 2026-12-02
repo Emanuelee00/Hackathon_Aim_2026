@@ -7,11 +7,12 @@ import { describe } from './accounting/accounting.js';
 import DocBuilder from './invoicing/DocBuilder.jsx';
 import { usePriceList } from './invoicing/documentsApi.js';
 import Editor from './editor/Editor.jsx';
+import History from './history/History.jsx';
 import './quotes.css';
 
 // « Factures et devis » : le suivi des devis et factures des évènements, créer un devis ou une facture à part (tarifs à cliquer,
 // aperçu en direct), ou écrire librement dans l'éditeur ; téléchargement en Word ou PDF.
-const kinds = { suivi: 'Suivi des évènements', devis: 'Devis', facture: 'Facture', editeur: 'Document libre' };
+const kinds = { suivi: 'Suivi des évènements', devis: 'Devis', facture: 'Facture', historique: 'Historique des factures', editeur: 'Document libre' };
 
 function Follow({ onOpen }) {
   const { events } = useStore();
@@ -37,6 +38,7 @@ export default function Quotes({ onAccounting }) {
     {/* Les deux modèles restent en mémoire quand on change d'onglet. */}
     <div hidden={kind !== 'devis'}><DocBuilder kind="devis" groups={prices.groups} onSavePrices={prices.save} onResetPrices={prices.reset} /></div>
     <div hidden={kind !== 'facture'}><DocBuilder kind="facture" groups={prices.groups} onSavePrices={prices.save} onResetPrices={prices.reset} /></div>
+    {kind === 'historique' && <History />}
     {kind === 'editeur' && <Editor />}
   </>;
 }

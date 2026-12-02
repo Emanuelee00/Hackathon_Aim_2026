@@ -97,7 +97,7 @@ function DocumentStep({ kind, entry, event, prices, onUpdate, notify, mailReady,
     </form>}
     {!panel && error && <p className="doc-error" role="alert">{error}</p>}
     {children}
-    <DocBuilder key={`${entry.doc.number}-${readOnly}`} kind={kind} groups={prices.groups} onSavePrices={prices.save} onResetPrices={prices.reset} initial={doc} onChange={setDoc} readOnly={readOnly}>{actions}</DocBuilder>
+    <DocBuilder key={`${entry.doc.number}-${readOnly}`} kind={kind} groups={prices.groups} onSavePrices={prices.save} onResetPrices={prices.reset} initial={doc} onChange={setDoc} readOnly={readOnly} email={to || event.email || ''}>{actions}</DocBuilder>
   </div>;
 }
 

@@ -161,3 +161,23 @@ mark.ph { color: inherit; }
 .account-list button { display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 14px 18px; border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 14px; background: #fff; font: inherit; text-align: left; cursor: pointer; }
 .account-list button:hover { border-color: #682a7f; }
 .account-list span { color: #555; font-size: 14px; }
+
+/* « Historique des factures ». */
+.history { display: grid; gap: 14px; }
+.history-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.history-tools select, .history-tools input[type=search] { padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: white; font: inherit; }
+.history-files { display: inline-flex; gap: 8px; margin-left: auto; }
+.history-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.history-totals div { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--cream); }
+.history-totals small { color: var(--muted); }
+.history-totals strong { font-size: 20px; }
+.history-due strong { color: #a2264a; }
+.history-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.history-table th, .history-table td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.history-table thead th { font-size: 13px; color: var(--muted); }
+.history-table th:nth-child(1) { width: 18%; } .history-table th:nth-child(3) { width: 16%; } .history-table th:nth-child(4) { width: 16%; } .history-table th:nth-child(5) { width: 76px; }
+.history-table td small { display: block; color: var(--muted); font-size: 13px; }
+.history-amount { font-weight: 700; }
+.history-credit td { background: #fbf3f6; }
+.history-flag { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.history-actions { display: flex; gap: 4px; }
