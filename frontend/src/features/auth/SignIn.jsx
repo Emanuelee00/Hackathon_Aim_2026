@@ -16,12 +16,21 @@ const welcome = {
   partenaires: { photo: '/foto/cantine.webp', title: 'Un seul agenda pour tout le lieu', text: 'Vos créneaux, votre agenda synchronisé et vos réservations d’espaces.' },
 };
 
+// The eye on the right shows the password while it is typed, and hides it again.
+function PasswordInput({ value, onChange, autoComplete }) {
+  const [shown, setShown] = useState(false);
+  return <span className="password-input">
+    <input name="password" type={shown ? 'text' : 'password'} value={value} onChange={onChange} autoComplete={autoComplete} required minLength={8} />
+    <button type="button" className="password-toggle" aria-label={shown ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={shown} title={shown ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onClick={() => setShown(!shown)}><Icon name={shown ? 'eyeOff' : 'eye'} size={18} /></button>
+  </span>;
+}
+
 function Fields({ spaceId, signingUp, form, change }) {
   const association = spaceId === 'partenaires';
   return <>
     {signingUp && <label className="field"><span>{association ? 'Nom de l’association' : 'Prénom'}</span><input name="name" value={form.name} onChange={change} autoComplete={association ? 'organization' : 'given-name'} required maxLength={120} /></label>}
     <label className="field"><span>Adresse e-mail</span><input name="email" type="email" value={form.email} onChange={change} autoComplete="email" required /></label>
-    <label className="field"><span>Mot de passe</span><input name="password" type="password" value={form.password} onChange={change} autoComplete={signingUp ? 'new-password' : 'current-password'} required minLength={8} />{signingUp && <small>8 caractères minimum.</small>}</label>
+    <label className="field"><span>Mot de passe</span><PasswordInput value={form.password} onChange={change} autoComplete={signingUp ? 'new-password' : 'current-password'} />{signingUp && <small>8 caractères minimum.</small>}</label>
   </>;
 }
 
