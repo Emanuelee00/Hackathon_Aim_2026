@@ -4,6 +4,7 @@ import Icon from '../../../shared/components/Icon.jsx';
 import { PageIntro } from '../../../shared/components/Primitives.jsx';
 import ImpactSheets from './ImpactSheets.jsx';
 import ImpactTable from './ImpactTable.jsx';
+import QuestionnaireWeek from './QuestionnaireWeek.jsx';
 import { combinedRows, loadImpact, totals, useAutosave } from './impact.js';
 import '../bilans/bilans.css';
 
@@ -23,17 +24,12 @@ function Totals({ sheet, structures, tables }) {
   </section>;
 }
 
-// Every structure's lines in one table per sheet, read only, each line saying whose it is.
+// Every structure's lines together, one table under the other, read only: each line says whose it is, and the
+// questionnaire has a column of answers per structure.
 function AllStructures({ data }) {
-  const [tab, setTab] = useState(data.sheets[0].id);
-  const sheet = data.sheets.find(item => item.id === tab);
-  const rows = combinedRows(data.structures, data.tables, tab);
-  return <>
-    <div className="doc-tabs impact-tabs" role="tablist">{data.sheets.map(item => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} className={`doc-tab${tab === item.id ? ' active' : ''}`} onClick={() => setTab(item.id)}>
-      {item.title}<small> {combinedRows(data.structures, data.tables, item.id).length}</small>
-    </button>)}</div>
-    <ImpactTable key={tab} sheet={sheet} rows={rows} layoutKey={`marthe-impact-all-${tab}-v1`} />
-  </>;
+  return <div className="impact-sheets">{data.sheets.map(sheet => sheet.id === 'questionnaire'
+    ? <QuestionnaireWeek key={sheet.id} sheet={sheet} structures={data.structures} tables={data.tables} layoutKey="marthe-impact-all-questionnaire-v2" />
+    : <ImpactTable key={sheet.id} sheet={sheet} rows={combinedRows(data.structures, data.tables, sheet.id)} layoutKey={`marthe-impact-all-${sheet.id}-v2`} />)}</div>;
 }
 
 // Espace équipe › « Mesures d'impact » : les tableaux de toutes les structures rassemblés, additionnés et exportés ensemble ;

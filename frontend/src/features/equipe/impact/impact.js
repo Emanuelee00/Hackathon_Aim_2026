@@ -100,3 +100,34 @@ export function sortRows(rows, sort, kinds) {
 export function replacedRows(tables, imported) {
   return Object.keys(imported).reduce((count, sheetId) => count + (tables[sheetId]?.length || 0), 0);
 }
+
+// Les semaines du questionnaire : le lundi, écrit « 2026-11-30 » comme la colonne « Semaine du ».
+const isoDay = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+export function mondayOf(date) {
+  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() + 6) % 7));
+  return isoDay(monday);
+}
+export function shiftWeek(week, weeks) {
+  const [year, month, day] = week.split('-').map(Number);
+  return isoDay(new Date(year, month - 1, day + 7 * weeks));
+}
+export const weekLabel = week => `Semaine du ${new Date(`${week}T12:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+
+// Les questions du questionnaire groupées par partie : « Coworking · Nouvelles inscriptions » va sous « Coworking ».
+export function questionGroups(sheet) {
+  const groups = [];
+  for (const column of sheet.columns.filter(item => item.key !== 'week')) {
+    const [part, question] = column.label.includes(' · ') ? column.label.split(' · ') : ['', column.label];
+    const last = groups.at(-1);
+    if (last && last.title === part) last.questions.push({ ...column, question });
+    else groups.push({ title: part, questions: [{ ...column, question }] });
+  }
+  return groups;
+}
+
+// La réponse d'une semaine : la ligne de cette semaine change, ou une ligne naît à la première réponse.
+export function answerWeek(rows, week, key, value) {
+  const row = rows.find(item => item.week === week);
+  if (row) return rows.map(item => (item === row ? { ...item, [key]: value } : item));
+  return value ? [...rows, { id: crypto.randomUUID(), week, [key]: value }] : rows;
+}

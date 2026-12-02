@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import Icon from '../../../shared/components/Icon.jsx';
 import Modal from '../../../shared/components/Modal.jsx';
 import ImpactTable from './ImpactTable.jsx';
+import QuestionnaireWeek from './QuestionnaireWeek.jsx';
 import { readExcel, replacedRows, saveExcel } from './impact.js';
 
 // The import waits for a yes when it would replace lines already written, as in « Financements ».
@@ -13,12 +14,11 @@ function ImportConfirm({ pending, sheets, onConfirm, onCancel }) {
   </Modal>;
 }
 
-// One structure's tables: a tab for each sheet of the file, import and download in Excel; every change saved at once.
+// One structure's tables, one under the other on a single page (the questionnaire week by week), import and download
+// in Excel; every change saved at once.
 export default function ImpactSheets({ structure, sheets, tables, onChange, notify }) {
-  const [tab, setTab] = useState(sheets[0].id);
   const [pending, setPending] = useState(null);
   const fileInput = useRef(null);
-  const sheet = sheets.find(item => item.id === tab);
   const apply = imported => {
     Object.entries(imported.tables).forEach(([sheetId, rows]) => onChange(sheetId, rows));
     setPending(null);
@@ -38,10 +38,10 @@ export default function ImpactSheets({ structure, sheets, tables, onChange, noti
       <button type="button" className="button button-quiet button-small" onClick={() => fileInput.current.click()}><Icon name="file" size={16} />Importer depuis Excel</button>
       <button type="button" className="button button-quiet button-small" onClick={() => saveExcel(structure, tables).then(() => notify('Fichier Excel enregistré dans vos téléchargements.'), error => notify(error.message))}><Icon name="download" size={16} />Enregistrer dans Excel</button>
     </div>
-    <div className="doc-tabs impact-tabs" role="tablist">{sheets.map(item => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} className={`doc-tab${tab === item.id ? ' active' : ''}`} onClick={() => setTab(item.id)}>
-      {item.title}<small> {tables[item.id]?.length || 0}</small>
-    </button>)}</div>
-    <ImpactTable key={sheet.id} sheet={sheet} rows={tables[sheet.id] || []} onChange={rows => onChange(sheet.id, rows)} layoutKey={`marthe-impact-${sheet.id}-v1`} />
+    <div className="impact-sheets">{sheets.map(sheet => {
+      const props = { sheet, rows: tables[sheet.id] || [], onChange: rows => onChange(sheet.id, rows), layoutKey: `marthe-impact-${sheet.id}-v2` };
+      return sheet.id === 'questionnaire' ? <QuestionnaireWeek key={sheet.id} {...props} /> : <ImpactTable key={sheet.id} {...props} />;
+    })}</div>
     {pending && <ImportConfirm pending={pending} sheets={sheets} onConfirm={() => apply(pending)} onCancel={() => setPending(null)} />}
   </>;
 }

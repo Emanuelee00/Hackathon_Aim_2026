@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { combinedRows, filterRows, numberOf, replacedRows, sortRows, totals } from './impact.js';
+import { answerWeek, combinedRows, filterRows, mondayOf, numberOf, questionGroups, replacedRows, shiftWeek, sortRows, totals } from './impact.js';
 
 const sheet = { id: 'indicators', columns: [{ key: 'week', kind: 'date' }, { key: 'people', kind: 'number' }, { key: 'notes', kind: 'text' }] };
 const structures = [{ id: 'has', name: 'HAS' }, { id: 'just', name: 'JUST' }];
@@ -39,4 +39,25 @@ test('numbers sort as numbers, empty cells last', () => {
 
 test('an import says how many written lines it would replace', () => {
   assert.equal(replacedRows(tables.has, { indicators: [], lists: [] }), 3);
+});
+
+test('weeks start on Monday and move by seven days', () => {
+  assert.equal(mondayOf(new Date(2026, 11, 2)), '2026-11-30');
+  assert.equal(mondayOf(new Date(2026, 10, 30)), '2026-11-30');
+  assert.equal(shiftWeek('2026-11-30', 1), '2026-12-07');
+  assert.equal(shiftWeek('2026-11-30', -1), '2026-11-23');
+});
+
+test('questions are grouped by the part written before « · »', () => {
+  const sheet = { columns: [{ key: 'week', label: 'Semaine du' }, { key: 'a', label: 'Coworking · Inscriptions' }, { key: 'b', label: 'Coworking · Actifs' }, { key: 'c', label: 'Récit libre' }] };
+  assert.deepEqual(questionGroups(sheet).map(group => [group.title, group.questions.map(item => item.question)]), [['Coworking', ['Inscriptions', 'Actifs']], ['', ['Récit libre']]]);
+});
+
+test('an answer changes its week, or starts the week at the first answer', () => {
+  const rows = [{ id: '1', week: '2026-11-30', a: 'x' }];
+  assert.deepEqual(answerWeek(rows, '2026-11-30', 'a', 'y'), [{ id: '1', week: '2026-11-30', a: 'y' }]);
+  const added = answerWeek(rows, '2026-12-07', 'a', 'z');
+  assert.equal(added.length, 2);
+  assert.equal(added[1].week, '2026-12-07');
+  assert.equal(answerWeek(rows, '2026-12-07', 'a', ''), rows);
 });
