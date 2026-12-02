@@ -6,6 +6,13 @@ Dernière mise à jour : 16 novembre 2026. Voir aussi `CONTESTO_SESSIONE.md` (co
 
 - [ ] **Sauvegarde automatique de la base de données, chaque nuit, avec une copie hors de la VM.** Aujourd'hui il n'y en a pas : la seule sauvegarde est le `pg_dump` fait à la main avant chaque mise à jour, et elle reste sur la VM. Si la VM est perdue, tout est perdu : demandes, financements, financeurs potentiels, devis et factures, comptes, et maintenant tout le contenu du site modifié par l'équipe (textes, photos envoyées, cartes, ordre des sections). À prévoir : un `pg_dump` quotidien (cron sur la VM), envoyé vers un stockage externe (par ex. un bucket Google Cloud Storage), en gardant plusieurs jours, et un essai de restauration.
 
+## Comptes et mots de passe
+
+- [x] **Changer son mot de passe** (« Mot de passe », à côté de « Se déconnecter », dans tous les espaces) : en ligne le 2 décembre 2026. Les autres appareils connectés avec l'ancien sont déconnectés.
+- [x] **Mot de passe oublié, par le webmaster** : `reset_password` sur la VM en donne un nouveau (personne ne peut lire un mot de passe : seule son empreinte est gardée). Voir `deploy/README.md`.
+- [ ] **« Mot de passe oublié ? » sur la page de connexion** : la personne écrit son adresse et reçoit un lien par e-mail pour en choisir un nouveau, sans passer par le webmaster. L'envoi d'e-mails marche déjà (SMTP IONOS, `contact@chezmarthe.org`). À prévoir : un lien à usage unique valable environ 1 heure (seule son empreinte gardée en base, comme pour les sessions), le même message que l'adresse ait un compte ou non, une limite de demandes par adresse, et la fermeture des sessions une fois le mot de passe changé.
+- [ ] Les associations ont reçu un mot de passe commun : leur demander de le changer à la première connexion.
+
 ## Où en est la mise en ligne (VM Google Cloud `marthe`, adresse de test https://34-155-50-2.sslip.io)
 
 - [x] **Paquet 1** (Financements, Messages, Devis, languette du menu) : en ligne.

@@ -24,7 +24,7 @@ backup `~/backup-2026-12-02-1342.sql.gz` e `~/config-2026-12-02-1342.tgz` (anche
 spazi; le altre sessioni dell'account si chiudono). Le password non sono leggibili da nessuno (solo hash, scelta voluta):
 se un'associazione la dimentica, il webmaster ne dà una nuova con `reset_password` (`deploy/README.md` §2, in locale
 `make password EMAIL=...`). Gli account delle 5 associazioni sono stati creati dall'utente con una password comune, da
-cambiare al primo accesso. Da proporre: « Mot de passe oublié ? » con link per e-mail (serve l'invio di mail sul server).
+cambiare al primo accesso. « Mot de passe oublié ? » con link per e-mail: §2 punto 5 e `TODO.md`.
 
 - **`impact`**: occhio per mostrare la password al login; **« Mesures d'impact »** (`features/equipe/impact/`, front e back):
   ogni associazione vede e compila il proprio foglio del file dell'équipe « Mesures d'impact_Tableau à renseigner.xlsx »
@@ -90,7 +90,9 @@ docker compose up -d
 Per verificare il login SMTP senza mandare email: `docker compose exec -T app python -c "import os,smtplib; s=smtplib.SMTP('smtp.ionos.fr',587,timeout=20); s.starttls(); s.login(os.environ['SMTP_USER'],os.environ['SMTP_PASSWORD']); print('LOGIN OK')"`.
 
 **Pulsante « Répondre par e-mail »** (domande ricevute): è un link `mailto:`, apre il programma di posta del computer. Sul PC della scuola apriva Emacs (le risposte inviate così non sono partite davvero): impostare Gmail come gestore `mailto` nel browser (Firefox: `about:preferences` → Applications → mailto → Use Gmail).
-5. Tra ~2 mesi **cambio di server**: procedura «Cambiare server» in `deploy/README.md` (database + `deploy/.env` + `deploy/secrets/`, poi i record `A`).
+5. **« Mot de passe oublié ? »** con link per e-mail (richiesto dall'utente il 02/12/2026): dettagli in `TODO.md` §
+   « Comptes et mots de passe ». L'invio di email c'è già (SMTP IONOS). Proporre prima di costruire, poi backup e VM come sempre.
+6. Tra ~2 mesi **cambio di server**: procedura «Cambiare server» in `deploy/README.md` (database + `deploy/.env` + `deploy/secrets/`, poi i record `A`).
 
 ## 3. Decisioni prese, e perché
 
