@@ -14,13 +14,13 @@ export default function PartnerImpact() {
   if (!data) return <div className="panel partner-panel"><p>Chargement…</p></div>;
   const structure = data.structures.find(item => item.id === data.mine);
   if (!structure) return <div className="panel partner-panel"><h3>Mesures d’impact</h3><p>Ce compte n’est relié à aucune structure du lieu. Écrivez à l’équipe de Chez Marthe pour qu’elle le relie à la vôtre.</p></div>;
-  const change = (sheetId, rows) => {
-    setData(current => ({ ...current, tables: { ...current.tables, [structure.id]: { ...current.tables[structure.id], [sheetId]: rows } } }));
-    save(structure.id, sheetId, rows);
+  const change = table => {
+    setData(current => ({ ...current, tables: { ...current.tables, [structure.id]: current.tables[structure.id].map(item => (item.id === table.id ? table : item)) } }));
+    save(structure.id, table);
   };
   return <section className="impact-partner">
-    <div className="panel partner-panel"><h2>Nos mesures d’impact</h2><p>{structure.name} · vos tableaux de suivi, à remplir ici comme dans Excel ou à importer depuis votre fichier. L’équipe de Chez Marthe les rassemble avec ceux des autres structures. Rien sur une personne nommée.</p></div>
+    <div className="panel partner-panel"><h2>Nos mesures d’impact</h2><p>{structure.name} · votre onglet du tableau « Mesures d’impact », à remplir ici comme dans Excel ou à importer depuis votre fichier. Dans « Choix », dites si chaque donnée est déjà mesurée. L’équipe de Chez Marthe rassemble les tableaux de toutes les structures. Aucun nom de personne.</p></div>
     {saveError && <p role="alert" className="notice">{saveError}</p>}
-    <ImpactSheets structure={structure} sheets={data.sheets} tables={data.tables[structure.id]} onChange={change} notify={notify} />
+    <ImpactSheets structure={structure} choices={data.choices} tables={data.tables[structure.id]} onChange={change} notify={notify} />
   </section>;
 }

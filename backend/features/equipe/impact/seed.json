@@ -1,0 +1,1425 @@
+{
+ "chez-marthe": [
+  {
+   "title": "CHEZ MARTHE",
+   "columns": [
+    {
+     "key": "c0",
+     "label": "Indicateur",
+     "kind": "text",
+     "width": 279
+    },
+    {
+     "key": "c1",
+     "label": "Choix",
+     "kind": "choice",
+     "width": 298
+    },
+    {
+     "key": "c2",
+     "label": "Commentaire libre",
+     "kind": "text",
+     "width": 250
+    }
+   ],
+   "rows": [
+    {
+     "id": "b01e76a76f9b4e159d67f247ebcfccba",
+     "c0": "Gouvernance / Pilotage",
+     "kind": "part"
+    },
+    {
+     "id": "2ed5b58e9c4c4c09a520c3c955af759d",
+     "c0": "Nombre de comités opérationnels"
+    },
+    {
+     "id": "6285d6ffc20246bfa5aa0eb19f75236f",
+     "c0": "Nombre de participant.e.s"
+    },
+    {
+     "id": "bbc4961c3a9c4312a966f8768ed0f734",
+     "c0": "Profil des participant.e.s"
+    },
+    {
+     "id": "594e67bead6d48a18c03e6d06776acf9",
+     "c0": "Objet de la rencontre"
+    },
+    {
+     "id": "f41b908b71a7423aa074063aa6203b3a",
+     "c0": "Nombre de réunions"
+    },
+    {
+     "id": "7f1098322fe44cb5bbbf1fedc94a90be",
+     "c0": "Nombre de participant.e.s"
+    },
+    {
+     "id": "2cce04c3f9df4368b03b3e40134396ae",
+     "c0": "Profil des participant.e.s"
+    },
+    {
+     "id": "4bcdf8e0a2ac490793f2b5fecef4e2b7",
+     "c0": "Objet de la réunion"
+    },
+    {
+     "id": "ff1e00c23a4844778494a41e0d8b03d6",
+     "c0": "Nombre de rencontres presse"
+    },
+    {
+     "id": "5279d04b10d94aaca9117748ea7049f2",
+     "c0": "Nombre de rencontres partenariales"
+    },
+    {
+     "id": "c85fd6def617490c938da2d183eeeca4",
+     "c0": "Nombre d'actions de communication"
+    },
+    {
+     "id": "c39c35c82dce4943b9c8c73514a9f337",
+     "c0": "Autre données"
+    },
+    {
+     "id": "b2928648ef5940f9af7bf456b9fce80a",
+     "c0": "A préciser"
+    },
+    {
+     "id": "d81fe6a0e6a1443989895818f7c840ac",
+     "c0": "A préciser"
+    },
+    {
+     "id": "0ff24f80c3c840e78723198b7ef3aa76",
+     "c0": "A préciser"
+    },
+    {
+     "id": "14c85e5c2c944ebda0a7d4d29a11f4b7",
+     "c0": "Intensité de la semaine (mémoire du lieu)",
+     "kind": "part"
+    },
+    {
+     "id": "d69fb314de65451b9268d2dd4a1c4387",
+     "c0": "Décrire rapidement la densité et la diversité de la semaine pour garder une trace qualitative."
+    },
+    {
+     "id": "262c8067c2dc4dcf92b43d20fe5811bb",
+     "c0": "Périodes d’affluence remarquées :"
+    },
+    {
+     "id": "3f9f6dc3e0f44a3abdf5e07035759b83",
+     "c0": "Noter ici les journées particulièrement actives afin de pouvoir comparer les périodes dans le temps."
+    },
+    {
+     "id": "d9dd7acf504345d980f71a9a946036b0",
+     "c0": "Journées marquantes"
+    },
+    {
+     "id": "9115f3840ec441009cc2420f6a7455e9",
+     "c0": "Observation hebdomadaire"
+    },
+    {
+     "id": "753e4c36655c4e1fac0babaf3ddc9e0e",
+     "c0": "Évolution observée (plus / moins / différent)"
+    },
+    {
+     "id": "900932c2ba2e493897155c75772cf655",
+     "c0": "Suivi des passages & motivations des visiteurs",
+     "kind": "part"
+    },
+    {
+     "id": "57851860f5014845b8fcf07ef9376cdb",
+     "c0": "Objectif : comprendre pourquoi les personnes viennent sur le lieu et observer les évolutions dans le temps."
+    },
+    {
+     "id": "e9392730af184a919061bab28dcbf5cd",
+     "c0": "Modalité de receuil d'information : carnet à l’accueil (inscription libre), tableau rapide rempli par l'quipe, formulaire numérique simple (QR code), autres (à préciser ?"
+    },
+    {
+     "id": "3ef5bdf71cd648db8162063f5c99ea8c",
+     "c0": "Nombre de visiteuses/eurs (cocher ou préciser) :",
+     "kind": "part"
+    },
+    {
+     "id": "edd19373449a43fe98b2c9807c0e0e46",
+     "c0": "Dont Associations (ex : CHSL)"
+    },
+    {
+     "id": "f16a6fe0750c46dd823d3370788adc28",
+     "c0": "Dont SISTA"
+    },
+    {
+     "id": "17471d9afc3142078db8051c4a3178e2",
+     "c0": "Dont Coworking"
+    },
+    {
+     "id": "dba232a0589a47368eaaf7788281e60b",
+     "c0": "Dont voisinage"
+    },
+    {
+     "id": "2b54375f1e6d4bfe8a1cad03181b44a7",
+     "c0": "Dont partenaires institutionnels"
+    },
+    {
+     "id": "c2d158f3c8384ba299e77b7772c776f0",
+     "c0": "Dont entreprises / séminaires"
+    },
+    {
+     "id": "392cdfcba7ff48d2b03d416a1e319f1c",
+     "c0": "Dont curiosité / visite spontanée"
+    },
+    {
+     "id": "514b4ee632a74158b202389c8bdbf871",
+     "c0": "Dont autre : (précisez)"
+    },
+    {
+     "id": "e77517cc767847bda3f78f1fa3f20880",
+     "c0": "Les motivations (pourquoi viennent-elles ? ) nombre de personnes qui viennent :",
+     "kind": "part"
+    },
+    {
+     "id": "773537ba8d5e451da1c320e23e9883da",
+     "c0": "Par curiosité"
+    },
+    {
+     "id": "65565312867f4789be5a903c4533cb0e",
+     "c0": "Parce qu'elle est bénévole dans l'une des associaitons"
+    },
+    {
+     "id": "b8b3dbf50a01410f9075128e593a71b3",
+     "c0": "Parce qu'elle veut devenir vénévole dans l'une des associaiotns"
+    },
+    {
+     "id": "6a6865b5fdf24bd58ce8148d487dce43",
+     "c0": "Pour participer à une activité / un événement"
+    },
+    {
+     "id": "57b46b487025406aa5eb33a6271b220a",
+     "c0": "(Autre préciser)"
+    },
+    {
+     "id": "f6604fa0f65046b984e54d79816df37c",
+     "c0": "Comment la personne a-t-elle connu le lieu. Nombre de visiteurs/euses qui l'int connu par :",
+     "kind": "part"
+    },
+    {
+     "id": "f66ad13b55cd4b6991d33a9887ba6286",
+     "c0": "Bouche à oreille"
+    },
+    {
+     "id": "0181dc8fccef4f50963e835e49bbf4c6",
+     "c0": "Les réseaux sociaux"
+    },
+    {
+     "id": "133b1971d81a4edabd0f73f5a77ece55",
+     "c0": "Les médias"
+    },
+    {
+     "id": "55ccbc5b91264ae9a0dc7a4a5c5abff3",
+     "c0": "En passant devant le bâtiment"
+    },
+    {
+     "id": "49103ca0eb934967b56e070cc16431ff",
+     "c0": "Autres (préciser)"
+    },
+    {
+     "id": "20e3e5f038dc4cb78dc12ed850ca3158",
+     "c0": "Connexion avec les autres associations présentes dans le lieu",
+     "kind": "part"
+    },
+    {
+     "id": "40a4943f597547f1b306553f9bac21c8",
+     "c0": "Fréquence de contact avec une ou plusieurs autres associaitons présentes Chez Marthe (nombre de rencontre hébdomadaires)"
+    },
+    {
+     "id": "adb129e3a9024dcabe6c659eb591ac3f",
+     "c0": "Nature des échanges / rencontres"
+    },
+    {
+     "id": "ba5121df7774481d8cbda77d928c0c2c",
+     "c0": "Nombre de personne que vous orientez vers l'une des associations présentes chez Marthe"
+    },
+    {
+     "id": "54e5888344f14475b9cca90aefa471d2",
+     "c0": "Nombre de personnes qui vous sont orientées par l'une des associations présentes"
+    },
+    {
+     "id": "67e7acc9d1c24005b3fcc368252469c7",
+     "c0": "Vie de voisinage & passages spontanés",
+     "kind": "part"
+    },
+    {
+     "id": "efea6ffc2a7f4c879c6847e81be96fa3",
+     "c0": "Nature des échanges / visites"
+    },
+    {
+     "id": "f6b88769f54b43f58cf230c0a22a2c03",
+     "c0": "Nouvelles connexions ou opportunités"
+    }
+   ],
+   "id": "t1"
+  }
+ ],
+ "has": [
+  {
+   "title": "HAS",
+   "columns": [
+    {
+     "key": "c0",
+     "label": "Repère (sans nom)",
+     "kind": "text",
+     "width": 136
+    },
+    {
+     "key": "c1",
+     "label": "Date d'arrivée",
+     "kind": "date",
+     "width": 80
+    },
+    {
+     "key": "c2",
+     "label": "Date de départ",
+     "kind": "date",
+     "width": 84
+    },
+    {
+     "key": "c3",
+     "label": "Orientée par / a fait elle-même la demande",
+     "kind": "text",
+     "width": 107
+    },
+    {
+     "key": "c4",
+     "label": "Cause de départ de Chez Marthe",
+     "kind": "text",
+     "width": 135
+    },
+    {
+     "key": "c5",
+     "label": "Ancienneté dans la rue à l'arrivée Chez Marthe",
+     "kind": "text",
+     "width": 171
+    },
+    {
+     "key": "c6",
+     "label": "Nombre d'enfants à charge",
+     "kind": "text",
+     "width": 125
+    },
+    {
+     "key": "c7",
+     "label": "Avait déjà été hébergée dans un lieu autre qu'hébergement de nuit",
+     "kind": "text",
+     "width": 123
+    },
+    {
+     "key": "c8",
+     "label": "Participation à une activité du lieu",
+     "kind": "text",
+     "width": 141
+    },
+    {
+     "key": "c9",
+     "label": "Si participation quelle impression / retour qualitatif (sentiment d'utilité,apaisement, plaisir, rencontre, etc.)",
+     "kind": "text",
+     "width": 147
+    },
+    {
+     "key": "c10",
+     "label": "Démarches, activité, initiative significative réalisée par la dame (avec ou sans accompagnement social)",
+     "kind": "text",
+     "width": 282
+    },
+    {
+     "key": "c11",
+     "label": "Exemple de questions à leur poser chaque semaine :\n1. Qu’est-ce qui a été un peu plus facile cette semaine ?\n2. Qu’est-ce qui t’a permis de souffler cette semaine ?\n3. Qu’est-ce que tu as osé faire ou dire ?\n4. Qu’est-ce qui reste bloqué ?\n5. Qu’est-ce qui te semble à nouveau imaginable ?\n6. Qu’est-ce que tu te vois faire dans quelques mois ?",
+     "kind": "text",
+     "width": 591
+    },
+    {
+     "key": "c12",
+     "label": "Changement perçu chez l'enfant",
+     "kind": "text",
+     "width": 144
+    },
+    {
+     "key": "c13",
+     "label": "Autre donnée à renseigner (préciser le(s)quelle(s))",
+     "kind": "text",
+     "width": 133
+    },
+    {
+     "key": "c14",
+     "label": "Commentaire libre",
+     "kind": "text",
+     "width": 84
+    }
+   ],
+   "rows": [
+    {
+     "id": "5c74a9c0cb0b4739882bf96a539b85bb",
+     "c0": "Pour chaque dame hébergée",
+     "kind": "choices"
+    }
+   ],
+   "id": "t1"
+  }
+ ],
+ "just": [
+  {
+   "title": "JUST",
+   "columns": [
+    {
+     "key": "c0",
+     "label": "Repère (sans nom)",
+     "kind": "text",
+     "width": 171
+    },
+    {
+     "key": "c1",
+     "label": "Date d'arrivée",
+     "kind": "date",
+     "width": 80
+    },
+    {
+     "key": "c2",
+     "label": "Date de départ",
+     "kind": "date",
+     "width": 84
+    },
+    {
+     "key": "c3",
+     "label": "Orientée par / a fait elle-même la demande",
+     "kind": "text",
+     "width": 171
+    },
+    {
+     "key": "c4",
+     "label": "Cause de départ de Chez Marthe",
+     "kind": "text",
+     "width": 129
+    },
+    {
+     "key": "c5",
+     "label": "Raison de l'hébergement",
+     "kind": "text",
+     "width": 171
+    },
+    {
+     "key": "c6",
+     "label": "Avait déjà été hébergée dans un lieu autre qu'hébergement de nuit",
+     "kind": "text",
+     "width": 84
+    },
+    {
+     "key": "c7",
+     "label": "Participation à une activité du lieu",
+     "kind": "text",
+     "width": 84
+    },
+    {
+     "key": "c8",
+     "label": "Si participation quelle impression / retour qualitatif (sentiment d'utilité,apaisement, plaisir, rencontre, etc.)",
+     "kind": "text",
+     "width": 84
+    },
+    {
+     "key": "c9",
+     "label": "Exemple de questions à leur poser chaque semaine :\n1. Qu’est-ce qui a été un peu plus facile cette semaine ?\n2. Qu’est-ce qui t’a permis de souffler cette semaine ?\n3. Qu’est-ce que tu as osé faire ou dire ?\n4. Qu’est-ce qui reste bloqué ?\n5. Qu’est-ce qui te semble à nouveau imaginable ?\n6. Qu’est-ce que tu te vois faire dans quelques mois ?",
+     "kind": "text",
+     "width": 84
+    },
+    {
+     "key": "c10",
+     "label": "Autre donnée à renseigner (préciser le(s)quelle(s))",
+     "kind": "text",
+     "width": 84
+    },
+    {
+     "key": "c11",
+     "label": "Commentaire libre",
+     "kind": "text",
+     "width": 84
+    }
+   ],
+   "rows": [
+    {
+     "id": "df3ebdfbc09a4aeb958d0833ee4bfa2f",
+     "c0": "Pour chaque étudiante hébergée",
+     "kind": "choices"
+    }
+   ],
+   "id": "t1"
+  }
+ ],
+ "sista4good": [
+  {
+   "title": "LES SISTAS",
+   "columns": [
+    {
+     "key": "c0",
+     "label": "Indicateur",
+     "kind": "text",
+     "width": 394
+    },
+    {
+     "key": "c1",
+     "label": "Choix",
+     "kind": "choice",
+     "width": 77
+    },
+    {
+     "key": "c2",
+     "label": "Fevrier",
+     "kind": "text",
+     "width": 122
+    },
+    {
+     "key": "c3",
+     "label": "Mars",
+     "kind": "text",
+     "width": 84
+    },
+    {
+     "key": "c4",
+     "label": "Avril",
+     "kind": "text",
+     "width": 84
+    },
+    {
+     "key": "c5",
+     "label": "Mai",
+     "kind": "text",
+     "width": 84
+    },
+    {
+     "key": "c6",
+     "label": "Commentaire libre",
+     "kind": "text",
+     "width": 151
+    }
+   ],
+   "rows": [
+    {
+     "id": "c02875fba9954ea19d4b0f575ce67d9c",
+     "c0": "Activités dans la Chapelle",
+     "kind": "part"
+    },
+    {
+     "id": "1b801876ae1143fe90384624fa88bf8d",
+     "c0": "Événements organisés",
+     "c1": "On le mesure déjà"
+    },
+    {
+     "id": "7ae283364cb54ddd9c6cfd3bc69d82b2",
+     "c0": "Type d'événement",
+     "c2": "Soirée sista",
+     "c3": "Soirée sista",
+     "c4": "Soirée sista",
+     "c5": "Soirée sista"
+    },
+    {
+     "id": "fccaeb2805d64218831f05ea4b8057c8",
+     "c0": "Date"
+    },
+    {
+     "id": "03fbd2c60dad47fe9e1f8011eb6daf4b",
+     "c0": "Nombre de participant.e.s",
+     "c2": "50",
+     "c3": "50",
+     "c4": "50",
+     "c5": "50"
+    },
+    {
+     "id": "1a979ceda2ff464296db126535cf053e",
+     "c0": "Dont nombre de dames",
+     "c2": "3",
+     "c3": "4",
+     "c4": "3",
+     "c5": "5"
+    },
+    {
+     "id": "80d50f0f28294865a74c7b66f541c4fc",
+     "c0": "Si dames participantes, changement observés ou observations à valoriser"
+    },
+    {
+     "id": "e4769024e01641f7b4a5b23026d7472e",
+     "c0": "Ambiance / retours"
+    },
+    {
+     "id": "c395048e1a934df9aaaa71fa4d90ead6",
+     "c0": "Événements culturels & soirées",
+     "kind": "part"
+    },
+    {
+     "id": "782696cdbf86426e91265138929ff5bc",
+     "c0": "Chantiers particpatifs",
+     "kind": "part"
+    },
+    {
+     "id": "6da979ff4e9746c8a6d3efbd30a3f5ee",
+     "c0": "Nombre de participant.e.s"
+    },
+    {
+     "id": "62c20ac7cc4f43a883657a250dde3299",
+     "c0": "Dont nombre de dames"
+    },
+    {
+     "id": "3b56c44741684226b3e85b809ed7fa8f",
+     "c0": "Moments marquants"
+    },
+    {
+     "id": "ca3f7b7b9acb4f99bba117cbf3ed0fd0",
+     "c0": "Concerts",
+     "kind": "part"
+    },
+    {
+     "id": "58f5986f2ec24e2e80917ac30d43a1ee",
+     "c0": "Nombre de participant.e.s"
+    },
+    {
+     "id": "0004fc67ede34cad91d82b950c788545",
+     "c0": "Dont nombre de dames"
+    },
+    {
+     "id": "a88869cc1dd14410a87a97239d5b21a7",
+     "c0": "Si dames participantes, changement obsevrés ou observations à valoriser"
+    },
+    {
+     "id": "570ad2331b0b4170b5205baf44de041b",
+     "c0": "Moments marquants"
+    },
+    {
+     "id": "92df6b7d28ee4eca96d6b389654dff4a",
+     "c0": "Soirées",
+     "kind": "part"
+    },
+    {
+     "id": "f03151bfcfef45eaa9aafec8b4a20b67",
+     "c0": "Nombre de particpant.e.s"
+    },
+    {
+     "id": "6f48c30cb63e40ea88e73ab19ee53c61",
+     "c0": "Dont nombre de dames"
+    },
+    {
+     "id": "6e68d7ee37554e96b37fba6ab4e9c452",
+     "c0": "Si dames participantes, changement obsevrés ou observations à valoriser"
+    },
+    {
+     "id": "eca714c542584e0988ec29710bbd4e5e",
+     "c0": "Moments marquants"
+    },
+    {
+     "id": "2793b6e37b6c42d0920c336545b712c7",
+     "c0": "Ateliers / rencontres",
+     "kind": "part"
+    },
+    {
+     "id": "48249c9043e14ba781a4df722d1e03be",
+     "c0": "Nombre de participant.e.s"
+    },
+    {
+     "id": "802b7d03fc8b437da8bab6db026bd097",
+     "c0": "Dont nombre de dames"
+    },
+    {
+     "id": "0eb64f99ade4431ab362b95f4ddcd47e",
+     "c0": "Si dames participantes, changement obsevrés ou observations à valoriser"
+    },
+    {
+     "id": "44bcc9677729430086e729b59c58105c",
+     "c0": "Coworking",
+     "kind": "part"
+    },
+    {
+     "id": "ff8ae5d41ece4f9c8a246de485614d5b",
+     "c0": "Nouvelles inscriptions",
+     "c1": "On le mesure déjà"
+    },
+    {
+     "id": "d4d891f3034f4cf19e16f86594905a51",
+     "c0": "Nombre total d'utilisatrices actives cette semaine"
+    },
+    {
+     "id": "2c73fbb5a19c4b28ae564331b0b73f06",
+     "c0": "Taux d'occupation estimé"
+    },
+    {
+     "id": "2c1d29b3d2634cd1945a53fea35e24c4",
+     "c0": "Visites / demandes d'information"
+    },
+    {
+     "id": "faf9975aa00b4119a346157ffdeaf088",
+     "c0": "Retours ou observations"
+    },
+    {
+     "id": "d4bb429806174253a9104a481dc365d3",
+     "c0": "Autres données recuellies"
+    },
+    {
+     "id": "f1488719ef414005a75ea1d68896bc75",
+     "c0": "Préciser"
+    },
+    {
+     "id": "56f9bf8bc8654506ae7a576f4bfaa71b",
+     "c0": "Moments marquants"
+    },
+    {
+     "id": "e54138a1ccad4c02a0cc731bc0796e94",
+     "c0": "Ce qui s'est passé cette semaine (récit libre)",
+     "kind": "part"
+    },
+    {
+     "id": "baa23fa9dfc74a338ec2fd8e22a98bc4",
+     "c0": "Décrire en quelques lignes la vie du lieu : ambiance, dynamiques, surprises, difficultés, réussites."
+    },
+    {
+     "id": "a230f2e405ee4273a9cc73db9c4804b2",
+     "c0": "Apprentissages & points d'attention",
+     "kind": "part"
+    },
+    {
+     "id": "d630b280f84143908eb19de903441e8a",
+     "c0": "Ce qui fonctionne bien :"
+    },
+    {
+     "id": "479702a6bee04346a986887175287e01",
+     "c0": "Ce qui est à améliorer :"
+    },
+    {
+     "id": "63fae1be0d384a8da4d267d45758e29c",
+     "c0": "Besoins ou décisions à prendre :"
+    },
+    {
+     "id": "b0998b2de38841f68fe30c6105a25fe7",
+     "c0": "Autres données recuellies",
+     "kind": "part"
+    },
+    {
+     "id": "6dc7f453c66e4901a252a3149aa7be69",
+     "c0": "Préciser"
+    },
+    {
+     "id": "a00cf2685a2c43c3b7eb18c089c81151",
+     "c0": "Préciser"
+    },
+    {
+     "id": "4992ff95648344079cde4f1ea10860f2",
+     "c0": "Préciser"
+    }
+   ],
+   "id": "t1"
+  },
+  {
+   "title": "Feedback par semaine : Faits marquants",
+   "columns": [
+    {
+     "key": "c0",
+     "label": "Feedback par semaine : Faits marquants",
+     "kind": "text",
+     "width": 394
+    },
+    {
+     "key": "c1",
+     "label": "Quand",
+     "kind": "text",
+     "width": 77
+    },
+    {
+     "key": "c2",
+     "label": "Qui",
+     "kind": "text",
+     "width": 122
+    }
+   ],
+   "rows": [
+    {
+     "id": "56fd825ec0744bb4a34c58b301b5fe86",
+     "c1": "Semaine 20"
+    },
+    {
+     "id": "950b126ab0d847cd9e7ff3274cdf377a",
+     "c1": "Semaine 21"
+    },
+    {
+     "id": "c8f196ec5e6b476da72983afa0558e30",
+     "c1": "Semaine 22"
+    },
+    {
+     "id": "e198dfc53cf5462caafa2b8529da4895",
+     "c1": "Semaine 23"
+    },
+    {
+     "id": "2f66e80fb6a14e6aba06a090a8fa6182",
+     "c1": "Semaine 24"
+    },
+    {
+     "id": "92b2d76e51d44f91bb06e7f4d8ea5bf3",
+     "c1": "Semaine 25"
+    },
+    {
+     "id": "7aa3f7d0b45b4368bb74cdba8d2cb83d",
+     "c1": "Semaine 26"
+    },
+    {
+     "id": "86dd5d00fee343d7bc19b3d3e6a3016c",
+     "c1": "Semaine 27"
+    },
+    {
+     "id": "f033a0166f744e828a829a80fa901f40",
+     "c1": "Semaine 28"
+    },
+    {
+     "id": "483bfc9f1fc74dcdb91aa5114910cc70",
+     "c1": "Semaine 29"
+    },
+    {
+     "id": "afb0bc5e899749a280f6fcc0728747d6",
+     "c1": "Semaine 30"
+    },
+    {
+     "id": "289ce5cbebfb4ddfb9c3c98e748ae8e7",
+     "c1": "Semaine 31"
+    },
+    {
+     "id": "a79991988a0a4cab9623ed02847b95f5",
+     "c1": "Semaine 32"
+    },
+    {
+     "id": "e138e015f9614ad7adddb3083a0d8019",
+     "c1": "Semaine 33"
+    },
+    {
+     "id": "567cd9c807b5459c99dd4cf5809997a9",
+     "c1": "Semaine 34"
+    },
+    {
+     "id": "b0bf71bf938b4aa4b11347ef94d541bc",
+     "c1": "Semaine 35"
+    },
+    {
+     "id": "fc5e5399cc6e4172a7c84fda889355d7",
+     "c1": "Semaine 36"
+    },
+    {
+     "id": "487bbb3e3cf7487b8c268f97b57d6e28",
+     "c1": "Semaine 37"
+    },
+    {
+     "id": "0d5eee43be614220b5db7a71cdb3514b",
+     "c1": "Semaine 38"
+    },
+    {
+     "id": "e14d77d9a3a64180940b91e2ad1aef06",
+     "c1": "Semaine 39"
+    },
+    {
+     "id": "086c266ebb604d058716163da287ae1b",
+     "c1": "Semaine 40"
+    },
+    {
+     "id": "7324542c2d3e4875b17a6fc31f04c0b8",
+     "c1": "Semaine 41"
+    },
+    {
+     "id": "fc035bd2ea8a45c283a90b304f28b50b",
+     "c1": "Semaine 42"
+    },
+    {
+     "id": "0599f19202d84fb0a7fefd95a3767f35",
+     "c1": "Semaine 43"
+    },
+    {
+     "id": "71c3f9610fff4061a39c6a59c95e01b6",
+     "c1": "Semaine 44"
+    },
+    {
+     "id": "1cb593617fa74efc9571beb7f8ef3a79",
+     "c1": "Semaine 45"
+    },
+    {
+     "id": "80629a97a88542dd8b3208c0f37d80fa",
+     "c1": "Semaine 46"
+    },
+    {
+     "id": "4e0081a2e0e545809b022b70cf36280d",
+     "c1": "Semaine 47"
+    },
+    {
+     "id": "026bbfad8982468b9856cde854267b8c",
+     "c1": "Semaine 48"
+    },
+    {
+     "id": "85b958c8ba694d7f9dab2dc1714ed898",
+     "c1": "Semaine 49"
+    },
+    {
+     "id": "788e8b9029364effa8f24de28631ed77",
+     "c1": "Semaine 50"
+    },
+    {
+     "id": "22b26dd605c14fd4ae638df4cb2beef4",
+     "c1": "Semaine 51"
+    },
+    {
+     "id": "b2e17d49fc2745af8f998576344202eb",
+     "c1": "Semaine 52"
+    },
+    {
+     "id": "f8e20b7704a24c2cba1d35adcabe6d4f",
+     "c1": "Semaine 53"
+    },
+    {
+     "id": "793b94850b124800ba2f13bb9aa7185d",
+     "c1": "Semaine 54"
+    },
+    {
+     "id": "d387f2235df64e22b8a46d36255f7834",
+     "c1": "Semaine 55"
+    },
+    {
+     "id": "f4a47e75aad4436fa4fbe2d69d0b93dc",
+     "c1": "Semaine 56"
+    },
+    {
+     "id": "cb31e7690fe44842b814840f7d291bf6",
+     "c1": "Semaine 57"
+    },
+    {
+     "id": "f1207e95809c447b8f725276223a53e6",
+     "c1": "Semaine 58"
+    },
+    {
+     "id": "e71195dc059f457dab2718414af29588",
+     "c1": "Semaine 59"
+    },
+    {
+     "id": "562663246d074d38a5c04eecae8bf6f5",
+     "c1": "Semaine 60"
+    },
+    {
+     "id": "bd0971be42834c0e9a0acbf0a3351841",
+     "c1": "Semaine 61"
+    },
+    {
+     "id": "301714b6b16b471ea6cf4ddd542d09fc",
+     "c1": "Semaine 62"
+    },
+    {
+     "id": "fe842ea880a942b991c2d4435d25e4f7",
+     "c1": "Semaine 63"
+    },
+    {
+     "id": "531ac97ebe654c39b6dda912b4e57fd4",
+     "c1": "Semaine 64"
+    },
+    {
+     "id": "02b05dba7c12425fb8acf01190caca5e",
+     "c1": "Semaine 65"
+    },
+    {
+     "id": "93c571049def4961adfe54856c4cc297",
+     "c1": "Semaine 66"
+    },
+    {
+     "id": "5ff62e163ca544878aa24578b5ae5aa4",
+     "c1": "Semaine 67"
+    },
+    {
+     "id": "bb79439a6111476cb30b33fb32754eae",
+     "c1": "Semaine 68"
+    },
+    {
+     "id": "2da646c261464e69a596241b92722100",
+     "c1": "Semaine 69"
+    },
+    {
+     "id": "0fc0da8ca03b4a6eac8de9920c7959f8",
+     "c1": "Semaine 70"
+    },
+    {
+     "id": "3f2a0b076c6146e381d6820a9b321a5a",
+     "c1": "Semaine 71"
+    },
+    {
+     "id": "027febab9c7f49619f8e74605a75f995",
+     "c1": "Semaine 72"
+    },
+    {
+     "id": "f91650721f434273b8b90d6e46c218b9",
+     "c1": "Semaine 73"
+    },
+    {
+     "id": "ebdf2ccc99b54d948bb1f22b25f2ae52",
+     "c1": "Semaine 74"
+    },
+    {
+     "id": "7ca6654c2893416d84e331806ee20755",
+     "c1": "Semaine 75"
+    },
+    {
+     "id": "570a085c94a84935ac88577f011cf870",
+     "c1": "Semaine 76"
+    },
+    {
+     "id": "882ad174979d4a16963be87aee825e7c",
+     "c1": "Semaine 77"
+    },
+    {
+     "id": "38477f42054f430298dcd02f4ea2602e",
+     "c1": "Semaine 78"
+    },
+    {
+     "id": "e68e1bd0a47b4ba58abafc36c731d6b9",
+     "c1": "Semaine 79"
+    },
+    {
+     "id": "ab5a088dd0c94b13836bad4eb256dfbd",
+     "c1": "Semaine 80"
+    },
+    {
+     "id": "1847ba991bef4d98874e9b6e1d3a982a",
+     "c1": "Semaine 81"
+    },
+    {
+     "id": "127ca173e4de4ad8b190b27e45c40927",
+     "c1": "Semaine 82"
+    },
+    {
+     "id": "4e9ec510ad3041878f83d31a1cfd4f40",
+     "c1": "Semaine 83"
+    },
+    {
+     "id": "63e9b7c2d25e4fc98ee8f7624704a354",
+     "c1": "Semaine 84"
+    },
+    {
+     "id": "4cceed56afc04bfe9691545e701faf08",
+     "c1": "Semaine 85"
+    },
+    {
+     "id": "120abc0506c6440aa6fae9652bc5f2f3",
+     "c1": "Semaine 86"
+    },
+    {
+     "id": "27762e7497fb432f8f5551c63527aa9e",
+     "c1": "Semaine 87"
+    },
+    {
+     "id": "ecb289a44577496b8edc4e2dc1bfeb64",
+     "c1": "Semaine 88"
+    },
+    {
+     "id": "818b7d49abc44c0e830fe7efb3e73cbe",
+     "c1": "Semaine 89"
+    },
+    {
+     "id": "4a7a34a9c2dd4004b90defdd20439208",
+     "c1": "Semaine 90"
+    },
+    {
+     "id": "c8ee057121a740f59b316c5dcce3352a",
+     "c1": "Semaine 91"
+    },
+    {
+     "id": "c948e0d4764b4d1fb57b6d4d6241320b",
+     "c1": "Semaine 92"
+    },
+    {
+     "id": "d5e6aa0a60364cf1bc685b0a40424d1b",
+     "c1": "Semaine 93"
+    },
+    {
+     "id": "cf47c2f7c8bf4f189a3ac52db64d9b2c",
+     "c1": "Semaine 94"
+    },
+    {
+     "id": "6e82c9cb1a8e48eca23a9d74f9551969",
+     "c1": "Semaine 95"
+    },
+    {
+     "id": "872902a4686c4bb0a52e0f68c3ef9791",
+     "c1": "Semaine 96"
+    },
+    {
+     "id": "e3390c1611ab468aa9b6d63a8a75648c",
+     "c1": "Semaine 97"
+    }
+   ],
+   "id": "t2"
+  }
+ ],
+ "cantines": [
+  {
+   "title": "LES PETITES CANTINES",
+   "columns": [
+    {
+     "key": "c0",
+     "label": "Indicateur",
+     "kind": "text",
+     "width": 304
+    },
+    {
+     "key": "c1",
+     "label": "Choix",
+     "kind": "choice",
+     "width": 304
+    },
+    {
+     "key": "c2",
+     "label": "Commentaire libre",
+     "kind": "text",
+     "width": 84
+    }
+   ],
+   "rows": [
+    {
+     "id": "7361603a66594ef1bb6b47045acc0f93",
+     "c0": "Votre activité",
+     "kind": "part"
+    },
+    {
+     "id": "6f0ce914bcc04818acd36eba40bb3303",
+     "c0": "Nombre d'ouvertures cette semaine :"
+    },
+    {
+     "id": "8dc807e588994763a3b2d1db7ece4c0b",
+     "c0": "Nombre total de personnes accueillies :"
+    },
+    {
+     "id": "61927391a1074605862b276c5ec833e6",
+     "c0": "Moyenne par ouverture :"
+    },
+    {
+     "id": "e507ea6130694c199dfca68cd595cf95",
+     "c0": "Nouveaux participants :"
+    },
+    {
+     "id": "ebe114b5fbfc4df3a434c02bc494f1e8",
+     "c0": "Leurs motivaitons à participer à l'atelier"
+    },
+    {
+     "id": "70fdef0503f94b34ba2411ad995ef025",
+     "c0": "Comment elles ont connu les petites cantines"
+    },
+    {
+     "id": "9dbd81859e384eee970c53f18b873605",
+     "c0": "Moments marquants / retours :"
+    },
+    {
+     "id": "75f444ea567b4e15999348e9c4ff98d3",
+     "c0": "Vie de voisinage & passages spontanés",
+     "kind": "part"
+    },
+    {
+     "id": "849c1a15a70c4e46932abbd5324c0a24",
+     "c0": "Nombre estimé de voisins passés :"
+    },
+    {
+     "id": "fad1acfdd1aa4990a297ae52cf63bdb7",
+     "c0": "Nature des échanges / visites :"
+    },
+    {
+     "id": "d8aed331e6ff4c4d830d692b8e2d8b7a",
+     "c0": "Nouvelles connexions ou opportunités :"
+    },
+    {
+     "id": "018f9f8b23d9473fb6c7066afd520fd2",
+     "c0": "Interaction avec les dames",
+     "kind": "part"
+    },
+    {
+     "id": "620a0a2ae6c74e119c43990b8284a1c5",
+     "c0": "Nombre de dames étant passé"
+    },
+    {
+     "id": "aa58853d7e4c4bbea4c5ada31215d941",
+     "c0": "Nombre de dames ayant participé à un atelier"
+    },
+    {
+     "id": "b980a97ac71040c5a09c2eece85f3a1f",
+     "c0": "Nombre de dames ayant pris un repas"
+    },
+    {
+     "id": "504f6f7cdfd14240ab545e4cfabb660a",
+     "c0": "Observation qualitative libre, observations de changements ? Faits marquants ? Observation ou constat à valoriser ?"
+    },
+    {
+     "id": "3f04d1d1858340109eeaa9fec48a3965",
+     "c0": "Connexion avec les autres associations présentes dans le lieu",
+     "kind": "part"
+    },
+    {
+     "id": "9b6f9bbd465a4b49a4e2b85de5f79eef",
+     "c0": "Fréquence de contact avec une ou plusieurs autres associaitons présentes Chez Marthe (nombre de rencontre hébdomadaires)"
+    },
+    {
+     "id": "1b8e5d94c3194c1a8e9e8fbde4a9c5dc",
+     "c0": "Nature des échanges / rencontres"
+    },
+    {
+     "id": "0112446a67324fd383d9f02c85ca4e29",
+     "c0": "Nombre de personne que vous orientez vers l'une des associations présentes chez Marthe"
+    },
+    {
+     "id": "dc8304ef70364bb0b86a2105f982f368",
+     "c0": "Nombre de personnes qui vous sont orientées par l'une des associations présentes"
+    },
+    {
+     "id": "0c136e6f30454f58905d6a8b6fffafe0",
+     "c0": "Autre donnée intéressante à renseigner",
+     "kind": "part"
+    },
+    {
+     "id": "122206a2c28c4a2193983806de271db2",
+     "c0": "Préciser"
+    },
+    {
+     "id": "30691cc2da4644879761e355394dd8d9",
+     "c0": "Préciser"
+    },
+    {
+     "id": "1234bbae0301421b986080cc1f36c0c6",
+     "c0": "Préciser"
+    },
+    {
+     "id": "56d8ee87fdc247dabcff37822d748eee",
+     "c0": "Préciser"
+    },
+    {
+     "id": "ba6b7f85019a4ad4849cfa0fa7a4131f",
+     "c0": "Ce qui s'est passé cette semaine (récit libre)",
+     "kind": "part"
+    },
+    {
+     "id": "a2e4b4d7540a4ba09db1c2b6af07cd32",
+     "c0": "Décrire en quelques lignes la vie du lieu : ambiance, dynamiques, surprises, difficultés, réussites."
+    },
+    {
+     "id": "ee07b3345ae84dd7952cc810dd7c2a13",
+     "c0": "Apprentissages & points d'attention",
+     "kind": "part"
+    },
+    {
+     "id": "af1f2aa2f15c463e8835a4fda1daa06c",
+     "c0": "Ce qui fonctionne bien :"
+    },
+    {
+     "id": "7544f64a0d7d46e396941d434edf1c78",
+     "c0": "Ce qui est à améliorer :"
+    },
+    {
+     "id": "47350bcaf1594bfe98872e9999a58f61",
+     "c0": "Besoins ou décisions à prendre :"
+    },
+    {
+     "id": "aa70b6c392e141409a36321f1e16765a",
+     "c0": "Intensité de la semaine (mémoire du lieu)",
+     "kind": "part"
+    },
+    {
+     "id": "52b80009bbc54bffa8ba2d325f12a230",
+     "c0": "Décrire rapidement la densité et la diversité de la semaine pour garder une trace qualitative."
+    },
+    {
+     "id": "43cbc7f3a59a4691aed6b3052e854bb1",
+     "c0": "Noter ici les journées particulièrement actives afin de pouvoir comparer les périodes dans le temps."
+    },
+    {
+     "id": "4559f3f892284526b890ec15ed224e1e",
+     "c0": "Noter ici quelques faits marquants, anecdotes, verbatims"
+    },
+    {
+     "id": "eeee6ba9ba544b0eb5e4384796ff17a9",
+     "c0": "Priorités pour la semaine prochaine",
+     "kind": "part"
+    },
+    {
+     "id": "8476e38ab83f4f31958c4b5900cec5cd",
+     "c0": "Préciser"
+    }
+   ],
+   "id": "t1"
+  }
+ ],
+ "benenova": [
+  {
+   "title": "BENENOVA",
+   "columns": [
+    {
+     "key": "c0",
+     "label": "Indicateur",
+     "kind": "text",
+     "width": 444
+    },
+    {
+     "key": "c1",
+     "label": "Choix",
+     "kind": "choice",
+     "width": 284
+    },
+    {
+     "key": "c2",
+     "label": "Commentaire libre",
+     "kind": "text",
+     "width": 244
+    }
+   ],
+   "rows": [
+    {
+     "id": "a7cd9de4057848bf907a416e096101c1",
+     "c0": "Votre activité",
+     "kind": "part"
+    },
+    {
+     "id": "44e83d510d0c437d9f04dec809ca3dc8",
+     "c0": "Nombre d'ouvertures cette semaine"
+    },
+    {
+     "id": "eee7df39e0c64b728e5b709156bc1029",
+     "c0": "Nombre total de bénévoles accueillis",
+     "c1": "On le mesure déjà"
+    },
+    {
+     "id": "9a139c27bdb6405288ec8b44eeeec696",
+     "c0": "Nombre total de nouvelles personnes intéressées par le bénévolat accueillies"
+    },
+    {
+     "id": "9f08d87070a84d11b88c07c694a4c3be",
+     "c0": "Moyenne par ouverture"
+    },
+    {
+     "id": "731dd36fa2014f7a955786525759d876",
+     "c0": "Leur motivation à venir à votre rencontre"
+    },
+    {
+     "id": "86ab8b641c7b4d749c52871dd33aa5e5",
+     "c0": "Comment elles ont découvert Benenova"
+    },
+    {
+     "id": "cbd993ccfb8947c3918cb1a1b3d4635f",
+     "c0": "Moments marquants / retours"
+    },
+    {
+     "id": "1f1cf88f18f3456a80f90eb2dd375469",
+     "c0": "Vie de voisinage & passages spontanés",
+     "kind": "part"
+    },
+    {
+     "id": "e3520807b6c746b6a4d58a439f3254b7",
+     "c0": "Nombre estimé de voisins passés"
+    },
+    {
+     "id": "53861bf4a1904a4eb6a485edc118d5b9",
+     "c0": "Nature des échanges / visites"
+    },
+    {
+     "id": "837927caac3b4a24885aa467cfdc93b9",
+     "c0": "Nouvelles connexions ou opportunités"
+    },
+    {
+     "id": "7a14ddd5f09d4401ac6805d414e1a9a6",
+     "c0": "Interaction avec les dames",
+     "kind": "part"
+    },
+    {
+     "id": "52a2cf0230cb4d9fa22840042f9486ed",
+     "c0": "Nombre de dames étant passé",
+     "c1": "On ne le fait pas encore mais on pourrait"
+    },
+    {
+     "id": "edefdcc3a4414e77ba0b464c0ca32594",
+     "c0": "Nombre de dames ayant exprimer l'envie de s'engager dans du bénévolat",
+     "c1": "On le mesure déjà"
+    },
+    {
+     "id": "21f4d4995c484d0cbc15fbf5ff3ada10",
+     "c0": "Observation qualitative libre, observations de changements ? Faits marquants ? Observation ou constat à valoriser ?",
+     "c1": "On ne le fait pas encore mais on pourrait"
+    },
+    {
+     "id": "e9cb398375bb4784b978a0a6e8c1d6c1",
+     "c0": "Connexion avec les autres associations présentes dans le lieu",
+     "kind": "part"
+    },
+    {
+     "id": "97f797f3feeb4f348764f11904e4797e",
+     "c0": "Fréquence de contact avec une ou plusieurs autres associaitons présentes Chez Marthe (nombre de rencontre hébdomadaires)",
+     "c1": "On ne le fait pas encore mais on pourrait"
+    },
+    {
+     "id": "ebc1f72b5f52427ab7fdde5a55965b38",
+     "c0": "Nature des échanges / rencontres",
+     "c1": "On ne le fait pas encore mais on pourrait"
+    },
+    {
+     "id": "885832a174ad4afc81a8fa3d1c6434f7",
+     "c0": "Nombre de personne que vous orientez vers l'une des associations présentes chez Marthe",
+     "c1": "On ne le fait pas encore mais on pourrait"
+    },
+    {
+     "id": "303a21d8c2cc4c8d9ec9320a666c9ec7",
+     "c0": "Nombre de personnes qui vous sont orientées par l'une des associations présentes",
+     "c1": "On ne le fait pas encore mais on pourrait"
+    },
+    {
+     "id": "f04b6fe78c014d478d3d1b9553af367a",
+     "c0": "Ce qui s'est passé cette semaine (récit libre)",
+     "kind": "part"
+    },
+    {
+     "id": "ebb52d4f5e0049ba878a2c99adf031c1",
+     "c0": "Décrire en quelques lignes la vie du lieu : ambiance, dynamiques, surprises, difficultés, réussites."
+    },
+    {
+     "id": "d6702a36d86a48fdb554db3a519117c1",
+     "c0": "Apprentissages & points d'attention",
+     "kind": "part"
+    },
+    {
+     "id": "3b5036ec41dc429c8a506bd10070afb9",
+     "c0": "Ce qui fonctionne bien"
+    },
+    {
+     "id": "d79235c762684598804540977a2f3bfe",
+     "c0": "Ce qui est à améliorer"
+    },
+    {
+     "id": "f2b866ef1f4d4b10acc92ec2162e4b9f",
+     "c0": "Besoins ou décisions à prendre"
+    },
+    {
+     "id": "415140e6ed4940898b3c77aa1b8d905a",
+     "c0": "Intensité de la semaine (mémoire du lieu)",
+     "kind": "part"
+    },
+    {
+     "id": "7394aa091a6149fea414633b795dc43e",
+     "c0": "Décrire rapidement la densité et la diversité de la semaine pour garder une trace qualitative"
+    },
+    {
+     "id": "1376fb97ab5e4b2ab6cf7b8ef0a2cbf8",
+     "c0": "Noter ici les journées particulièrement actives afin de pouvoir comparer les périodes dans le temps."
+    },
+    {
+     "id": "8760f9abe3ac423cbc4290cabaa21a0e",
+     "c0": "Noter ici quelques faits marquants, anecdotes, verbatims"
+    },
+    {
+     "id": "8a4a19c135a94eea9eeff0193c3eeb7f",
+     "c0": "Autres données recuellies",
+     "kind": "part"
+    },
+    {
+     "id": "de09cbbf4a38478999ee54c5a01b60dd",
+     "c0": "Préciser"
+    },
+    {
+     "id": "e6e7d0e987cb4946a0c1b37a6a3a1802",
+     "c0": "Préciser"
+    },
+    {
+     "id": "2d19a2f18e97421fbf2bdceb7940320c",
+     "c0": "Préciser"
+    }
+   ],
+   "id": "t1"
+  }
+ ]
+}

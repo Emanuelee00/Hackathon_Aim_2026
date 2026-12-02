@@ -1,5 +1,5 @@
-// « Mesures d'impact » : les tableaux de chaque structure (colonnes données par le serveur, backend/features/equipe/impact),
-// leur enregistrement automatique, l'Excel, et les totaux que l'équipe additionne.
+// « Mesures d'impact » : les tableaux de chaque structure, tels que dans son onglet du fichier de l'équipe
+// (backend/features/equipe/impact), leur enregistrement automatique, l'Excel, et ce que l'équipe en compte.
 import { useEffect, useRef, useState } from 'react';
 import { download } from '../../../shared/lib/exports.js';
 
@@ -14,11 +14,11 @@ export async function loadImpact() {
   return response.json();
 }
 
-// Le fichier est lu par le serveur ; la page demande ensuite avant de remplacer ses tableaux.
-export async function readExcel(file) {
+// Le fichier est lu par le serveur (l'onglet de la structure) ; la page demande ensuite avant de remplacer ses tableaux.
+export async function readExcel(structure, file) {
   const body = new FormData();
   body.append('file', file);
-  const response = await fetch('/api/impact/import', { method: 'POST', body });
+  const response = await fetch(`/api/impact/${structure.id}/import`, { method: 'POST', body });
   if (!response.ok) throw await failure(response, 'L’import a échoué.');
   return (await response.json()).tables;
 }
@@ -35,17 +35,17 @@ export function useAutosave() {
   const [error, setError] = useState('');
   const waiting = useRef({});
   const send = (key, keepalive = false) => {
-    const { url, rows } = waiting.current[key];
+    const { url, table } = waiting.current[key];
     delete waiting.current[key];
-    return fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rows), keepalive })
+    return fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(table), keepalive })
       .then(response => { if (!response.ok) throw new Error(url); setError(''); })
       .catch(() => setError('Les dernières modifications ne sont pas enregistrées : vérifiez la connexion, elles repartiront à la prochaine modification.'));
   };
   useEffect(() => () => Object.keys(waiting.current).forEach(key => { clearTimeout(waiting.current[key].timer); send(key, true); }), []);
-  const save = (structureId, sheetId, rows) => {
-    const key = `${structureId}/${sheetId}`;
+  const save = (structureId, table) => {
+    const key = `${structureId}/${table.id}`;
     clearTimeout(waiting.current[key]?.timer);
-    waiting.current[key] = { url: `/api/impact/${key}`, rows, timer: setTimeout(() => send(key), 400) };
+    waiting.current[key] = { url: `/api/impact/${key}`, table, timer: setTimeout(() => send(key), 400) };
   };
   return { save, error };
 }
@@ -57,35 +57,11 @@ export function numberOf(value) {
   return Number(text);
 }
 
-// Les colonnes chiffrées d'un tableau, additionnées pour chaque structure et pour tout le lieu.
-export function totals(sheet, structures, tables) {
-  const numeric = sheet.columns.filter(column => column.kind === 'number');
-  const sum = rows => Object.fromEntries(numeric.map(column => [column.key, rows.reduce((total, row) => total + (numberOf(row[column.key]) ?? 0), 0)]));
-  const rows = structures.map(structure => ({ structure, values: sum(tables[structure.id]?.[sheet.id] || []) }));
-  const all = Object.fromEntries(numeric.map(column => [column.key, rows.reduce((total, row) => total + row.values[column.key], 0)]));
-  return { columns: numeric, rows, all };
-}
-
-// Toutes les structures dans un seul tableau : chaque ligne dit de quelle structure elle vient.
-export function combinedRows(structures, tables, sheetId) {
-  return structures.flatMap(structure => (tables[structure.id]?.[sheetId] || []).map(row => ({ ...row, id: `${structure.id}/${row.id}`, structure: structure.name })));
-}
-
-export function filterRows(rows, query) {
-  const words = query.trim().toLowerCase();
-  if (!words) return rows;
-  return rows.filter(row => Object.entries(row).some(([key, value]) => key !== 'id' && String(value).toLowerCase().includes(words)));
-}
-
 // Trié comme une liste de boutique ; les nombres comme des nombres, les cases vides toujours à la fin.
-export function sortRows(rows, sort, kinds) {
+export function sortRows(rows, sort) {
   if (!sort) return rows;
   const sign = sort.direction === 'desc' ? -1 : 1;
-  const value = row => {
-    const raw = row[sort.key];
-    if (raw === undefined || raw === '') return null;
-    return kinds[sort.key] === 'number' ? numberOf(raw) ?? String(raw) : String(raw).toLocaleLowerCase('fr');
-  };
+  const value = row => (row[sort.key] ? numberOf(row[sort.key]) ?? String(row[sort.key]).toLocaleLowerCase('fr') : null);
   return [...rows].sort((a, b) => {
     const [first, second] = [value(a), value(b)];
     if (first === second) return 0;
@@ -96,38 +72,29 @@ export function sortRows(rows, sort, kinds) {
   });
 }
 
+// Les réponses au menu « Choix » d'une structure : combien d'indicateurs déjà mesurés, à mesurer, pas pertinents.
+export function choiceCounts(tables, choices) {
+  const counts = Object.fromEntries(choices.map(choice => [choice, 0]));
+  for (const table of tables) {
+    const menus = table.columns.filter(column => column.kind === 'choice').map(column => column.key);
+    for (const row of table.rows) {
+      const keys = row.kind === 'choices' ? table.columns.slice(1).map(column => column.key) : row.kind === 'part' ? [] : menus;
+      keys.forEach(key => { if (row[key] in counts) counts[row[key]] += 1; });
+    }
+  }
+  return counts;
+}
+
+// Une colonne de plus (un mois, une semaine…), avant « Commentaire libre » s'il est en dernier, comme dans le fichier.
+export function addColumn(table, label) {
+  const key = `c${Math.max(...table.columns.map(column => Number(column.key.slice(1)))) + 1}`;
+  const column = { key, label, kind: 'text', width: 120 };
+  const last = table.columns.at(-1);
+  const columns = /^commentaire/i.test(last.label) && table.columns.length > 1 ? [...table.columns.slice(0, -1), column, last] : [...table.columns, column];
+  return { ...table, columns };
+}
+
 // Le nombre de lignes déjà écrites qu'un import remplacerait.
 export function replacedRows(tables, imported) {
-  return Object.keys(imported).reduce((count, sheetId) => count + (tables[sheetId]?.length || 0), 0);
-}
-
-// Les semaines du questionnaire : le lundi, écrit « 2026-11-30 » comme la colonne « Semaine du ».
-const isoDay = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-export function mondayOf(date) {
-  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() + 6) % 7));
-  return isoDay(monday);
-}
-export function shiftWeek(week, weeks) {
-  const [year, month, day] = week.split('-').map(Number);
-  return isoDay(new Date(year, month - 1, day + 7 * weeks));
-}
-export const weekLabel = week => `Semaine du ${new Date(`${week}T12:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`;
-
-// Les questions du questionnaire groupées par partie : « Coworking · Nouvelles inscriptions » va sous « Coworking ».
-export function questionGroups(sheet) {
-  const groups = [];
-  for (const column of sheet.columns.filter(item => item.key !== 'week')) {
-    const [part, question] = column.label.includes(' · ') ? column.label.split(' · ') : ['', column.label];
-    const last = groups.at(-1);
-    if (last && last.title === part) last.questions.push({ ...column, question });
-    else groups.push({ title: part, questions: [{ ...column, question }] });
-  }
-  return groups;
-}
-
-// La réponse d'une semaine : la ligne de cette semaine change, ou une ligne naît à la première réponse.
-export function answerWeek(rows, week, key, value) {
-  const row = rows.find(item => item.week === week);
-  if (row) return rows.map(item => (item === row ? { ...item, [key]: value } : item));
-  return value ? [...rows, { id: crypto.randomUUID(), week, [key]: value }] : rows;
+  return imported.reduce((count, table) => count + (tables.find(item => item.id === table.id)?.rows.length || 0), 0);
 }

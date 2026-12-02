@@ -1,14 +1,16 @@
 /* « Mesures d'impact » (équipe and associations): the tables reuse the funding and « Financeurs potentiels » styles. */
 .impact-partner { display: grid; gap: 16px; }
 .impact-actions { justify-content: flex-end; margin: 4px 0 10px; }
-.impact-number { text-align: right; }
+.impact-sheets { display: grid; gap: 22px; }
 .impact-read { cursor: default; }
 .impact-read:hover { border-color: transparent; background: none; }
 .impact-totals { margin-bottom: 18px; }
-.impact-totals-scroll { overflow-x: auto; }
-.impact-totals tfoot th, .impact-totals tfoot td { font-weight: 800; border-top: 2px solid var(--line); }
-.impact-sheets { display: grid; gap: 22px; }
-.impact-week { margin-left: auto; }
-.impact-question { display: block; padding: 7px 6px; font-weight: 600; }
-.impact-questionnaire td { vertical-align: top; }
-.impact-part th { padding: 14px 8px 6px; color: var(--green); background: #faf6fb; font-size: 14px; text-align: left; text-transform: none; }
+/* Headings wrap: the file's are long, and the table never scrolls sideways. */
+.impact-table th { white-space: normal; vertical-align: bottom; }
+.impact-table .funding-th-label { white-space: normal; overflow-wrap: anywhere; }
+.impact-part td { padding: 12px 6px 4px; background: #f6eef8; }
+.impact-part .sheet-text, .impact-part strong { color: var(--green); }
+.impact-choices td { background: #fbf8fc; }
+.impact-add-row { margin-left: auto; }
+.impact-new-column { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 6px 6px; }
+.impact-new-column .funding-cell { width: 260px; border-color: var(--line); background: white; }
