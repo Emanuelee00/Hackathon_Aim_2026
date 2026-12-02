@@ -261,3 +261,8 @@ def test_a_discount_line_is_taken_off_but_never_below_zero():
     else:
         raise AssertionError("a discount above the total was accepted")
     assert modeles.make_pdf("facture", document)[:4] == b"%PDF"
+
+
+def test_an_invoice_names_the_quote_it_follows():
+    document = modeles.Document.model_validate({**BODY, "quote": "DE-2026-011"})
+    assert modeles.heading(document) == "Location de la Chapelle · Devis n° DE-2026-011"

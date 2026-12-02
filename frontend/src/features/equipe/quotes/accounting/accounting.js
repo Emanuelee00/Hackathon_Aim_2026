@@ -10,7 +10,7 @@ export const frDate = iso => (iso ? iso.slice(0, 10).split('-').reverse().join('
 let counter = 0;
 export const newId = () => `l${Date.now()}-${counter++}`;
 
-export const blankDoc = (number = '') => ({ number, date: today(), name: '', address: '', postal_code: '', city: '', nature: '', lines: [], deposit: '' });
+export const blankDoc = (number = '') => ({ number, date: today(), name: '', address: '', postal_code: '', city: '', nature: '', lines: [], deposit: '', quote: '' });
 
 // Les lignes avec leur total, et les totaux du document (en centimes pour ne pas perdre d'argent en route).
 // A discount (line.discount: an amount taken off; line.percent: that share of the other lines, recomputed as they change).
@@ -37,7 +37,7 @@ export function checkDoc(kind, doc) {
 export function toBody(kind, doc) {
   const { lines, deposit } = docTotals(kind, doc);
   return {
-    number: String(doc.number).trim(), date: doc.date, name: doc.name, address: doc.address, postal_code: doc.postal_code, city: doc.city, nature: doc.nature, deposit,
+    number: String(doc.number).trim(), date: doc.date, name: doc.name, address: doc.address, postal_code: doc.postal_code, city: doc.city, nature: doc.nature, deposit, quote: kind === 'facture' ? String(doc.quote || '').trim() : '',
     lines: lines.filter(line => line.designation.trim()).map(line => ({ designation: line.designation, quantity: toNumber(line.quantity), unit_price: line.price })),
   };
 }
@@ -50,7 +50,7 @@ export function quoteFromEvent(event, number, spaceName = '', when = '') {
 
 // La facture reprend le devis accepté : mêmes client, nature et prestations ; nouveau numéro, date du jour.
 export function invoiceFromQuote(quoteDoc, number) {
-  return { ...quoteDoc, number, date: today(), deposit: '', lines: quoteDoc.lines.map(line => ({ ...line, id: newId() })) };
+  return { ...quoteDoc, number, date: today(), deposit: '', quote: quoteDoc.number, lines: quoteDoc.lines.map(line => ({ ...line, id: newId() })) };
 }
 
 export const quoteStatuses = { draft: 'Brouillon', sent: 'Envoyé', accepted: 'Accepté' };

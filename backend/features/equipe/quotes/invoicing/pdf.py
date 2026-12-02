@@ -11,6 +11,7 @@ from .models import (
     VAT_NOTE,
     Document,
     cents,
+    heading,
     long_date,
     money,
     number,
@@ -116,13 +117,13 @@ def make_pdf(kind: str, document: Document) -> bytes:
             align=align,
         )
     pdf.ln(8)
-    if document.nature:
+    if heading(document):
         pdf.set_font("Arial", "", 11)
         pdf.set_x(LEFT)
         pdf.multi_cell(
             sum(widths),
             8,
-            f" {document.nature}",
+            f" {heading(document)}",
             border=1,
             new_x="LMARGIN",
             new_y="NEXT",

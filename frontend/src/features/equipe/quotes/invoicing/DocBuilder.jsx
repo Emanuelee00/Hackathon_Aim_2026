@@ -137,6 +137,7 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
           </div>)}
         </div>
         <label className="field"><span>Nature de la prestation (facultatif)</span><input value={doc.nature} onChange={event => set('nature', event.target.value)} placeholder="Location de la Chapelle, atelier…" /></label>
+        {kind === 'facture' && <label className="field"><span>Devis associé (n°, facultatif)</span><input value={doc.quote || ''} onChange={event => set('quote', event.target.value)} placeholder="DE-2026-011" /></label>}
         {kind === 'facture' && <label className="field"><span>Acompte déjà versé (€)</span><input inputMode="decimal" value={doc.deposit} onChange={event => set('deposit', event.target.value)} placeholder="0,00" /></label>}
       </section>
     </div>

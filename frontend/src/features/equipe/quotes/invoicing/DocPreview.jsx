@@ -13,7 +13,7 @@ export default function DocPreview({ kind, doc, total, deposit }) {
     <p className="paper-issuer">Association Chez Marthe<br />50, rue Saint Savournin<br />13001 Marseille<br />contact.chezmarthe@gmail.com<br />SIRET : <small>100 396 464 00016</small></p>
     <p className="paper-client">{doc.name || <i>Nom du client</i>}<br />{doc.address}<br />{`${doc.postal_code} ${doc.city}`.trim()}</p>
     <table className="paper-table"><thead><tr><th>Désignation</th><th>Quantité</th><th>Prix unit HT</th><th>Total</th></tr></thead><tbody>
-      {doc.nature && <tr><td colSpan="4">{doc.nature}</td></tr>}
+      {(doc.nature || doc.quote) && <tr><td colSpan="4">{[doc.nature, doc.quote && `Devis n° ${doc.quote}`].filter(Boolean).join(' · ')}</td></tr>}
       {lines.length ? lines.map(line => <tr key={line.id}><td>{line.designation || '—'}</td><td>{line.quantity}</td><td>{euros(line.price)}</td><td>{euros(line.lineTotal)}</td></tr>) : <tr><td colSpan="4" className="paper-empty">Cliquez sur un tarif pour ajouter une prestation</td></tr>}
     </tbody></table>
     <div className="paper-totals">

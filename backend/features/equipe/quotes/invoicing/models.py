@@ -54,6 +54,7 @@ class Document(BaseModel):
     nature: Text = ""
     lines: list[Line] = Field(min_length=1, max_length=30)
     deposit: float = Field(default=0, ge=0, le=100_000_000)  # invoice only
+    quote: Text = Field(default="", max_length=40)  # invoice only: the quote it follows
 
     @model_validator(mode="after")
     def discounts_within_total(self) -> Document:
@@ -116,3 +117,9 @@ class PriceGroup(BaseModel):
 
 class PriceList(BaseModel):
     groups: list[PriceGroup] = Field(max_length=20)
+
+
+def heading(document: Document) -> str:
+    """The line above the benefits: their nature, and for an invoice the quote it follows."""
+    parts = [document.nature, f"Devis n° {document.quote}" if document.quote else ""]
+    return " · ".join(part for part in parts if part)
