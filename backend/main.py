@@ -13,6 +13,8 @@ from fastapi.staticfiles import StaticFiles
 from features.accounts.routes import router as accounts_router
 from features.agenda import router as agenda_router
 from features.agents.routes import router as agents_router
+from features.documents import public_router as signature_router
+from features.documents import router as documents_router
 from features.equipe.bilans import router as bilans_router
 from features.equipe.funding.reminders import start_daily as start_reminders
 from features.equipe.funding.routes import router as funding_router
@@ -61,6 +63,8 @@ app.include_router(clients_router)
 app.include_router(invoicing_router)
 app.include_router(editor_router)
 app.include_router(espaces_router)
+app.include_router(documents_router)
+app.include_router(signature_router)
 app.include_router(site_router)
 app.include_router(bilans_router)
 app.include_router(impact_router)
@@ -154,7 +158,8 @@ class Frontend(StaticFiles):
             if exc.status_code != 404 or path.startswith("api"):
                 raise
             # React shows these pages from the address (see main.jsx).
-            if path in SITE_PAGES:
+            # /signer/<link>: the page where someone outside signs a document.
+            if path in SITE_PAGES or path.startswith("signer/"):
                 return await super().get_response("index.html", scope)
             # Other old links (e.g. pages of the previous site) land on the
             # matching page, or on the home page instead of a 404.

@@ -10,11 +10,14 @@ import PageView from './page/PageView.jsx';
 import SignaturePad, { SIGNATURE_KEY } from './SignaturePad.jsx';
 import Toolbar from './Toolbar.jsx';
 import usePdfDocument, { imageSize } from './usePdfDocument.js';
+import People from '../signing/People.jsx';
+import SendModal from '../signing/SendModal.jsx';
+import useSigning from '../signing/useSigning.js';
 
 // « Modifier un PDF » : ouvrir un ou plusieurs PDF (ou des photos), écrire dessus, cocher, masquer, signer, ranger les pages,
 // remplir le formulaire, puis télécharger le PDF. Tout se passe dans le navigateur : le fichier ne part pas sur le serveur.
 
-const HINTS = { cover: 'Cliquez sur la page : un rectangle blanc cache ce qui est dessous (on peut écrire par-dessus ensuite).', signature: 'Cliquez sur la page à l’endroit où signer.', image: 'Cliquez sur la page à l’endroit où poser l’image.' };
+const HINTS = { field: 'Cliquez sur la page là où cette personne doit signer (le cadre s’agrandit par son coin).', cover: 'Cliquez sur la page : un rectangle blanc cache ce qui est dessous (on peut écrire par-dessus ensuite).', signature: 'Cliquez sur la page à l’endroit où signer.', image: 'Cliquez sur la page à l’endroit où poser l’image.' };
 
 // Ce qu'un clic pose sur la page, centré sur le clic (le texte commence au clic).
 function newItem(tool, page, { x, y }, stamp) {
@@ -22,6 +25,7 @@ function newItem(tool, page, { x, y }, stamp) {
   if (tool === 'text' || tool === 'date') return { id, page, type: 'text', size: 12, x, y: y - 9, text: tool === 'date' ? new Date().toLocaleDateString('fr-FR') : '', fresh: tool === 'text' };
   if (tool === 'check') return { id, page, type: 'check', w: 14, h: 14, ratio: 1, x: x - 7, y: y - 7 };
   if (tool === 'cover') return { id, page, type: 'cover', w: 120, h: 18, x, y: y - 9 };
+  if (tool === 'field') return { id, page, type: 'field', signer: stamp.signer, w: 150, h: 50, x: x - 75, y: y - 25 };
   const w = tool === 'signature' ? 150 : 180;
   return { id, page, type: tool, src: stamp.src, ratio: stamp.ratio, w, h: w / stamp.ratio, x: x - w / 2, y: y - w / stamp.ratio / 2 };
 }
@@ -45,8 +49,9 @@ function Welcome({ onFiles, onBlank }) {
   </div>;
 }
 
-export default function PdfEditor({ opened }) {
+export default function PdfEditor({ opened, sender, onSent }) {
   const doc = usePdfDocument();
+  const signing = useSigning(doc, sender, onSent);
   const [tool, setTool] = useState(null);
   const [selected, setSelected] = useState(null);
   const [signature, setSignature] = useState(savedSignature);
@@ -84,6 +89,7 @@ export default function PdfEditor({ opened }) {
   const choose = id => {
     if (id === tool) return setTool(null);
     if (id === 'signature' && !signature) return setPadOpen(true);
+    if (id === 'field' && !signing.people.length) return signing.setEditing(true);
     if (id === 'image') return imageInput.current.click();
     setTool(id);
   };
@@ -97,7 +103,7 @@ export default function PdfEditor({ opened }) {
     setTool('image');
   };
   const place = (page, point) => {
-    const item = newItem(tool, page, point, tool === 'signature' ? signature : stamp);
+    const item = newItem(tool, page, point, { signature, image: stamp, field: { signer: signing.person } }[tool]);
     doc.addItem(item);
     setSelected(item.id);
     setTool(null);
@@ -114,6 +120,7 @@ export default function PdfEditor({ opened }) {
   if (!doc.pages.length) return <><Welcome onFiles={open} onBlank={doc.addBlank} />{error && <p className="doc-error" role="alert">{error}</p>}</>;
   return <div className="pdf-editor">
     <Toolbar tool={tool} onChoose={choose} signature={signature} onNewSignature={() => setPadOpen(true)} chosen={chosen} onResize={size => doc.updateItem(chosen.id, { size })}
+      people={signing.people} person={signing.person} onPerson={index => { signing.setPerson(index); setTool('field'); }} onPeople={() => signing.setEditing(true)} canSend={signing.canSend} onSend={() => signing.setSending(true)}
       busy={busy} onSave={save} onAdd={open} onClose={() => { if (window.confirm('Fermer ce document ? Ce qui n’a pas été téléchargé sera perdu.')) { doc.reset(); setSelected(null); } }} />
     <input ref={imageInput} type="file" accept="image/*" hidden onChange={pickImage} />
     {tool && <p className="pdf-hint">{HINTS[tool] || 'Cliquez sur la page à l’endroit voulu.'} <kbd>Échap</kbd> pour annuler.</p>}
@@ -122,8 +129,10 @@ export default function PdfEditor({ opened }) {
     <div className="pdf-body">
       <PageList pages={doc.pages} viewer={doc.viewer} onChange={doc.changePage} onBlank={doc.addBlank} />
       <div className="pdf-pages" ref={column}>{doc.pages.map(page => <PageView key={page.key} page={page} viewer={page.source && doc.viewer(page.source)} width={width} items={doc.items.filter(item => item.page === page.key)} tool={tool} selected={selected}
-        onPlace={place} onSelect={setSelected} onChange={doc.updateItem} onRemove={id => { doc.removeItem(id); setSelected(null); }} />)}</div>
+        people={signing.people} onPlace={place} onSelect={setSelected} onChange={doc.updateItem} onRemove={id => { doc.removeItem(id); setSelected(null); }} />)}</div>
     </div>
+    {signing.editing && <People people={signing.people} onClose={() => signing.setEditing(false)} onDone={next => { signing.applyPeople(next); setTool('field'); }} />}
+    {signing.sending && <SendModal title={(doc.sources[0]?.name || '').replace(/\.pdf$/i, '')} people={signing.people} onSend={signing.send} onClose={() => signing.setSending(false)} />}
     {padOpen && <SignaturePad onClose={() => setPadOpen(false)} onDone={next => { setSignature(next); setPadOpen(false); setTool('signature'); }} />}
   </div>;
 }

@@ -29,6 +29,8 @@ function printable(font, text) {
 }
 
 function drawItem(page, item, font, height) {
+  // Un cadre « à faire signer » n'est pas dessiné : la signature de la personne y sera posée par le serveur (features/documents).
+  if (item.type === 'field') return;
   const top = height - item.y;
   if (item.type === 'text') {
     item.text.split('\n').forEach((line, index) => page.drawText(printable(font, line), { x: item.x, y: top - (BASELINE + LINE * index) * item.size, size: item.size, font, color: INK }));

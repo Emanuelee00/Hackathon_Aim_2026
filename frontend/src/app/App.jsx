@@ -40,6 +40,11 @@ import { pageStyle } from '../features/equipe/profiles/profiles.js';
 
 // Documents brings pdf.js and pdf-lib (≈1.5 MB): loaded only when the page is opened.
 const Documents = lazy(() => import('../features/documents/Documents.jsx'));
+// The team account is shared: signature requests are sent in the name of the profile chosen on this computer.
+function DocumentsPage() {
+  const { profile } = useProfile() || {};
+  return <Documents sender={profile?.name || ''} />;
+}
 
 // One entry per équipe page, same style as MODALS: handlers come from the Shell.
 const PAGES = {
@@ -61,7 +66,7 @@ const PAGES = {
   prospection: h => <Prospection navigate={h.navigate} />,
   messages: () => <Messages />,
   quotes: h => <Quotes onAccounting={h.openAccounting} />,
-  documents: () => <Suspense fallback={<p className="funding-hint">Chargement…</p>}><Documents /></Suspense>,
+  documents: () => <Suspense fallback={<p className="funding-hint">Chargement…</p>}><DocumentsPage /></Suspense>,
   site: () => <SiteEditor />,
 };
 

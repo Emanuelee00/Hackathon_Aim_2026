@@ -61,5 +61,7 @@ export default function usePdfDocument() {
     addItem: item => setItems(all => [...all, item]),
     updateItem: (id, change) => setItems(all => all.map(item => (item.id === id ? { ...item, ...change } : item))),
     removeItem: id => setItems(all => all.filter(item => item.id !== id)),
+    // Change ou retire (null) chaque élément ; sert quand la liste des personnes qui signent change.
+    mapItems: change => setItems(all => all.map(change).filter(Boolean)),
   };
 }

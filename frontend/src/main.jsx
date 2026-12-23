@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { StoreProvider } from './app/store.jsx';
 import App from './app/App.jsx';
@@ -19,6 +19,9 @@ import Press from './features/public/site-pages/Press.jsx';
 import { spaceFromHost } from './shared/lib/spaces.js';
 import './styles/index.css';
 
+// Its own chunk: the PDF reader is only downloaded by someone opening a signing link.
+const SigningPage = lazy(() => import('./features/documents/signing/SigningPage.jsx'));
+
 const pages = {
   equipe: <AuthGate spaceId="equipe"><StoreProvider><App /></StoreProvider><SpaceAssistant spaceId="equipe" /></AuthGate>,
   residents: <AuthGate spaceId="residents"><StoreProvider><PublicShell mainClassName=""><ResidentSpace /></PublicShell></StoreProvider><SpaceAssistant spaceId="residents" /></AuthGate>,
@@ -37,6 +40,10 @@ const sitePages = {
   // Organisers reach it through the link (or QR) sent after their event; no account needed.
   bilan: <PublicShell><OrganizerFeedback /></PublicShell>,
 };
-const sitePage = sitePages[window.location.pathname.replace(/^\/|\/$/g, '')];
+const path = window.location.pathname.replace(/^\/|\/$/g, '');
+// /signer/<link>: someone outside signs a document the team sent (features/documents); no account needed.
+const sitePage = path.startsWith('signer/')
+  ? <PublicShell><Suspense fallback={<p className="funding-hint">Chargement…</p>}><SigningPage /></Suspense></PublicShell>
+  : sitePages[path];
 
 createRoot(document.getElementById('root')).render(<React.StrictMode>{pages[spaceFromHost(window.location.hostname)] || sitePage || <Landing />}</React.StrictMode>);
