@@ -1,13 +1,55 @@
 # Handoff — Chez Marthe
 
-Aggiornato il **2 dicembre 2026** (§0; il resto è del 25 novembre). È il punto di partenza di ogni nuova sessione: dice dove siamo,
+Aggiornato il **23 dicembre 2026** (§0; §0-bis del 2 dicembre; il resto è del 25 novembre). È il punto di partenza di ogni nuova sessione: dice dove siamo,
 cosa è stato deciso e perché, e cosa resta da fare. Ordine di lettura: questo file → `docs-md/Guide.md`
 (regole di lavoro) → `docs-md/TODO.md` (backlog, in francese) → `deploy/README.md` (server).
 `docs-md/CONTESTO_SESSIONE.md` è la versione precedente (16/11): utile per la storia, superata per lo stato.
 
 > Il repo è **pubblico**. Qui non vanno mai password, chiavi, token, `deploy/.env` o `deploy/secrets/`.
 
-## 0. In produzione dal 02/12/2026: Mesures d'impact, storico fatture e devis, schede clienti
+## 0. In produzione dal 23/12/2026: Documents, cappella 3D, editor del sito, invio di devis e fatture
+
+Branch `documents` unito in `main` (fast-forward) e VM aggiornata il 23/12/2026, su richiesta dell'utente.
+**Per tornare indietro**: codice = tag `main-prima-documents-2026-12-23` (`294cfc6`); immagine =
+`deploy-app:prima-documents-2026-12-23-1232` (anche `deploy-app:precedente`); database = `~/backup-2026-12-23-1232.sql.gz`;
+configurazione = `~/config-2026-12-23-1232.tgz` (`.env`, `secrets/`, `Caddyfile`, `docker-compose.yml`); copia dei due file sul
+PC in `~/backups-chezmarthe/`. Nessuna migrazione del database: le novità salvano documenti JSON nello store.
+
+- **Documents** (`features/documents/`, front e back; voce « Documents » dello spazio équipe):
+  - **PDF**: aprire, compilare, firmare, aggiungere testo/immagini/caselle, ruotare, togliere pagine (anche l'ultima, chiude
+    il documento). **« Modifier le texte »**: ogni riga del PDF diventa cliccabile e si riscrive con lo stesso carattere,
+    dimensione e colore (`pdf/file/text.js`, `save.js`). **Limite noto**: il testo vecchio è coperto, non tolto dal file
+    (copia/ricerca lo trovano ancora); toglierlo davvero dal content stream è un passo possibile.
+  - **Écrire**: un documento scritto nel browser e salvato in PDF.
+  - **Convertir**: dal PDF → Word, Excel (tabelle), immagini, testo, un PDF per pagina, unire, alleggerire, password
+    (aggiungere/togliere); foto → PDF/JPEG/PNG/WebP; Word/Excel/PowerPoint ↔ PDF e formati ufficio con **LibreOffice**,
+    installato nell'immagine di produzione (`deploy/Dockerfile.prod`, ~+400 MB). Il browser fa quello che può (pdf.js,
+    pdf-lib); il server `POST /api/documents/convertir` (`convert.py`, `pdf_tools.py` con pdfplumber MIT, niente AGPL).
+    In locale LibreOffice non c'è: quelle conversioni sono provate con un finto `soffice` nei test.
+  - **Signatures** (tipo DocuSign): si manda un PDF a firmatari esterni con un link personale (`/signer/<token>`, token
+    salvati solo come hash), firma col dito o il mouse, consenso, copia firmata con pagina-certificato a tutti
+    (`records.py`, `stamp.py`, `mail.py`, `public.py`). Servono il servizio e-mail (c'è: SMTP IONOS) e `CANONICAL_DOMAIN`.
+- **Cappella 3D**: pallina blu « Visite 3D · La chapelle en 3D » in basso a destra della home (`sections/hero/Hero.jsx`,
+  stile in `landing/pages.css`), pagina **`/chapelle`** (`features/public/chapel/`: `Chapel.jsx`, `scene.js` = il viewer
+  three.js, `chapel.css`). Modello e anteprima in `frontend/public/chapelle/` (`cappella.glb` 1,96 MB, `poster.jpg`).
+  **Sorgente del modello**: repo privato GitHub `Emanuelee00/cappella` (Blender, script, `out/` = versione statica
+  originale, `docs/HANDOFF.md` con difetti noti). Per aggiornarlo: rigenerare lì (`./make.sh`) e ricopiare `out/cappella.glb`
+  e `out/poster.jpg` in `frontend/public/chapelle/`. three.js 0.170 (MIT) è nel bundle, in un pezzo separato: la home non lo
+  scarica; chi apre la cappella scarica ~160 KB di codice + 2 MB di modello. Sui dispositivi deboli niente bagliore né
+  riflesso del pavimento. Peso per il server: trascurabile (file statici, il 3D lo disegna il telefono del visitatore).
+- **Editor « Site »** più intuitivo: clic su un testo dell'anteprima → si apre il suo campo (anche dentro le liste);
+  barra in alto sempre visibile con lo stato e « Enregistrer et publier »; per ogni testo **« Aa Style »**: police (quelle del
+  sito + Georgia, Arial, Courier), **taille in punti come in Word** (−/+ o scritta), gras, italique, colori del sito o
+  qualsiasi. Salvati in `styles` di ogni sezione (`landing/textStyle.js`; il server accetta solo font noti, 6–150 pt e
+  `#rrggbb`). I titoli grandi si riducono da soli sul telefono.
+- **Factures et devis**: « Envoyer par e-mail » accanto a Word/PDF: PDF allegato, oggetto e testo modificabili (partono da
+  « Messages »). **Il mittente resta `contact@chezmarthe.org`** (IONOS invia solo da quella casella o dai suoi alias); si
+  cambia l'indirizzo delle risposte. Per altri mittenti: creare alias in IONOS e aggiungere una scelta.
+- **Financeurs potentiels**: colonna « Envoyer » (casella) subito dopo il nome, salvata, con filtro « À envoyer ».
+- **Da fare dopo** (richiesto dall'utente): rendere **l'editor PDF** più intuitivo come quello del sito (opzioni accanto
+  all'elemento selezionato, colore/dimensione anche per caselle, date, riquadri).
+
+## 0-bis. In produzione dal 02/12/2026: Mesures d'impact, storico fatture e devis, schede clienti
 
 **Aggiornamento del 02/12/2026 (fatto, su richiesta dell'utente)**: `impact` e `factures` uniti in `main` (fast-forward,
 `97b2b4f`), VM aggiornata e verificata (app avviata, migrazione `0004` applicata, sito e spazi 200, Trascrivi intatta).
@@ -174,7 +216,7 @@ docs-md/             Guide, TODO, HANDOFF, TECH_DEBT, business plan, QR, PDF deg
 
 ## 7. Come verificare un cambiamento (cosa ha funzionato)
 
-- `make check` (lock, ruff, 142 test backend, 115 test frontend, build) prima di ogni commit.
+- `make check` (lock, ruff, 188 test backend, 144 test frontend, build) prima di ogni commit.
 - **Avvio reale**, non solo i test: `make dev` oppure l'immagine di produzione:
   `docker build -f deploy/Dockerfile.prod -t marthe-test . && docker run --rm -p 127.0.0.1:8899:8000 marthe-test`
   (database vuoto → verifica anche tutte le migrazioni). I test da soli non avevano visto il bug dell'avvio né le route `/api/api/...`.
