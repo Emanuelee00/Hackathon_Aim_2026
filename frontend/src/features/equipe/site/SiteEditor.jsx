@@ -5,6 +5,7 @@ import { PageIntro } from '../../../shared/components/Primitives.jsx';
 import { spaceUrl } from '../../../shared/lib/spaces.js';
 import { defaultSite, sectionAnchors, sectionOrder } from '../../public/landing/siteContent.js';
 import RentalCards from './RentalCards.jsx';
+import SitePreview from './SitePreview.jsx';
 import { SITE_PHOTOS, move, moveTo, shrinkPhoto } from './rentalCards.js';
 import { SITE_SECTIONS, checkSection, cleanSection } from './schema.js';
 import useDragSort from './useDragSort.js';
@@ -111,6 +112,8 @@ export default function SiteEditor() {
   const current = { ...defaultSite[tab], ...(saved[tab] || {}) };
   const draft = drafts[tab] || current;
   const changed = JSON.stringify(draft) !== JSON.stringify(current);
+  // Ce que l'aperçu montre : la page publiée, avec le brouillon de la section ouverte.
+  const preview = { ...saved, [tab]: draft };
   const choose = id => { setTab(id); setError(''); try { sessionStorage.setItem('marthe-site-tab', id); } catch { /* pour cette visite */ } };
   const edit = next => setDrafts(all => ({ ...all, [tab]: next }));
   const publish = async (content, keepDraft = false) => {
@@ -150,6 +153,7 @@ export default function SiteEditor() {
     <div className="doc-tabs site-tabs" role="tablist">{order.map(id => SITE_SECTIONS.find(item => item.id === id)).map((item, index) => <button key={item.id} type="button" role="tab" data-drag={tabs.state(index)} {...tabs.handle(index)} {...tabs.target(index)} aria-selected={tab === item.id} className={`doc-tab${tab === item.id ? ' active' : ''}${({ ...defaultSite[item.id], ...(saved[item.id] || {}) }).visible === false ? ' is-hidden' : ''}`} onClick={() => choose(item.id)}>
       {item.label}{drafts[item.id] && JSON.stringify(drafts[item.id]) !== JSON.stringify({ ...defaultSite[item.id], ...(saved[item.id] || {}) }) ? ' •' : ''}
     </button>)}</div>
+    <div className="site-split">
     <section className="panel site-panel">
       <p className="funding-hint">{section.hint}</p>
       <div className="site-visible-row">
@@ -167,6 +171,8 @@ export default function SiteEditor() {
         {saved[tab] && <button type="button" className="text-link" disabled={busy} onClick={restore}>Revenir au contenu d’origine</button>}
       </div>
     </section>
+    <SitePreview content={preview} section={tab} />
+    </div>
     {tab === 'spaces' && <div className="site-cards"><RentalCards embedded /></div>}
   </>;
 }

@@ -2,6 +2,7 @@ import { Fragment, useEffect } from 'react';
 
 import HomeShell from './shell/HomeShell.jsx';
 import { sectionAnchors, useSite } from './siteContent.js';
+import { inPreview } from './preview.js';
 import Hero from './sections/hero/Hero.jsx';
 import LieuSection from './sections/lieu/LieuSection.jsx';
 import TeamSection from './sections/equipe/TeamSection.jsx';
@@ -38,7 +39,7 @@ export default function Landing() {
   // After AUTO_SCROLL_SECONDS on the first screen without any move, the page slides to the second section (the same as the arrow).
   // Any scroll, touch, key or click cancels it, and so does a reduced-motion preference or an address with a #section.
   useEffect(() => {
-    if (!ready || !show.hero || window.location.hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!ready || !show.hero || inPreview() || window.location.hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const cancel = () => clearTimeout(timer);
     const timer = setTimeout(() => {
       if (window.scrollY < 10) document.querySelector('.home-hero + *')?.scrollIntoView({ behavior: 'smooth', block: 'start' });

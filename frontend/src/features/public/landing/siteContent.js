@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { hostedAssociations, members } from '../site-pages/teamData.js';
 import { LINKS } from './links.js';
 import { defaultRentalSpaces } from './rentalSpaces.js';
+import { inPreview, listenPreview } from './preview.js';
 
 // Le contenu de la page d'accueil, section par section : ce que l'équipe peut changer dans « Site » (textes, photos, listes,
 // section affichée ou cachée). Ces valeurs sont celles d'origine ; ce que l'équipe enregistre les remplace (backend/features/equipe/site.py, /api/site).
@@ -101,11 +102,15 @@ export function useSite() {
     const finish = data => {
       if (done) return;
       done = true;
-      setSite({ content: mergeSite(data?.content), cards: data?.cards || defaultRentalSpaces, order: sectionOrder(data?.content), ready: true });
+      // Dans l'aperçu de « Site », le contenu est celui que l'éditeur envoie (le brouillon), pas celui qui est publié.
+      const published = preview ? {} : { content: mergeSite(data?.content), order: sectionOrder(data?.content) };
+      setSite(site => ({ ...site, ...published, cards: data?.cards || defaultRentalSpaces, ready: true }));
     };
+    const preview = inPreview();
+    const stop = preview ? listenPreview(content => setSite(site => ({ ...site, content: mergeSite(content), order: sectionOrder(content) }))) : () => {};
     const timer = setTimeout(() => finish(null), 1500);
     fetch('/api/site').then(response => (response.ok ? response.json() : null)).then(finish, () => finish(null)).finally(() => clearTimeout(timer));
-    return () => { done = true; clearTimeout(timer); };
+    return () => { done = true; clearTimeout(timer); stop(); };
   }, []);
   return site;
 }
