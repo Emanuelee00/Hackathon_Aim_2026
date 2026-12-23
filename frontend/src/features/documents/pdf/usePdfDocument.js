@@ -2,9 +2,10 @@ import { useRef, useState } from 'react';
 import { shrinkPhoto } from '../../../shared/lib/images.js';
 import { A4, imageToPdf, readPdf } from './file/load.js';
 import { openPdf } from './file/render.js';
+import { convertToPdf, OFFICE } from './file/convert.js';
 
 // Le document en cours : les fichiers ouverts (sources), les pages dans l'ordre voulu, ce qui est posé dessus (items) et les
-// champs de formulaire remplis. Rien n'est envoyé au serveur.
+// champs de formulaire remplis. Rien n'est envoyé au serveur, sauf un fichier Word, Excel… à convertir en PDF (file/convert.js).
 
 export const imageSize = src => new Promise((resolve, reject) => {
   const image = new Image();
@@ -13,10 +14,11 @@ export const imageSize = src => new Promise((resolve, reject) => {
   image.src = src;
 });
 
-// Un fichier choisi sur l'ordinateur → une source PDF (une photo devient une page A4).
+// Un fichier choisi sur l'ordinateur → une source PDF (une photo devient une page A4 ; un fichier Word, Excel… est converti).
 async function toSource(file) {
   if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) return readPdf(new Uint8Array(await file.arrayBuffer()), file.name);
-  if (!file.type.startsWith('image/')) throw new Error(`« ${file.name} » n’est ni un PDF ni une image.`);
+  if (OFFICE.test(file.name)) return readPdf(await convertToPdf(file), file.name.replace(/\.\w+$/, '.pdf'));
+  if (!file.type.startsWith('image/')) throw new Error(`« ${file.name} » n’est ni un PDF, ni une image, ni un document Word, Excel ou PowerPoint.`);
   const jpeg = await shrinkPhoto(file, 2400);
   const { width, height } = await imageSize(jpeg);
   return readPdf(await imageToPdf(jpeg, width, height), file.name.replace(/\.\w+$/, '.pdf'));

@@ -17,6 +17,12 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     PYTHONPATH=/app/backend \
     MARTHE_AI=0
 WORKDIR /app
+# Documents: Word, Excel, PowerPoint… to PDF (backend/features/documents/convert.py). No GUI; fonts with the metrics of
+# Arial/Times (Liberation) and Calibri/Cambria (Carlito/Caladea) so Word files keep their layout. About 400 MB.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui \
+       fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
 COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --locked --no-dev --no-install-project
 COPY . .

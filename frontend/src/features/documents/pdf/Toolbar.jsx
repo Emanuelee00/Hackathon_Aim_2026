@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import Icon from '../../../shared/components/Icon.jsx';
+import { ACCEPT } from './file/convert.js';
 
 // Les outils (on en choisit un, puis on clique sur la page), la taille du texte choisi, et ce qui touche au fichier entier.
 const TOOLS = [
@@ -33,6 +34,6 @@ export default function Toolbar({ tool, onChoose, signature, onNewSignature, cho
       {canSend && <button type="button" className="button button-dark button-small" disabled={busy} onClick={onSend}><Icon name="send" size={15} />Envoyer pour signature</button>}
       <button type="button" className="text-link" onClick={onClose}>Fermer</button>
     </span>
-    <input ref={more} type="file" accept="application/pdf,image/*" multiple hidden onChange={event => { onAdd([...event.target.files]); event.target.value = ''; }} />
+    <input ref={more} type="file" accept={ACCEPT} multiple hidden onChange={event => { onAdd([...event.target.files]); event.target.value = ''; }} />
   </div>;
 }

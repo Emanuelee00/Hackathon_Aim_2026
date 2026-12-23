@@ -10,6 +10,7 @@ import PageView from './page/PageView.jsx';
 import SignaturePad, { SIGNATURE_KEY } from './SignaturePad.jsx';
 import Toolbar from './Toolbar.jsx';
 import usePdfDocument, { imageSize } from './usePdfDocument.js';
+import { ACCEPT, OFFICE } from './file/convert.js';
 import People from '../signing/People.jsx';
 import SendModal from '../signing/SendModal.jsx';
 import useSigning from '../signing/useSigning.js';
@@ -39,13 +40,13 @@ function Welcome({ onFiles, onBlank }) {
   const [over, setOver] = useState(false);
   return <div className={`pdf-welcome${over ? ' is-over' : ''}`} onDragOver={event => { event.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={event => { event.preventDefault(); setOver(false); onFiles([...event.dataTransfer.files]); }}>
     <Icon name="upload" size={34} />
-    <h2>Ouvrir un PDF ou des photos</h2>
-    <p>Glissez les fichiers ici ou choisissez-les. Plusieurs fichiers sont mis à la suite, dans un seul PDF. Rien n’est envoyé sur le serveur.</p>
+    <h2>Ouvrir un PDF, des photos ou un document</h2>
+    <p>Glissez les fichiers ici ou choisissez-les. Plusieurs fichiers sont mis à la suite, dans un seul PDF. Un PDF ou une photo reste sur cet ordinateur ; un fichier Word, LibreOffice, Excel ou PowerPoint passe par le serveur pour devenir un PDF.</p>
     <div className="doc-actions">
       <button type="button" className="button button-dark" onClick={() => input.current.click()}><Icon name="upload" size={16} />Choisir sur l’ordinateur</button>
       <button type="button" className="button button-quiet" onClick={onBlank}><Icon name="filePlus" size={16} />Commencer sur une page blanche</button>
     </div>
-    <input ref={input} type="file" accept="application/pdf,image/*" multiple hidden onChange={event => { onFiles([...event.target.files]); event.target.value = ''; }} />
+    <input ref={input} type="file" accept={ACCEPT} multiple hidden onChange={event => { onFiles([...event.target.files]); event.target.value = ''; }} />
   </div>;
 }
 
@@ -62,7 +63,11 @@ export default function PdfEditor({ opened, sender, onSent }) {
   const [width, setWidth] = useState(760);
   const column = useRef(null);
   const imageInput = useRef(null);
-  const open = async files => { setError(''); try { await doc.addFiles(files); } catch (problem) { setError(problem.message || 'Ce fichier n’a pas pu être ouvert (PDF protégé ou abîmé ?).'); } };
+  const [converting, setConverting] = useState(false);
+  const open = async files => {
+    setError(''); setConverting(files.some(file => OFFICE.test(file.name)));
+    try { await doc.addFiles(files); } catch (problem) { setError(problem.message || 'Ce fichier n’a pas pu être ouvert (PDF protégé ou abîmé ?).'); } finally { setConverting(false); }
+  };
 
   // Un document venu de « Écrire un document » : il remplace le PDF ouvert si on le veut, sinon il s'ajoute à la suite.
   useEffect(() => {
@@ -117,14 +122,15 @@ export default function PdfEditor({ opened, sender, onSent }) {
   };
   const chosen = doc.items.find(item => item.id === selected);
 
-  if (!doc.pages.length) return <><Welcome onFiles={open} onBlank={doc.addBlank} />{error && <p className="doc-error" role="alert">{error}</p>}</>;
+  const status = converting && <p className="funding-hint" role="status">Conversion en PDF… (quelques secondes)</p>;
+  if (!doc.pages.length) return <><Welcome onFiles={open} onBlank={doc.addBlank} />{status}{error && <p className="doc-error" role="alert">{error}</p>}</>;
   return <div className="pdf-editor">
     <Toolbar tool={tool} onChoose={choose} signature={signature} onNewSignature={() => setPadOpen(true)} chosen={chosen} onResize={size => doc.updateItem(chosen.id, { size })}
       people={signing.people} person={signing.person} onPerson={index => { signing.setPerson(index); setTool('field'); }} onPeople={() => signing.setEditing(true)} canSend={signing.canSend} onSend={() => signing.setSending(true)}
       busy={busy} onSave={save} onAdd={open} onClose={() => { if (window.confirm('Fermer ce document ? Ce qui n’a pas été téléchargé sera perdu.')) { doc.reset(); setSelected(null); } }} />
     <input ref={imageInput} type="file" accept="image/*" hidden onChange={pickImage} />
     {tool && <p className="pdf-hint">{HINTS[tool] || 'Cliquez sur la page à l’endroit voulu.'} <kbd>Échap</kbd> pour annuler.</p>}
-    {error && <p className="doc-error" role="alert">{error}</p>}
+    {status}{error && <p className="doc-error" role="alert">{error}</p>}
     <FormFields sources={doc.sources} values={doc.values} onChange={doc.setValue} />
     <div className="pdf-body">
       <PageList pages={doc.pages} viewer={doc.viewer} onChange={doc.changePage} onBlank={doc.addBlank} />
