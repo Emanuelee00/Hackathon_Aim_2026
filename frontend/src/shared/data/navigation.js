@@ -18,5 +18,6 @@ export const navigation = [
   { id: 'prospection', label: 'Financeurs potentiels', icon: 'target' },
   { id: 'messages', label: 'Messages', icon: 'mail' },
   { id: 'quotes', label: 'Factures et devis', icon: 'file' },
+  { id: 'documents', label: 'Documents', icon: 'signature' },
   { id: 'site', label: 'Site', icon: 'palette' },
 ];

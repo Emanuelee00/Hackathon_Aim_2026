@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import Header from './Header.jsx';
 import Modal from '../shared/components/Modal.jsx';
 import Sidebar from './Sidebar.jsx';
@@ -38,6 +38,9 @@ import ProfileProvider, { useProfile } from '../features/equipe/profiles/Profile
 import ProfilePicker from '../features/equipe/profiles/ProfilePicker.jsx';
 import { pageStyle } from '../features/equipe/profiles/profiles.js';
 
+// Documents brings pdf.js and pdf-lib (≈1.5 MB): loaded only when the page is opened.
+const Documents = lazy(() => import('../features/equipe/documents/Documents.jsx'));
+
 // One entry per équipe page, same style as MODALS: handlers come from the Shell.
 const PAGES = {
   dashboard: h => <Dashboard onNew={h.openNew} onOpen={h.openEvent} navigate={h.navigate} />,
@@ -58,6 +61,7 @@ const PAGES = {
   prospection: h => <Prospection navigate={h.navigate} />,
   messages: () => <Messages />,
   quotes: h => <Quotes onAccounting={h.openAccounting} />,
+  documents: () => <Suspense fallback={<p className="funding-hint">Chargement…</p>}><Documents /></Suspense>,
   site: () => <SiteEditor />,
 };
 

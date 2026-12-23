@@ -1,0 +1,62 @@
+/* « Documents » : modifier ou signer un PDF, écrire un document. */
+
+/* Accueil : déposer ou choisir les fichiers. */
+.pdf-welcome { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 760px; margin: 8px auto; padding: 44px 24px; border: 2px dashed #d8c6e0; border-radius: 22px; background: white; text-align: center; color: var(--violet, #682a7f); }
+.pdf-welcome.is-over { border-color: var(--violet, #682a7f); background: #f8f1fb; }
+.pdf-welcome h2 { margin: 0; font-size: 28px; }
+.pdf-welcome p { max-width: 34rem; margin: 0 0 6px; color: var(--muted); }
+
+/* Barre d'outils : reste visible en faisant défiler les pages. */
+.pdf-toolbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255, 255, 255, .96); box-shadow: 0 6px 18px rgba(40, 20, 50, .08); }
+.pdf-tool { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: white; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.pdf-tool:hover { border-color: #c7baca; }
+.pdf-tool.active { border-color: transparent; background: var(--violet, #682a7f); color: white; }
+.pdf-size { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.pdf-size .icon-button { width: 32px; height: 32px; font-size: 12px; font-weight: 800; }
+.pdf-toolbar-end { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+.pdf-hint { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: #f3e9f7; font-size: 14px; }
+.pdf-hint kbd { padding: 1px 6px; border: 1px solid #c9b3d4; border-radius: 6px; background: white; font: inherit; font-size: 12px; }
+.pdf-form { margin-top: 12px; }
+.pdf-form summary { font-weight: 800; cursor: pointer; }
+.pdf-form .site-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+
+/* Les pages en petit à gauche, en grand à droite. */
+.pdf-body { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 14px; }
+.pdf-thumbs { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 100px); overflow-y: auto; margin: 0; padding: 4px; list-style: none; }
+.pdf-thumb { position: relative; display: block; width: 100%; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: white; cursor: pointer; }
+.pdf-thumb .pdf-canvas { display: block; margin: 0 auto; }
+.pdf-thumb span { position: absolute; left: 6px; bottom: 6px; padding: 0 6px; border-radius: 6px; background: var(--violet, #682a7f); color: white; font-size: 11px; font-weight: 800; }
+.pdf-thumb-actions { display: flex; justify-content: center; gap: 3px; margin-top: 4px; }
+.pdf-thumb-actions .icon-button { width: 30px; height: 30px; }
+.pdf-add-blank { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+.pdf-pages { display: flex; flex-direction: column; align-items: center; gap: 22px; min-width: 0; }
+.pdf-page { position: relative; box-shadow: 0 10px 30px rgba(40, 20, 50, .16); background: white; scroll-margin-top: 80px; }
+.pdf-canvas { display: block; background: white; }
+.pdf-layer { position: absolute; inset: 0; }
+.pdf-page.is-placing .pdf-layer { cursor: crosshair; }
+@media (max-width: 760px) { .pdf-body { grid-template-columns: 1fr; } .pdf-thumbs { position: static; flex-direction: row; overflow-x: auto; max-height: none; } .pdf-thumbs > li { flex: 0 0 110px; } }
+
+/* Ce qui est posé sur une page. */
+.pdf-item { position: absolute; box-sizing: border-box; color: #1a1729; cursor: move; touch-action: none; }
+.pdf-item.is-selected { outline: 2px dashed var(--violet, #682a7f); outline-offset: 2px; }
+.pdf-item img, .pdf-item svg { display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+.pdf-item-text { cursor: text; }
+.pdf-item-text textarea { display: block; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; border: 0; background: rgba(255, 246, 160, .35); color: inherit; font-family: Arial, Helvetica, sans-serif; white-space: pre; resize: none; outline: none; }
+.pdf-item-cover { background: white; }
+.pdf-item-cover:not(.is-selected) { box-shadow: 0 0 0 1px rgba(104, 42, 127, .18); }
+.pdf-item-grip, .pdf-item-remove { position: absolute; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: var(--violet, #682a7f); color: white; cursor: pointer; }
+.pdf-item-grip { top: -26px; left: -4px; cursor: move; touch-action: none; }
+.pdf-item-remove { top: -26px; right: -4px; background: #9b1c1c; }
+.pdf-item-resize { position: absolute; right: -7px; bottom: -7px; width: 14px; height: 14px; border: 2px solid white; border-radius: 50%; background: var(--violet, #682a7f); cursor: nwse-resize; touch-action: none; }
+
+/* La signature. */
+.signature-board { display: block; width: 100%; aspect-ratio: 3 / 1; border: 1px dashed #c9b3d4; border-radius: 14px; background: repeating-linear-gradient(transparent 0 74%, #e8dcef 74% 75%, transparent 75% 100%) white; touch-action: none; cursor: crosshair; }
+.signature-typed { display: block; margin-top: 8px; font-family: "Instrument Serif", cursive; font-style: italic; font-size: 44px; font-weight: 400; color: #1a1729; }
+
+/* Écrire un document : les champs à gauche, l'aperçu (le PDF) à droite. */
+.writer { display: grid; grid-template-columns: minmax(0, 1fr) 480px; gap: 18px; align-items: start; }
+.writer-fields { display: flex; flex-direction: column; gap: 12px; }
+.writer-fields textarea { font: inherit; line-height: 1.5; }
+.writer-preview { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 40px); overflow-y: auto; padding: 10px; border-radius: 16px; background: #ece6ef; }
+.writer-preview .pdf-canvas { box-shadow: 0 8px 22px rgba(40, 20, 50, .16); }
+@media (max-width: 1100px) { .writer { grid-template-columns: 1fr; } .writer-preview { position: static; max-height: none; align-items: center; } }
