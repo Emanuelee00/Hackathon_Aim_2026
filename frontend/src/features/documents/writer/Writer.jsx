@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import Icon from '../../../../shared/components/Icon.jsx';
-import { download } from '../../../../shared/lib/exports.js';
+import Icon from '../../../shared/components/Icon.jsx';
+import { download } from '../../../shared/lib/exports.js';
 import { openPdf } from '../pdf/file/render.js';
 import { PageCanvas } from '../pdf/page/PageView.jsx';
 import { writePdf } from './layout.js';

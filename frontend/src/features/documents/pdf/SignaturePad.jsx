@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import '@fontsource/instrument-serif/latin-400-italic.css';
-import Modal from '../../../../shared/components/Modal.jsx';
-import { shrinkPhoto } from '../../site/rentalCards.js';
+import Modal from '../../../shared/components/Modal.jsx';
+import { shrinkPhoto } from '../../../shared/lib/images.js';
 import { imageSize } from './usePdfDocument.js';
 
 // Sa signature : dessinée (souris, doigt, stylet), écrite au clavier ou prise d'une image. Elle devient une image PNG

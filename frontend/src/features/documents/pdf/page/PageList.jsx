@@ -1,4 +1,4 @@
-import Icon from '../../../../../shared/components/Icon.jsx';
+import Icon from '../../../../shared/components/Icon.jsx';
 import { PageCanvas } from './PageView.jsx';
 
 // La colonne des pages en petit : cliquer amène à la page ; monter, descendre, tourner d'un quart de tour, retirer.

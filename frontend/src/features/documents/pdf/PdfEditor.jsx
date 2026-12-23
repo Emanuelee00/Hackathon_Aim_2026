@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import Icon from '../../../../shared/components/Icon.jsx';
-import { download } from '../../../../shared/lib/exports.js';
-import { shrinkPhoto } from '../../site/rentalCards.js';
+import Icon from '../../../shared/components/Icon.jsx';
+import { download } from '../../../shared/lib/exports.js';
+import { shrinkPhoto } from '../../../shared/lib/images.js';
 import { readPdf } from './file/load.js';
 import { savePdf } from './file/save.js';
 import FormFields from './FormFields.jsx';

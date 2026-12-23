@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import Icon from '../../../../../shared/components/Icon.jsx';
+import Icon from '../../../../shared/components/Icon.jsx';
 import { LINE } from '../file/save.js';
 
 // Une chose posée sur la page : texte (écrit sur place), signature, image, coche ou rectangle blanc. On l'attrape pour la

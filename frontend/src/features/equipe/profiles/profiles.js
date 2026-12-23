@@ -1,5 +1,5 @@
 // Les espaces personnels de l'équipe (backend/features/equipe/profiles.py) : ce qui se calcule sans écran, et les échanges avec le serveur.
-import { shrinkPhoto } from '../site/rentalCards.js';
+import { shrinkPhoto } from '../../../shared/lib/images.js';
 
 export const CURRENT_KEY = 'marthe-profile';
 

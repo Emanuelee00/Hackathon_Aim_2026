@@ -6,7 +6,8 @@ import { PageIntro } from '../../../shared/components/Primitives.jsx';
 import { bookableSpaces } from '../../../shared/data/spaces.js';
 import { spaceUrl } from '../../../shared/lib/spaces.js';
 import { defaultRentalSpaces } from '../../public/landing/rentalSpaces.js';
-import { FOCUS, SITE_PHOTOS, blankForm, fromForm, move, moveTo, shrinkPhoto, toForm } from './rentalCards.js';
+import { FOCUS, SITE_PHOTOS, blankForm, fromForm, move, moveTo, toForm } from './rentalCards.js';
+import { shrinkPhoto } from '../../../shared/lib/images.js';
 import useDragSort from './useDragSort.js';
 import './rentals.css';
 

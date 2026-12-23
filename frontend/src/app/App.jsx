@@ -39,7 +39,7 @@ import ProfilePicker from '../features/equipe/profiles/ProfilePicker.jsx';
 import { pageStyle } from '../features/equipe/profiles/profiles.js';
 
 // Documents brings pdf.js and pdf-lib (≈1.5 MB): loaded only when the page is opened.
-const Documents = lazy(() => import('../features/equipe/documents/Documents.jsx'));
+const Documents = lazy(() => import('../features/documents/Documents.jsx'));
 
 // One entry per équipe page, same style as MODALS: handlers come from the Shell.
 const PAGES = {

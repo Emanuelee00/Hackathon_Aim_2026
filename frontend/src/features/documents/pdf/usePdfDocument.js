@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { shrinkPhoto } from '../../site/rentalCards.js';
+import { shrinkPhoto } from '../../../shared/lib/images.js';
 import { A4, imageToPdf, readPdf } from './file/load.js';
 import { openPdf } from './file/render.js';
 

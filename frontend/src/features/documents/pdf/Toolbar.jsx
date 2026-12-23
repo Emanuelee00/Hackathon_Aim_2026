@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import Icon from '../../../../shared/components/Icon.jsx';
+import Icon from '../../../shared/components/Icon.jsx';
 
 // Les outils (on en choisit un, puis on clique sur la page), la taille du texte choisi, et ce qui touche au fichier entier.
 const TOOLS = [

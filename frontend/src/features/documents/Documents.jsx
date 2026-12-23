@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PageIntro } from '../../../shared/components/Primitives.jsx';
+import { PageIntro } from '../../shared/components/Primitives.jsx';
 import PdfEditor from './pdf/PdfEditor.jsx';
 import Writer from './writer/Writer.jsx';
 import './documents.css';
