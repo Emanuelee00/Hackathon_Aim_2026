@@ -8,7 +8,7 @@ test('the team’s file is all there: 57 funders, 10 calls, 4 parts, the guide',
   assert.equal(repertoire[0].name, 'Fondation de Marseille');
   assert.equal(new Set(repertoire.map(row => row.id)).size, 57);
   for (const [id, rows] of [['repertoire', withEmails([...repertoire, ...addedFunders, ...moreFunders, ...lastFunders])], ['calls', withEmails(calls)], ['strategy', strategy], ['europe', withEmails(euCalls)], ['france', withEmails(frCalls)]]) {
-    const keys = SHEETS[id].columns.map(([key]) => key).filter(key => key !== 'card' && key !== 'advice');
+    const keys = SHEETS[id].columns.map(([key]) => key).filter(key => !['card', 'advice', 'mailing'].includes(key)); // advice and « Envoyer l’e-mail » are the team's own, not the file's
     for (const row of rows) assert.deepEqual(keys.filter(key => !(key in row)), [], `${id}: ${row.id}`);
   }
 });
@@ -86,7 +86,8 @@ test('at least 200 funders, links and vigilance in sight, a direct contact on ev
   assert.equal(new Set(all.map(row => row.name.toLowerCase())).size, all.length);
   for (const id of ['repertoire', 'calls', 'europe', 'france']) {
     const keys = SHEETS[id].columns.map(([key]) => key);
-    assert.ok(keys.indexOf('link') <= 4 && keys.indexOf('email') === keys.indexOf('link') + 1 && keys.indexOf('linkedin') === keys.indexOf('email') + 1 && keys.indexOf(id === 'calls' ? 'conditions' : 'vigilance') <= 7, id);
+    assert.equal(keys[1], 'mailing', id); // the box to choose whom to write to, right after the name
+    assert.ok(keys.indexOf('link') <= 5 && keys.indexOf('email') === keys.indexOf('link') + 1 && keys.indexOf('linkedin') === keys.indexOf('email') + 1 && keys.indexOf(id === 'calls' ? 'conditions' : 'vigilance') <= 8, id);
   }
   assert.ok(all.every(row => row.email && row.linkedin));
   assert.match(all.find(row => row.id === 'r02').linkedin, /linkedin.com\/in\/bouchra-rguibi/);
@@ -100,7 +101,7 @@ test('at least 200 funders, links and vigilance in sight, a direct contact on ev
 });
 
 test('patrons and investors: all columns filled, angels kept for part B only', () => {
-  const keys = SHEETS.patrons.columns.map(([key]) => key).filter(key => key !== 'card' && key !== 'advice');
+  const keys = SHEETS.patrons.columns.map(([key]) => key).filter(key => !['card', 'advice', 'mailing'].includes(key)); // advice and « Envoyer l’e-mail » are the team's own, not the file's
   for (const row of patrons) assert.deepEqual(keys.filter(key => !(key in row)), [], row.id);
   assert.equal(new Set(patrons.map(row => row.id)).size, patrons.length);
   assert.ok(patrons.filter(row => /angels/i.test(row.type)).every(row => /volet B/.test(row.type)));
@@ -155,4 +156,11 @@ test('the team can mark a row « already in Financements » by hand, or take the
   const marked = toggleFunding(other, auto);
   assert.equal(fundingStatus(marked, auto), MARKED_BY_HAND);
   assert.deepEqual(toggleFunding(marked, auto), other);
+});
+
+test('a column added later goes right after the one before it, the order chosen by hand stays', async () => {
+  const { mergedOrder } = await import('../funding/table/useTableLayout.js');
+  assert.deepEqual(mergedOrder(['fit', 'name', 'status'], ['name', 'mailing', 'fit', 'status']), ['fit', 'name', 'mailing', 'status']);
+  assert.deepEqual(mergedOrder(['name', 'gone', 'fit'], ['name', 'fit']), ['name', 'fit']);
+  assert.deepEqual(mergedOrder(undefined, ['name', 'fit']), ['name', 'fit']);
 });

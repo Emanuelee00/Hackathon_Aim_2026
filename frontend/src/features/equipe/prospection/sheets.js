@@ -33,19 +33,21 @@ export function tone(value) {
 
 // Les colonnes « Site / lien », « Contact direct » (e-mail), « LinkedIn » et « Points de vigilance » viennent tout de suite après le nom et l'état,
 // pour être visibles sans faire défiler le tableau.
+// « Envoyer l’e-mail » : la case que la référente coche à la main pour choisir à qui écrire ; elle reste cochée pour toute l'équipe.
+const MAILING = ['mailing', 'Envoyer', 130];
 const prospectColumns = [
-  ['name', 'Financeur / dispositif', 210], ['fit', 'Adéquation', 130], ['status', 'Statut', 150], ['link', 'Site / lien', 190], ['email', 'Contact direct (e-mail)', 230], ['linkedin', 'LinkedIn', 230],
+  ['name', 'Financeur / dispositif', 210], MAILING, ['fit', 'Adéquation', 130], ['status', 'Statut', 150], ['link', 'Site / lien', 190], ['email', 'Contact direct (e-mail)', 230], ['linkedin', 'LinkedIn', 230],
   ['vigilance', 'Points de vigilance', 240], ['advice', 'Conseils', 240], ['nature', 'Nature', 150], ['action', 'Action recommandée', 230], ['themes', 'Thématiques', 220], ['support', 'Type de soutien', 210],
   ['eligible', 'Porteur éligible', 170], ['contact', 'Contact (nom)', 150], ['lastExchange', 'Dernier échange', 150], ['followUp', 'Relance le', 150],
   ['requested', 'Montant demandé', 130], ['obtained', 'Montant obtenu', 130], ['card', '', 160],
 ];
 const callColumns = [
-  ['name', 'Appel / dispositif', 230], ['deadline', 'Date limite', 150], ['period', 'Échéance / période', 220], ['link', 'Lien', 190], ['email', 'Contact direct (e-mail)', 230], ['linkedin', 'LinkedIn', 230],
+  ['name', 'Appel / dispositif', 230], MAILING, ['deadline', 'Date limite', 150], ['period', 'Échéance / période', 220], ['link', 'Lien', 190], ['email', 'Contact direct (e-mail)', 230], ['linkedin', 'LinkedIn', 230],
   ['conditions', 'Conditions / points de vigilance', 260], ['advice', 'Conseils', 240], ['purpose', 'Objet', 190], ['relevance', 'Pertinence', 170], ['nextAction', 'Prochaine action', 230], ['owner', 'Resp.', 100], ['card', '', 125],
 ];
 // Appels européens et appels français : mêmes colonnes ; pour les appels français, « Programme » est le financeur.
 const callsColumns = programLabel => [
-  ['name', 'Appel / programme', 240], ['fit', 'Adéquation', 130], ['state', 'État', 170], ['deadline', 'Date limite', 150], ['link', 'Site / lien', 190],
+  ['name', 'Appel / programme', 240], MAILING, ['fit', 'Adéquation', 130], ['state', 'État', 170], ['deadline', 'Date limite', 150], ['link', 'Site / lien', 190],
   ['email', 'Contact direct (e-mail)', 230], ['linkedin', 'LinkedIn', 230], ['vigilance', 'Points de vigilance', 230], ['advice', 'Conseils', 240], ['program', programLabel, 170], ['calendar', 'Calendrier / prochaine édition', 250],
   ['purpose', 'Objet', 230], ['amount', 'Montant', 180], ['partners', 'Partenariat', 200], ['action', 'Prochaine action', 240], ['owner', 'Resp.', 100], ['card', '', 125],
 ];
@@ -54,7 +56,7 @@ const frColumns = callsColumns('Financeur');
 // Mécènes et investisseurs : philanthropes et cercles de mécènes (pour l'association), business angels (volet B seulement).
 export const PATRON_TYPES = ['Philanthropes (fonds familial)', 'Philanthropes (entrepreneurs)', 'Cercle d’entreprises mécènes', 'Club d’entrepreneurs mécènes', 'Fonds d’entreprise (Marseille)', 'Fonds de dotation', 'Soirée de collecte', 'Réseau de femmes', 'Réseau de philanthropes', 'Réseau de fondations familiales', 'Annuaire', 'Business angels (volet B)', 'Business angels à impact (volet B)', 'Fédération de business angels (volet B)'];
 const patronColumns = [
-  ['name', 'Mécène / réseau', 220], ['type', 'Type', 190], ['fit', 'Adéquation', 130], ['status', 'Statut', 150], ['link', 'Site / lien', 190], ['email', 'Contact direct (e-mail)', 230],
+  ['name', 'Mécène / réseau', 220], MAILING, ['type', 'Type', 190], ['fit', 'Adéquation', 130], ['status', 'Statut', 150], ['link', 'Site / lien', 190], ['email', 'Contact direct (e-mail)', 230],
   ['linkedin', 'LinkedIn', 230], ['vigilance', 'Points de vigilance', 230], ['advice', 'Conseils', 240], ['people', 'Personnes clés', 240], ['funds', 'Ce qu’ils soutiennent', 260], ['amount', 'Montants', 180],
   ['action', 'Prochaine action', 240], ['contact', 'Contact (nom)', 150], ['lastExchange', 'Dernier échange', 150], ['followUp', 'Relance le', 150], ['card', '', 125],
 ];
@@ -68,33 +70,33 @@ const blankOf = (prefix, columns) => () => ({ ...Object.fromEntries(columns.filt
 export const SHEETS = {
   repertoire: {
     storeKey: 'prospects', layoutKey: 'marthe-prospects-table-v3', title: 'Répertoire des financeurs', tab: 'Répertoire', item: 'financeur', columns: prospectColumns,
-    kinds: { advice: 'advice', fit: 'fit', status: 'status', link: 'link', email: 'email', linkedin: 'link', lastExchange: 'date', followUp: 'date', name: 'title' },
-    filters: [['status', 'Tous les statuts'], ['fit', 'Toutes les adéquations']], search: ['name', 'nature', 'themes', 'support', 'action', 'vigilance', 'contact', 'email', 'linkedin', 'eligible'],
-    sortable: ['name', 'nature', 'fit', 'status', 'lastExchange', 'followUp', 'requested', 'obtained'], blank: blankOf('r', prospectColumns),
+    kinds: { advice: 'advice', fit: 'fit', status: 'status', link: 'link', email: 'email', linkedin: 'link', lastExchange: 'date', followUp: 'date', name: 'title', mailing: 'tick' },
+    filters: [['mailing', 'E-mail : tous'], ['status', 'Tous les statuts'], ['fit', 'Toutes les adéquations']], search: ['name', 'nature', 'themes', 'support', 'action', 'vigilance', 'contact', 'email', 'linkedin', 'eligible'],
+    sortable: ['name', 'mailing', 'nature', 'fit', 'status', 'lastExchange', 'followUp', 'requested', 'obtained'], blank: blankOf('r', prospectColumns),
   },
   calls: {
     storeKey: 'prospectCalls', layoutKey: 'marthe-prospect-calls-table-v3', title: 'Appels et échéances', tab: 'Appels et échéances', item: 'appel', columns: callColumns,
-    kinds: { advice: 'advice', link: 'link', email: 'email', linkedin: 'link', deadline: 'date', name: 'title' },
-    filters: [['relevance', 'Toutes les pertinences']], search: ['name', 'purpose', 'period', 'relevance', 'conditions', 'nextAction', 'owner', 'email', 'linkedin'],
-    sortable: ['name', 'deadline', 'relevance', 'owner'], blank: blankOf('a', callColumns),
+    kinds: { advice: 'advice', link: 'link', email: 'email', linkedin: 'link', deadline: 'date', name: 'title', mailing: 'tick' },
+    filters: [['mailing', 'E-mail : tous'], ['relevance', 'Toutes les pertinences']], search: ['name', 'purpose', 'period', 'relevance', 'conditions', 'nextAction', 'owner', 'email', 'linkedin'],
+    sortable: ['name', 'mailing', 'deadline', 'relevance', 'owner'], blank: blankOf('a', callColumns),
   },
   europe: {
     storeKey: 'euCalls', layoutKey: 'marthe-eu-calls-table-v3', title: 'Appels européens', tab: 'Appels européens', item: 'appel', columns: euColumns,
-    kinds: { advice: 'advice', fit: 'fit', state: 'state', link: 'link', email: 'email', linkedin: 'link', deadline: 'date', name: 'title' },
-    filters: [['state', 'Tous les états'], ['fit', 'Toutes les adéquations']], search: ['name', 'program', 'purpose', 'calendar', 'partners', 'action', 'vigilance', 'owner', 'email', 'linkedin'],
-    sortable: ['name', 'program', 'fit', 'state', 'deadline', 'owner'], blank: blankOf('e', euColumns),
+    kinds: { advice: 'advice', fit: 'fit', state: 'state', link: 'link', email: 'email', linkedin: 'link', deadline: 'date', name: 'title', mailing: 'tick' },
+    filters: [['mailing', 'E-mail : tous'], ['state', 'Tous les états'], ['fit', 'Toutes les adéquations']], search: ['name', 'program', 'purpose', 'calendar', 'partners', 'action', 'vigilance', 'owner', 'email', 'linkedin'],
+    sortable: ['name', 'mailing', 'program', 'fit', 'state', 'deadline', 'owner'], blank: blankOf('e', euColumns),
   },
   france: {
     storeKey: 'frCalls', layoutKey: 'marthe-fr-calls-table-v2', title: 'Appels français', tab: 'Appels français', item: 'appel', columns: frColumns,
-    kinds: { advice: 'advice', fit: 'fit', state: 'state', link: 'link', email: 'email', linkedin: 'link', deadline: 'date', name: 'title' },
-    filters: [['state', 'Tous les états'], ['fit', 'Toutes les adéquations']], search: ['name', 'program', 'purpose', 'calendar', 'partners', 'action', 'vigilance', 'owner', 'email', 'linkedin'],
-    sortable: ['name', 'program', 'fit', 'state', 'deadline', 'owner'], blank: blankOf('f', frColumns),
+    kinds: { advice: 'advice', fit: 'fit', state: 'state', link: 'link', email: 'email', linkedin: 'link', deadline: 'date', name: 'title', mailing: 'tick' },
+    filters: [['mailing', 'E-mail : tous'], ['state', 'Tous les états'], ['fit', 'Toutes les adéquations']], search: ['name', 'program', 'purpose', 'calendar', 'partners', 'action', 'vigilance', 'owner', 'email', 'linkedin'],
+    sortable: ['name', 'mailing', 'program', 'fit', 'state', 'deadline', 'owner'], blank: blankOf('f', frColumns),
   },
   patrons: {
     storeKey: 'patrons', layoutKey: 'marthe-patrons-table-v2', title: 'Mécènes et investisseurs', tab: 'Mécènes et investisseurs', item: 'mécène', columns: patronColumns,
-    kinds: { advice: 'advice', fit: 'fit', status: 'status', type: 'ptype', link: 'link', email: 'email', linkedin: 'link', lastExchange: 'date', followUp: 'date', name: 'title' },
-    filters: [['type', 'Tous les types'], ['fit', 'Toutes les adéquations']], search: ['name', 'type', 'people', 'funds', 'action', 'vigilance', 'contact', 'email', 'linkedin'],
-    sortable: ['name', 'type', 'fit', 'status', 'lastExchange', 'followUp'], blank: blankOf('m', patronColumns),
+    kinds: { advice: 'advice', fit: 'fit', status: 'status', type: 'ptype', link: 'link', email: 'email', linkedin: 'link', lastExchange: 'date', followUp: 'date', name: 'title', mailing: 'tick' },
+    filters: [['mailing', 'E-mail : tous'], ['type', 'Tous les types'], ['fit', 'Toutes les adéquations']], search: ['name', 'type', 'people', 'funds', 'action', 'vigilance', 'contact', 'email', 'linkedin'],
+    sortable: ['name', 'mailing', 'type', 'fit', 'status', 'lastExchange', 'followUp'], blank: blankOf('m', patronColumns),
   },
   strategy: {
     storeKey: 'fundingStrategy', layoutKey: 'marthe-funding-strategy-table-v1', title: 'Stratégie de financement', tab: 'Stratégie', item: 'volet', columns: strategyColumns,

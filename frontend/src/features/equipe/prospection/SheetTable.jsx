@@ -120,6 +120,7 @@ function Row({ row, sheet, layout, labels, onSave, onRemove, onTrack, inFunding,
     if (kind === 'ptype') return <ChoiceCell value={value} label={label} options={PATRON_TYPES} onSave={save} />;
     if (kind === 'state') return <ChoiceCell value={value} label={label} options={EU_STATES} onSave={save} />;
     if (kind === 'date') return <DateCell value={value} label={label} onSave={save} />;
+    if (kind === 'tick') return <label className="sheet-tick" title={value ? 'À qui envoyer l’e-mail : oui' : 'Cocher pour lui envoyer l’e-mail'}><input type="checkbox" checked={value === 'oui'} aria-label={`Envoyer l’e-mail à ${name || 'cette ligne'}`} onChange={event => save(event.target.checked ? 'oui' : '')} /></label>;
     if (kind === 'email') return <EmailCell value={value} label={label} onSave={save} />;
     if (kind === 'link') return <LinkCell value={value} label={label} onSave={save} />;
     if (kind === 'title' && inFunding) return <><TextCell value={value} label={label} onSave={save} strong /><span className="sheet-in-funding" title={inFunding === MARKED_BY_HAND ? 'Indiqué à la main par l’équipe' : `Piste « ${inFunding} » dans Financements`}>Déjà dans Financements</span></>;
@@ -152,7 +153,7 @@ export default function SheetTable({ sheet, rows, onChange, onTrack, fundingAuto
   const [target, setTarget] = useState(null);
   const slot = useRef(null);
   const scroller = useRef(null);
-  const layout = useTableLayout(slot, { storageKey: sheet.layoutKey, columns: sheet.columns, fixed: ['card', ...Object.keys(sheet.kinds).filter(key => sheet.kinds[key] === 'date')], sortable: sheet.sortable, fit: false });
+  const layout = useTableLayout(slot, { storageKey: sheet.layoutKey, columns: sheet.columns, fixed: ['card', ...Object.keys(sheet.kinds).filter(key => ['date', 'tick'].includes(sheet.kinds[key]))], sortable: sheet.sortable, fit: false });
   const labels = Object.fromEntries(sheet.columns);
   const drag = { dragging, target, setDragging, setTarget, end: () => { setDragging(null); setTarget(null); } };
   // « Les masquer » : les lignes déjà dans Financements disparaissent du tableau (le choix vaut pour toute la visite).
@@ -172,7 +173,7 @@ export default function SheetTable({ sheet, rows, onChange, onTrack, fundingAuto
         <label className="sheet-hide-funding"><input type="checkbox" checked={hideFunding} onChange={event => setHideFunding(event.target.checked)} /> Les masquer</label>
       </span>}
       {sheet.filters.map(([key, all]) => <select key={key} className="sheet-filter" aria-label={all} value={chosen[key] || ''} onChange={event => setChosen(current => ({ ...current, [key]: event.target.value }))}>
-        <option value="">{all}</option>{filterOptions(rows, key).map(option => <option key={option} value={option}>{option}</option>)}
+        <option value="">{all}</option>{filterOptions(rows, key).map(option => <option key={option} value={option}>{key === 'mailing' ? 'À envoyer' : option}</option>)}
       </select>)}
       <label className="funding-search"><Icon name="search" size={16} /><span className="sr-only">Rechercher</span><input type="search" placeholder="Rechercher…" value={query} onChange={event => setQuery(event.target.value)} /></label>
       <button type="button" className="button button-dark button-small" onClick={add}><Icon name="plus" size={16} />Ajouter un {sheet.item}</button>

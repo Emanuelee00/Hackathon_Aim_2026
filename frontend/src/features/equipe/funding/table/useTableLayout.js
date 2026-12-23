@@ -11,12 +11,25 @@ const SNAP = 16;
 // The table's panel around it: padding and border, left and right.
 export const PANEL_CHROME = 50;
 
+// The order chosen in this browser, without the columns that no longer exist; a new column goes right after the one before it in
+// the usual order (so the choices made keep their place).
+export function mergedOrder(saved, movable) {
+  const order = (saved || []).filter(key => movable.includes(key));
+  if (!order.length) return movable;
+  movable.forEach((key, index) => {
+    if (order.includes(key)) return;
+    const before = movable.slice(0, index).reverse().find(other => order.includes(other));
+    order.splice(before ? order.indexOf(before) + 1 : 0, 0, key);
+  });
+  return order;
+}
+
 function savedLayout(KEY, movable, defaults) {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY)) || {};
-    const order = saved.order?.length === movable.length && movable.every(key => saved.order.includes(key)) ? saved.order : movable;
-    // The row actions never get narrower than their buttons need (layouts saved before a button was added).
-    const widths = saved.widths && saved.widths.card < defaults.card ? { ...saved.widths, card: defaults.card } : saved.widths;
+    const order = mergedOrder(saved.order, movable);
+    // A column added since the layout was saved gets its usual width; the row actions never get narrower than their buttons need.
+    const widths = saved.widths && { ...defaults, ...saved.widths, card: Math.max(saved.widths.card || 0, defaults.card) };
     return { ...saved, widths, order };
   } catch { return { order: movable }; }
 }

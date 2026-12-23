@@ -46,3 +46,7 @@
 .sheet-in-funding-tools { display: inline-flex; align-items: center; gap: 4px; }
 .sheet-hide-funding { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .sheet-funding-toggle.is-on { color: white; background: #c0392b; border-color: #c0392b; }
+
+/* « Envoyer l’e-mail » : une case à cocher, au centre de la cellule, assez grande pour le doigt. */
+.sheet-tick { display: flex; justify-content: center; align-items: center; min-height: 34px; cursor: pointer; }
+.sheet-tick input { width: 20px; height: 20px; accent-color: #682a7f; cursor: pointer; }
