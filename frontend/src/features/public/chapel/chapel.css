@@ -1,0 +1,24 @@
+/* La chapelle en 3D : plein écran sombre, comme dans l'original (repository « cappella »). */
+.chapel { --ink: #f3efe6; --ink-dim: #c9c3b6; --chip: rgba(20, 22, 28, .72); --line: rgba(255, 255, 255, .18); --accent: #d8b46a;
+  position: fixed; inset: 0; overflow: hidden; background: #14161c; color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.chapel-stage { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+.chapel-stage:active { cursor: grabbing; }
+.chapel-stage canvas { display: block; }
+.chapel-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .35) 100%); }
+.chapel-back { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 14px; z-index: 3; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--chip); color: var(--ink); text-decoration: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.chapel-back:hover, .chapel-back:focus-visible { border-color: var(--accent); outline: none; }
+.chapel-poster { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: #14161c url(/chapelle/poster.jpg) center / cover no-repeat; transition: opacity .6s; }
+.chapel-poster.is-gone { opacity: 0; pointer-events: none; }
+.chapel-card { max-width: min(92vw, 360px); padding: 18px 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--chip); text-align: center; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.chapel-kicker { margin: 0; color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .14em; }
+.chapel-card h1 { margin: 2px 0 8px; font-size: 24px; font-weight: 600; }
+.chapel-card p { margin: 0 0 12px; color: var(--ink-dim); font-size: 14px; }
+.chapel-bar { height: 4px; overflow: hidden; border-radius: 2px; background: var(--line); }
+.chapel-bar i { display: block; height: 100%; background: var(--accent); transition: width .15s; }
+.chapel button { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--chip); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.chapel button:hover, .chapel button:focus-visible { border-color: var(--accent); outline: none; }
+.chapel-ui { position: absolute; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 16px; pointer-events: none; }
+.chapel-views { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; pointer-events: auto; }
+.chapel-hint { margin: 0; padding: 4px 10px; border-radius: 999px; background: var(--chip); color: var(--ink-dim); font-size: 12.5px; text-align: center; }
+.chapel-hint-touch { display: none; }
+@media (pointer: coarse) { .chapel-hint-wide { display: none; } .chapel-hint-touch { display: inline; } }

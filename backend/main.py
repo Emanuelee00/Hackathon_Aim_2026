@@ -127,6 +127,7 @@ SITE_PAGES = {
     "equipe",
     "on-parle-de-nous",
     "bilan",
+    "chapelle",
 }
 # Addresses of the previous site (Odoo) that have a page here.
 OLD_PAGES = {"contactus": "/contact", "privacy": "/politique-de-confidentialite"}

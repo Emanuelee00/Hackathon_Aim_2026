@@ -21,6 +21,8 @@ import './styles/index.css';
 
 // Its own chunk: the PDF reader is only downloaded by someone opening a signing link.
 const SigningPage = lazy(() => import('./features/documents/signing/SigningPage.jsx'));
+// Its own chunk too: three.js and the model only load for whoever opens the chapel.
+const Chapel = lazy(() => import('./features/public/chapel/Chapel.jsx'));
 
 const pages = {
   equipe: <AuthGate spaceId="equipe"><StoreProvider><App /></StoreProvider><SpaceAssistant spaceId="equipe" /></AuthGate>,
@@ -39,6 +41,7 @@ const sitePages = {
   'on-parle-de-nous': <Press />,
   // Organisers reach it through the link (or QR) sent after their event; no account needed.
   bilan: <PublicShell><OrganizerFeedback /></PublicShell>,
+  chapelle: <Suspense fallback={null}><Chapel /></Suspense>,
 };
 const path = window.location.pathname.replace(/^\/|\/$/g, '');
 // /signer/<link>: someone outside signs a document the team sent (features/documents); no account needed.

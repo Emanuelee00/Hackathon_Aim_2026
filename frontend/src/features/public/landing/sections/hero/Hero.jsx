@@ -55,6 +55,11 @@ export default function Hero({ content, show }) {
         </div>
       </div>
     </div>
+    {/* La pastille « Visite 3D » : un lien seulement ; la page /chapelle charge la 3D quand on l'ouvre. */}
+    <a className="orb-3d" href="/chapelle">
+      <span className="orb-3d-ball" aria-hidden="true"><span className="orb-3d-ring" /><b>3D</b></span>
+      <span className="orb-3d-text"><small>Visite 3D</small>La chapelle en 3D</span>
+    </a>
     <button type="button" className="scroll-cue" aria-label="Découvrir la suite" onClick={() => document.querySelector('.home-hero + *')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })}>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
     </button>
