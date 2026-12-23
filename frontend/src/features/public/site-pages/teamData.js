@@ -10,6 +10,9 @@ export const members = [
   { name: 'Sarah', role: 'Animation de la communauté', photo: '/foto/equipe/sarah.jpg', text: 'Créer des rencontres et faire rayonner l’esprit de Chez Marthe, en ligne comme dans la vraie vie : pour que chacune se sente accueillie et que d’autres Chez Marthe voient le jour, de ville en ville.' },
 ];
 
+// L'ancre de la carte d'une personne sur « Notre équipe » (/equipe#veronique) : les visages de l'accueil y mènent.
+export const memberAnchor = name => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'membre';
+
 // Les associations qui font vivre le lieu avec Chez Marthe. À compléter avec l'équipe (qui, quelles photos, quels liens).
 export const hostedAssociations = [
   { name: 'Sista4good', role: 'Coworking', logo: '/foto/partenaires/sista4good.webp', url: 'https://www.sista4good.com/' },

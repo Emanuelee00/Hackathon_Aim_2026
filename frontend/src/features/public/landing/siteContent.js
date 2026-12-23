@@ -21,12 +21,12 @@ export const defaultSite = {
     pressLabel: 'On parle de nous',
   },
   team: {
-    visible: true, kicker: 'ILS FONT VIVRE LE LIEU', title: 'L’équipe de Chez Marthe',
-    intro: 'Celles qui font vivre Saint-Savournin au quotidien, avec les associations installées dans le lieu.',
+    visible: true, kicker: 'NOTRE ÉQUIPE', title: 'L’équipe de l’association Chez Marthe',
+    intro: 'Celles qui portent l’association au quotidien.',
     members: members.map(({ name, role, photo, text }) => ({ name, role, photo, text })),
-    assocLabel: 'Avec nous, au quotidien :',
-    associations: hostedAssociations.map(({ name, role, logo, url }) => ({ name, role, logo, url })),
     buttonLabel: 'Rencontrer toute l’équipe',
+    assocLabel: 'AVEC NOUS, AU QUOTIDIEN, SUR NOTRE PREMIER LIEU', assocTitle: 'Les associations qui font vivre le lieu',
+    associations: hostedAssociations.map(({ name, role, logo, url }) => ({ name, role, logo, url })),
   },
   pillars: {
     visible: true,

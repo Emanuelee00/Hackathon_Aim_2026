@@ -405,14 +405,20 @@
 .cm-home .lt-intro { margin: 0; max-width: 40rem; font-size: clamp(15px, 1.4vw, 19px); line-height: 1.5; color: #4a3a50; }
 .cm-home .lt-faces { list-style: none; margin: clamp(6px, 1.6vh, 18px) 0 0; padding: 0; width: min(100%, 1180px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 2.4vh, 26px) 14px; }
 @media (min-width: 1000px) { .cm-home .lt-faces { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
-.cm-home .lt-faces li { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
-.cm-home .lt-photo { display: block; overflow: hidden; width: clamp(64px, 12vh, 118px); height: clamp(64px, 12vh, 118px); border-radius: 50%; border: 3px solid #f2a1ab; box-shadow: 0 8px 20px rgba(102, 43, 128, 0.22); background: var(--pink); }
+.cm-home .lt-faces li { min-width: 0; }
+.cm-home .lt-faces a { display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 16px; color: inherit; text-decoration: none; }
+.cm-home .lt-faces a:hover .lt-photo { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(102, 43, 128, 0.3); }
+.cm-home .lt-faces a:focus-visible { outline: 3px solid var(--violet); outline-offset: 4px; }
+.cm-home .lt-photo { transition: transform 0.2s, box-shadow 0.2s; display: block; overflow: hidden; width: clamp(64px, 12vh, 118px); height: clamp(64px, 12vh, 118px); border-radius: 50%; border: 3px solid #f2a1ab; box-shadow: 0 8px 20px rgba(102, 43, 128, 0.22); background: var(--pink); }
 .cm-home .lt-photo img { width: 100%; height: 100%; object-fit: cover; }
 .cm-home .lt-faces strong { margin-top: 4px; font-family: var(--display); font-size: clamp(15px, 2.2vh, 21px); color: var(--violet); }
 .cm-home .lt-faces small { font-size: clamp(11.5px, 1.6vh, 13.5px); line-height: 1.25; color: #6d5a74; }
-.cm-home .lt-assos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; font-size: 14px; color: #6d5a74; }
-.cm-home .lt-assos a { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 6px 12px; border-radius: 12px; background: #fff; box-shadow: 0 4px 12px rgba(102, 43, 128, 0.14); }
-.cm-home .lt-assos img { max-height: 32px; width: auto; max-width: 120px; object-fit: contain; }
+/* Les associations du lieu, en grand sous l'équipe (les cartes sont celles de « Notre équipe », plus bas dans ce fichier). */
+.cm-home .lt-assos { width: min(100%, 980px); margin-top: clamp(18px, 4vh, 48px); padding-top: clamp(18px, 4vh, 44px); border-top: 2px solid #f0dbe8; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.cm-home .lt-assos h3 { margin: 0; color: var(--violet); font-family: var(--display); font-size: clamp(26px, min(3.6vw, 5.6vh), 44px); line-height: 1.08; }
+/* En rangées centrées (la dernière, incomplète, reste au milieu). */
+.cm-home .lt-assos .assos-grid { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; }
+.cm-home .lt-assos .asso-card { flex: 0 1 300px; box-sizing: border-box; }
 .cm-home .lt-more { margin-top: 4px; }
 @media (max-width: 699px) {
   .cm-home .landing-team { min-height: calc(100svh - var(--bar)); padding: clamp(16px, 3svh, 34px) 14px; gap: clamp(8px, 1.8svh, 18px); }
@@ -421,6 +427,10 @@
   .cm-home .lt-photo { width: clamp(52px, 9.5svh, 84px); height: clamp(52px, 9.5svh, 84px); border-width: 2px; }
   .cm-home .lt-faces small { display: none; }
   .cm-home .lt-faces strong { font-size: 13px; }
+  .cm-home .lt-assos .assos-grid { gap: 10px; }
+  .cm-home .lt-assos .asso-card { flex-basis: calc(50% - 5px); padding: 14px 10px; }
+  .cm-home .lt-assos .asso-logo { height: 60px; }
+  .cm-home .lt-assos .asso-logo img { max-height: 56px; }
 }
 @supports (height: 100svh) { @media (min-width: 700px) { .cm-home .landing-team { min-height: calc(100svh - var(--bar)); } } }
 

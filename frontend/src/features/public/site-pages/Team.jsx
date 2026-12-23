@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import HomeShell from '../landing/shell/HomeShell.jsx';
 import { useSite } from '../landing/siteContent.js';
+import { memberAnchor } from './teamData.js';
 
 
 const people = <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><circle cx="17.5" cy="9.5" r="2.6" /><path d="M17 14.2a5.2 5.2 0 0 1 4.5 5.3" /></svg>;
@@ -25,6 +26,16 @@ export default function Team() {
     if (el) setSlide(Math.round(el.scrollLeft / Math.max(1, el.clientWidth * 0.9)) > 0 ? 1 : 0);
   };
   const reduced = useRef(typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // Arrivée depuis un visage de l'accueil (/equipe#veronique) : les cartes sont dessinées après la réponse du serveur, le navigateur
+  // n'a donc pas trouvé l'ancre (et :target ne s'applique pas) ; on amène la carte au milieu de l'écran (sur téléphone, au milieu
+  // de la rangée qui défile) et on la met en valeur.
+  const [chosen, setChosen] = useState('');
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!ready || !id) return;
+    setChosen(id);
+    document.getElementById(id)?.scrollIntoView({ block: 'center', inline: 'center' });
+  }, [ready]);
   if (!ready) return <HomeShell><main className="team-main" /></HomeShell>;
   return <HomeShell>
     <main className="team-main">
@@ -34,7 +45,7 @@ export default function Team() {
           <p className="eyebrow">NOTRE ÉQUIPE</p>
           <h1 id="equipe-titre">Les visages de Chez Marthe</h1>
         </div>
-        <div className="team-grid" ref={grid} onScroll={onScroll}>{members.map((m, index) => <article key={`${m.name}-${index}`} className="member-card">
+        <div className="team-grid" ref={grid} onScroll={onScroll}>{members.map((m, index) => <article key={`${m.name}-${index}`} id={memberAnchor(m.name)} className={`member-card${chosen === memberAnchor(m.name) ? ' is-chosen' : ''}`}>
           <span className="member-photo" aria-hidden="true">{m.photo ? <img src={m.photo} alt="" loading="lazy" /> : m.name[0]}</span>
           <h2>{m.name}</h2>
           <p className="member-role">{m.role}</p>
