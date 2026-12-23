@@ -1,12 +1,15 @@
 import { PDFCheckBox, PDFDocument, PDFDropdown, PDFRadioGroup, PDFTextField, StandardFonts, degrees, rgb } from 'pdf-lib';
+import { pdfFontName } from './text.js';
 
 // Écrire le PDF final : les pages dans l'ordre choisi (tournées, venant d'un ou plusieurs fichiers, ou blanches), puis tout ce que
 // l'équipe a posé dessus. Les positions sont en points, depuis le coin haut gauche de la page telle qu'on la voit (déjà tournée).
 
 const INK = rgb(0.1, 0.09, 0.16);
+// « #rrggbb » → couleur pdf-lib (l'encre par défaut si absente).
+const color = (value, fallback = INK) => (/^#[0-9a-f]{6}$/i.test(value || '') ? rgb(...[1, 3, 5].map(at => parseInt(value.slice(at, at + 2), 16) / 255)) : fallback);
 // Hauteur d'une ligne et place de la ligne de base, en taille de police : les mêmes que la zone de texte à l'écran (Arial, 1,25).
 export const LINE = 1.25;
-const BASELINE = 0.97;
+export const BASELINE = 0.97;
 
 export const shownSize = page => ((page.rotate + page.turn) % 180 ? { width: page.height, height: page.width } : { width: page.width, height: page.height });
 
@@ -28,12 +31,13 @@ function printable(font, text) {
   return [...text.replace(/\t/g, '    ')].map(char => { try { font.encodeText(char); return char; } catch { return '?'; } }).join('');
 }
 
-function drawItem(page, item, font, height) {
+function drawItem(page, item, fonts, height) {
   // Un cadre « à faire signer » n'est pas dessiné : la signature de la personne y sera posée par le serveur (features/documents).
   if (item.type === 'field') return;
   const top = height - item.y;
   if (item.type === 'text') {
-    item.text.split('\n').forEach((line, index) => page.drawText(printable(font, line), { x: item.x, y: top - (BASELINE + LINE * index) * item.size, size: item.size, font, color: INK }));
+    const font = fonts[pdfFontName(item.font)];
+    item.text.split('\n').forEach((line, index) => page.drawText(printable(font, line), { x: item.x, y: top - (BASELINE + LINE * index) * item.size, size: item.size, font, color: color(item.color) }));
   } else if (item.type === 'cover') {
     page.drawRectangle({ x: item.x, y: top - item.h, width: item.w, height: item.h, color: rgb(1, 1, 1) });
   } else if (item.type === 'check') {
@@ -44,6 +48,11 @@ function drawItem(page, item, font, height) {
   } else if (item.image) {
     page.drawImage(item.image, { x: item.x, y: top - item.h, width: item.w, height: item.h });
   }
+}
+
+// Sous un texte réécrit : la ligne d'origine recouverte de la couleur du fond (voir text.js).
+function drawCover(page, { cover }, height) {
+  page.drawRectangle({ x: cover.x, y: height - cover.y - cover.h, width: cover.w, height: cover.h, color: color(cover.color, rgb(1, 1, 1)) });
 }
 
 // Une page d'origine dessinée tournée de `turn` degrés (sens des aiguilles d'une montre) sur une page à sa nouvelle taille.
@@ -58,7 +67,9 @@ function placePage(out, embedded, page) {
 
 export async function savePdf({ sources, pages, items, values = {} }) {
   const out = await PDFDocument.create();
-  const font = await out.embedFont(StandardFonts.Helvetica);
+  // Seules les polices servant à un texte sont ajoutées au fichier.
+  const fonts = {};
+  for (const name of new Set(items.filter(item => item.type === 'text').map(item => pdfFontName(item.font)))) fonts[name] = await out.embedFont(StandardFonts[name]);
   const docs = {};
   for (const source of sources) {
     if (!pages.some(page => page.source === source.id)) continue;
@@ -76,7 +87,10 @@ export async function savePdf({ sources, pages, items, values = {} }) {
       const box = original.getCropBox();
       target = placePage(out, await out.embedPage(original, { left: box.x, bottom: box.y, right: box.x + box.width, top: box.y + box.height }), page);
     } else target = out.addPage([width, height]);
-    for (const item of items.filter(one => one.page === page.key)) drawItem(target, { ...item, image: images[item.src] }, font, height);
+    const own = items.filter(one => one.page === page.key);
+    // D'abord tous les fonds : une ligne réécrite ne doit pas en cacher une autre déjà réécrite juste au-dessus.
+    for (const item of own) if (item.cover) drawCover(target, item, height);
+    for (const item of own) drawItem(target, { ...item, image: images[item.src] }, fonts, height);
   }
   return out.save();
 }

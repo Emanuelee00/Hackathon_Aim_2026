@@ -1,15 +1,16 @@
 import { useEffect, useRef } from 'react';
 import Icon from '../../../../shared/components/Icon.jsx';
 import { LINE } from '../file/save.js';
+import { FAMILIES, cssFont } from '../file/text.js';
 
 // Une chose posée sur la page : texte (écrit sur place), signature, image, coche ou rectangle blanc. On l'attrape pour la
 // déplacer, le coin en bas à droite l'agrandit. Les mesures sont en points du PDF ; `scale` les met à la taille de l'écran.
 
 const measure = document.createElement('canvas').getContext('2d');
 
-// Largeur de la zone de texte : celle de sa plus longue ligne, mesurée dans la police du PDF (Arial à l'écran, Helvetica au PDF).
-function textWidth(text, size) {
-  measure.font = `${size}px Arial, Helvetica, sans-serif`;
+// Largeur de la zone de texte : celle de sa plus longue ligne, mesurée dans la police choisie (Arial à l'écran, Helvetica au PDF…).
+function textWidth(text, size, font) {
+  measure.font = cssFont(font, size);
   return Math.max(size * 2, ...text.split('\n').map(line => measure.measureText(line).width)) + size * 0.4;
 }
 
@@ -47,12 +48,13 @@ export default function ItemBox({ item, person, scale, selected, onSelect, onCha
     });
   };
   const isText = item.type === 'text';
-  const box = isText ? { width: textWidth(item.text, item.size) * scale, height: (item.text.split('\n').length * LINE * item.size) * scale } : { width: item.w * scale, height: item.h * scale };
+  const box = isText ? { width: textWidth(item.text, item.size, item.font) * scale, height: (item.text.split('\n').length * LINE * item.size) * scale } : { width: item.w * scale, height: item.h * scale };
   return <div className={`pdf-item pdf-item-${item.type}${selected ? ' is-selected' : ''}`} style={{ left: item.x * scale, top: item.y * scale, ...box, '--person': person?.color }}
     onPointerDown={isText ? event => { event.stopPropagation(); onSelect(); } : move}>
-    {isText ? <textarea ref={text} value={item.text} spellCheck={false} aria-label="Texte posé sur la page" style={{ fontSize: item.size * scale, lineHeight: LINE }} onChange={event => onChange({ text: event.target.value })} onBlur={() => { if (!item.text.trim()) onRemove(); }} /> : <Mark item={item} person={person} />}
+    {isText ? <textarea ref={text} value={item.text} spellCheck={false} aria-label="Texte posé sur la page" style={{ fontSize: item.size * scale, lineHeight: LINE, fontFamily: FAMILIES[item.font?.family || 'sans'].css, fontWeight: item.font?.bold ? 700 : 400, fontStyle: item.font?.italic ? 'italic' : 'normal', color: item.color }}
+      onChange={event => onChange({ text: event.target.value })} onBlur={() => { if (!item.text.trim() && !item.cover) onRemove(); }} /> : <Mark item={item} person={person} />}
     {selected && isText && <button type="button" className="pdf-item-grip" aria-label="Déplacer le texte" title="Attraper pour déplacer" onPointerDown={move}><Icon name="grip" size={14} /></button>}
     {selected && !isText && <span className="pdf-item-resize" aria-hidden="true" onPointerDown={event => { event.stopPropagation(); resize(event); }} />}
-    {selected && <button type="button" className="pdf-item-remove" aria-label="Retirer" onPointerDown={event => event.stopPropagation()} onClick={onRemove}><Icon name="close" size={13} /></button>}
+    {selected && <button type="button" className="pdf-item-remove" aria-label={item.cover ? 'Remettre le texte d’origine' : 'Retirer'} title={item.cover ? 'Remettre le texte d’origine' : 'Retirer'} onPointerDown={event => event.stopPropagation()} onClick={onRemove}><Icon name="close" size={13} /></button>}
   </div>;
 }

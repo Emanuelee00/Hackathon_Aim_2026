@@ -6,10 +6,14 @@ from features.documents import convert_router
 # A stand-in for LibreOffice: writes out/document.pdf like `soffice --convert-to pdf --outdir out`, or nothing for a "broken" file.
 FAKE_OFFICE = """#!/bin/sh
 for last; do :; done
-out=""; previous=""
-for argument; do [ "$previous" = "--outdir" ] && out="$argument"; previous="$argument"; done
+out=""; target=""; previous=""
+for argument; do
+  [ "$previous" = "--outdir" ] && out="$argument"
+  [ "$previous" = "--convert-to" ] && target="${argument%%:*}"
+  previous="$argument"
+done
 grep -q abime "$last" && exit 1
-mkdir -p "$out" && printf '%%PDF-1.4 converted' > "$out/document.pdf"
+mkdir -p "$out" && printf '%%PDF-1.4 converted to %s' "$target" > "$out/document.$target"
 """
 
 
@@ -38,6 +42,25 @@ def test_an_office_file_becomes_a_pdf(team, office):
     response = send(team, "Convention.docx")
     assert response.status_code == 200
     assert response.content.startswith(b"%PDF")
+
+
+def test_office_files_change_format_within_their_kind(team, office):
+    response = team.post(
+        "/api/documents/convertir",
+        files={"file": ("Budget.xlsx", b"x")},
+        data={"vers": "ods"},
+    )
+    assert response.content.endswith(b"converted to ods")
+    assert "opendocument.spreadsheet" in response.headers["content-type"]
+    # A spreadsheet cannot become a Word file.
+    assert (
+        team.post(
+            "/api/documents/convertir",
+            files={"file": ("Budget.xlsx", b"x")},
+            data={"vers": "docx"},
+        ).status_code
+        == 422
+    )
 
 
 def test_unknown_formats_broken_files_and_outsiders_are_refused(

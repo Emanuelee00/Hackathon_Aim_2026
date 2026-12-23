@@ -3,7 +3,7 @@ import Icon from '../../../shared/components/Icon.jsx';
 import { download } from '../../../shared/lib/exports.js';
 import { shrinkPhoto } from '../../../shared/lib/images.js';
 import { readPdf } from './file/load.js';
-import { savePdf } from './file/save.js';
+import { BASELINE, savePdf } from './file/save.js';
 import FormFields from './FormFields.jsx';
 import PageList from './page/PageList.jsx';
 import PageView from './page/PageView.jsx';
@@ -18,7 +18,7 @@ import useSigning from '../signing/useSigning.js';
 // « Modifier un PDF » : ouvrir un ou plusieurs PDF (ou des photos), écrire dessus, cocher, masquer, signer, ranger les pages,
 // remplir le formulaire, puis télécharger le PDF. Tout se passe dans le navigateur : le fichier ne part pas sur le serveur.
 
-const HINTS = { field: 'Cliquez sur la page là où cette personne doit signer (le cadre s’agrandit par son coin).', cover: 'Cliquez sur la page : un rectangle blanc cache ce qui est dessous (on peut écrire par-dessus ensuite).', signature: 'Cliquez sur la page à l’endroit où signer.', image: 'Cliquez sur la page à l’endroit où poser l’image.' };
+const HINTS = { edit: 'Cliquez sur une ligne du PDF pour la réécrire : même taille, même style. La croix remet le texte d’origine.', field: 'Cliquez sur la page là où cette personne doit signer (le cadre s’agrandit par son coin).', cover: 'Cliquez sur la page : un rectangle blanc cache ce qui est dessous (on peut écrire par-dessus ensuite).', signature: 'Cliquez sur la page à l’endroit où signer.', image: 'Cliquez sur la page à l’endroit où poser l’image.' };
 
 // Ce qu'un clic pose sur la page, centré sur le clic (le texte commence au clic).
 function newItem(tool, page, { x, y }, stamp) {
@@ -112,6 +112,14 @@ export default function PdfEditor({ opened, sender, onSent }) {
     setStamp({ src, ratio: w / h });
     setTool('image');
   };
+  // « Modifier le texte » : la ligne d'origine est recouverte de la couleur du fond, et réécrite à l'identique, modifiable.
+  const editLine = (page, line, { ink, paper }) => {
+    const size = Math.round(line.size * 10) / 10;
+    const item = { id: crypto.randomUUID(), page, type: 'text', text: line.text, size, x: line.x, y: line.base - BASELINE * size, font: line.font, color: ink, line: line.key, fresh: true,
+      cover: { x: line.x - 1, y: line.top - 1, w: line.w + 2, h: line.h + 2, color: paper } };
+    doc.addItem(item);
+    setSelected(item.id);
+  };
   const place = (page, point) => {
     const item = newItem(tool, page, point, { signature, image: stamp, field: { signer: signing.person } }[tool]);
     doc.addItem(item);
@@ -130,7 +138,7 @@ export default function PdfEditor({ opened, sender, onSent }) {
   const status = converting && <p className="funding-hint" role="status">Conversion en PDF… (quelques secondes)</p>;
   if (!doc.pages.length) return <><Welcome onFiles={open} onBlank={doc.addBlank} />{status}{error && <p className="doc-error" role="alert">{error}</p>}</>;
   return <div className="pdf-editor">
-    <Toolbar tool={tool} onChoose={choose} signature={signature} onNewSignature={() => setPadOpen(true)} chosen={chosen} onResize={size => doc.updateItem(chosen.id, { size })}
+    <Toolbar tool={tool} onChoose={choose} signature={signature} onNewSignature={() => setPadOpen(true)} chosen={chosen} onResize={size => doc.updateItem(chosen.id, { size })} onStyle={change => doc.updateItem(chosen.id, change)}
       people={signing.people} person={signing.person} onPerson={index => { signing.setPerson(index); setTool('field'); }} onPeople={() => signing.setEditing(true)} canSend={signing.canSend} onSend={() => signing.setSending(true)}
       busy={busy} onSave={save} onAdd={open} onClose={() => { if (window.confirm('Fermer ce document ? Ce qui n’a pas été téléchargé sera perdu.')) { doc.reset(); setSelected(null); } }} />
     <input ref={imageInput} type="file" accept="image/*" hidden onChange={pickImage} />
@@ -140,7 +148,7 @@ export default function PdfEditor({ opened, sender, onSent }) {
     <div className="pdf-body">
       <PageList pages={doc.pages} viewer={doc.viewer} onChange={changePage} onBlank={doc.addBlank} />
       <div className="pdf-pages" ref={column}>{doc.pages.map(page => <PageView key={page.key} page={page} viewer={page.source && doc.viewer(page.source)} width={width} items={doc.items.filter(item => item.page === page.key)} tool={tool} selected={selected}
-        people={signing.people} onPlace={place} onSelect={setSelected} onChange={doc.updateItem} onRemove={id => { doc.removeItem(id); setSelected(null); }} />)}</div>
+        people={signing.people} onPlace={place} onEditLine={editLine} onSelect={setSelected} onChange={doc.updateItem} onRemove={id => { doc.removeItem(id); setSelected(null); }} />)}</div>
     </div>
     {signing.editing && <People people={signing.people} onClose={() => signing.setEditing(false)} onDone={next => { signing.applyPeople(next); setTool('field'); }} />}
     {signing.sending && <SendModal title={(doc.sources[0]?.name || '').replace(/\.pdf$/i, '')} people={signing.people} onSend={signing.send} onClose={() => signing.setSending(false)} />}

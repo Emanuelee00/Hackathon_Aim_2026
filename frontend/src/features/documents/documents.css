@@ -107,3 +107,28 @@
   .sign-person { grid-template-columns: 14px 1fr auto; }
   .sign-person .field:nth-of-type(2) { grid-column: 2 / 3; }
 }
+
+/* Modifier le texte d'un PDF : les lignes cliquables, puis le fond qui recouvre la ligne d'origine. */
+.pdf-cover { position: absolute; pointer-events: none; }
+.pdf-line { position: absolute; padding: 0; border: 1px dashed rgba(122, 63, 153, .45); border-radius: 3px; background: rgba(122, 63, 153, .06); cursor: text; }
+.pdf-line:hover, .pdf-line:focus-visible { border-style: solid; border-color: #7a3f99; background: rgba(122, 63, 153, .16); outline: none; }
+.pdf-no-text { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); width: min(90%, 460px); margin: 0; padding: 10px 14px; border-radius: 10px; background: #fff4d6; color: #6b4a00; font-size: 14px; text-align: center; box-shadow: 0 4px 14px rgba(0, 0, 0, .08); }
+.pdf-size select { padding: 4px 6px; border-radius: 8px; border: 1px solid #d8d0df; background: white; font-size: 13px; }
+.pdf-size input[type=color] { width: 32px; height: 32px; padding: 2px; border: 1px solid #d8d0df; border-radius: 8px; background: white; cursor: pointer; }
+.pdf-size .icon-button.is-on { background: #682a7f; color: white; }
+
+/* Convertir */
+.convert { display: grid; gap: 16px; }
+.convert-files { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 4px; color: var(--muted); }
+.convert-files strong { color: #1a1729; }
+.convert-title { margin: 6px 0 0; font-size: 18px; }
+.convert-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.convert-card { display: grid; gap: 8px; }
+.convert-card > button { display: grid; gap: 4px; height: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: white; text-align: left; cursor: pointer; font: inherit; }
+.convert-card > button:hover:not(:disabled), .convert-card.is-chosen > button { border-color: #682a7f; box-shadow: 0 0 0 2px rgba(104, 42, 127, .15); }
+.convert-card > button:disabled { opacity: .6; cursor: progress; }
+.convert-card strong { color: #682a7f; font-size: 16px; }
+.convert-card span { color: #4b4456; font-size: 14px; }
+.convert-card em { color: var(--muted); font-size: 12px; font-style: normal; text-transform: uppercase; letter-spacing: .04em; }
+.convert-password { display: flex; gap: 8px; align-items: end; }
+.convert-password .field { flex: 1; }
