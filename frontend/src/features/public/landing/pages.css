@@ -8,11 +8,11 @@
 .cm-home .hero-text p.hero-sub { max-width: 34rem; font-size: clamp(18px, 2.3vw, 24px); font-weight: 400; line-height: 1.5; animation: ht-fade 0.9s ease 1.7s both; }
 @keyframes ht-rise { from { transform: translateY(108%); } to { transform: none; } }
 @keyframes ht-ink { to { transform: scaleX(1) rotate(-1.4deg); } }
-@keyframes ht-ink-text { from { color: #fff; } to { color: var(--violet); } }
+@keyframes ht-ink-text { from { color: #fff; } to { color: var(--mark-ink, var(--violet)); } }
 @keyframes ht-fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .cm-home .hero-text p.hero-eyebrow, .cm-home .hero-text p.hero-sub, .cm-home .hero-title .ht > span, .cm-home .hero-title mark.ht-mark, .cm-home .hero-title mark.ht-mark::before { animation: none; }
-  .cm-home .hero-title mark.ht-mark { color: var(--violet); }
+  .cm-home .hero-title mark.ht-mark { color: var(--mark-ink, var(--violet)); }
   .cm-home .hero-title mark.ht-mark::before { transform: scaleX(1) rotate(-1.4deg); }
 }
 /* La ville qui s'écrit : en violet, sur une petite pastille rose (lisible sur la photo, comme « Tremplins » et « Femmes »). */

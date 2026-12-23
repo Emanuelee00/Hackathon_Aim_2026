@@ -37,7 +37,7 @@
 .site-item[data-lifted] { box-shadow: 0 12px 26px rgba(40,20,50,.25); border-color: #c9a6d6; cursor: grabbing; }
 /* L'éditeur à gauche, l'aperçu de la page à droite (l'un sous l'autre sur un écran étroit). */
 .site-split { display: grid; gap: 18px; align-items: start; }
-@media (min-width: 1100px) { .site-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } .site-preview { position: sticky; top: 12px; } }
+@media (min-width: 1100px) { .site-split { grid-template-columns: minmax(400px, 0.8fr) minmax(0, 1.35fr); } .site-preview { position: sticky; top: 12px; } }
 .site-split .site-panel { max-width: none; }
 .site-preview { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .site-preview-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
@@ -45,3 +45,44 @@
 .site-preview-devices { display: inline-flex; gap: 6px; }
 .site-preview-box { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: white; box-shadow: 0 10px 28px rgba(40, 20, 50, .12); }
 .site-preview-box iframe { position: absolute; top: 0; border: 0; transform-origin: top left; }
+/* Barre du haut, toujours visible : la section, l'état, « Enregistrer et publier ». */
+.site-bar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .96); box-shadow: 0 8px 22px rgba(40, 20, 50, .10); backdrop-filter: blur(6px); }
+.site-bar.is-changed { border-color: #e0b44a; background: rgba(255, 248, 230, .97); }
+.site-bar-text { display: grid; flex: 1 1 200px; line-height: 1.2; }
+.site-bar-text span { color: var(--muted); font-size: 13px; }
+.site-bar.is-changed .site-bar-text span { color: #8a5a00; font-weight: 700; }
+.site-bar-text span::before { content: "● "; color: #2f7d6b; }
+.site-bar.is-changed .site-bar-text span::before { color: #e0a400; }
+.site-bar-error { margin: -6px 0 12px; }
+.site-tip { margin: 0; padding: 10px 14px; border-radius: 12px; background: #eaf1ff; color: #17398f; font-size: 14px; font-weight: 600; }
+@media (min-width: 1100px) { .site-preview { top: 84px !important; } }
+/* Un texte : son nom, « Aa Style », le champ. */
+.site-text { display: flex; flex-direction: column; gap: 6px; border-radius: 12px; transition: box-shadow .3s, background .3s; }
+.site-text-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.site-text-head label { color: var(--muted); font-size: 13px; font-weight: 700; }
+.site-text.is-flash { box-shadow: 0 0 0 4px rgba(31, 94, 232, .35); background: #eef3ff; }
+.site-look-button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: white; color: var(--violet, #682a7f); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.site-look-button span { font-family: Georgia, serif; font-size: 14px; }
+.site-look-button:hover, .site-look-button[aria-expanded="true"] { border-color: #682a7f; background: #f6effa; }
+.site-look-button.is-styled { border-color: #1f5ee8; color: #1f5ee8; }
+/* « Aa » : police, taille, gras, italique, couleur (comme dans Word). */
+.text-look { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; padding: 10px 12px; border: 1px solid #d9c8e2; border-radius: 12px; background: #faf6fc; }
+.text-look > label, .text-look-size { display: grid; gap: 3px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.text-look select { min-width: 190px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: white; font: inherit; font-size: 14px; }
+.text-look-stepper { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: white; }
+.text-look-stepper input { width: 56px; padding: 6px 4px; border: 0; text-align: center; font: inherit; font-size: 15px; font-weight: 700; }
+.text-look-stepper button { width: 32px; border: 0; background: #f1e8f5; font-size: 18px; font-weight: 700; cursor: pointer; }
+.text-look-stepper button:hover { background: #e3d1ec; }
+.text-look-toggles { display: flex; gap: 4px; }
+.text-look-toggles button, .text-look-colors > button { cursor: pointer; }
+.text-look-toggles button { width: 36px; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: white; font-family: Georgia, serif; font-size: 16px; }
+.text-look-toggles .is-bold { font-weight: 900; }
+.text-look-toggles .is-italic { font-style: italic; }
+.text-look-toggles button[aria-pressed="true"] { border-color: #682a7f; background: #682a7f; color: white; }
+.text-look-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.text-look-colors > button { width: 24px; height: 24px; padding: 0; border: 2px solid white; border-radius: 50%; background: var(--swatch); box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
+.text-look-colors > button[aria-pressed="true"] { box-shadow: 0 0 0 2px #1f5ee8; }
+.text-look-picker { position: relative; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); color: white; font-weight: 900; cursor: pointer; }
+.text-look-picker input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.text-look-reset { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+.text-look-note { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 12.5px; }

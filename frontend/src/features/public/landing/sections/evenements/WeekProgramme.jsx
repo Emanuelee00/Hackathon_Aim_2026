@@ -1,10 +1,11 @@
+import { edit } from '../../textStyle.js';
 import { useEffect, useState } from 'react';
 
 import { socials } from '../../shell/HomeShell.jsx';
 import FeaturedEvent from './FeaturedEvent.jsx';
 import { cleanTitle, colorOf, dayNames, demoEvents, fullMonths, isFeatured, isoDate, mondayOf } from './agenda.js';
 
-export default function WeekProgramme({ title }) {
+export default function WeekProgramme({ title, styles }) {
   const [weeks, setWeeks] = useState(4);
   const [events, setEvents] = useState(null); // null = loading, false = unavailable
   const [query, setQuery] = useState('');
@@ -67,7 +68,7 @@ export default function WeekProgramme({ title }) {
   return <div className="pg">
     <div className="pg-top">
       <div>
-        <h2 id="evenements-titre">{title}</h2>
+        <h2 id="evenements-titre" {...edit('events', styles, 'title')}>{title}</h2>
       </div>
       <label className="pg-search">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>

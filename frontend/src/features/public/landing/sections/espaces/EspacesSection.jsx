@@ -1,3 +1,4 @@
+import { edit } from '../../textStyle.js';
 import { useRef, useState } from 'react';
 
 import { spaceById } from '../../../../../shared/data/spaces.js';
@@ -17,10 +18,11 @@ export default function EspacesSection({ spaces, publicSpaces }) {
     if (first) setSpaceActive(Math.min(publicSpaces.length - 1, Math.round(el.scrollLeft / (first.offsetWidth + parseFloat(getComputedStyle(el).columnGap || 0)))));
   };
   const requestSpaces = requestSpacesOf(publicSpaces);
+  const e = key => edit('spaces', spaces.styles, key);
   return <>
     <section id="espaces" className="block" aria-labelledby="espaces-titre">
-      <p className="kicker">{spaces.kicker}</p>
-      <h2 id="espaces-titre">{spaces.title}</h2>
+      <p className="kicker" {...e('kicker')}>{spaces.kicker}</p>
+      <h2 id="espaces-titre" {...e('title')}>{spaces.title}</h2>
       <div className="home-spaces" ref={spacesRef} onScroll={onSpacesScroll}>{publicSpaces.map(space => <a key={space.id} className="space" href={space.link ? space.link.url : spaceById[space.space] ? '#demande' : '#contact'} {...(space.link ? { target: '_blank', rel: 'noopener noreferrer' } : spaceById[space.space] ? { onClick: () => setPicked({ space: space.space, at: Date.now() }) } : {})}>
         <img src={space.photo} alt="" loading="lazy" style={{ objectPosition: space.focus }} />
         <h3 className="space-title">{space.name}</h3>

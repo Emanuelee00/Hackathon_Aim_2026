@@ -175,6 +175,51 @@ KEY = re.compile(r"^[a-zA-Z][a-zA-Z0-9]{0,29}$")
 PHOTO = re.compile(r"^(|/foto/[\w./-]+|/api/espaces-a-louer/photos/[\w-]+)$")
 LINK = re.compile(r"^(|https?://\S+|mailto:\S+|#[\w-]+|/[\w./#-]*)$")
 MAX_CONTENT = 300_000
+# The look of a text (« Aa » in « Site »): a font of the list, a size in points, a colour #rrggbb, bold and italic.
+FONTS = {"amiamie", "round", "raleway", "georgia", "arial", "courier"}
+COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def check_look(look) -> None:
+    if not isinstance(look, dict) or not set(look) <= {
+        "font",
+        "size",
+        "color",
+        "bold",
+        "italic",
+    }:
+        raise HTTPException(422, "Style de texte invalide.")
+    if "font" in look and look["font"] not in FONTS:
+        raise HTTPException(422, "Police inconnue.")
+    size = look.get("size", 12)
+    if (
+        isinstance(size, bool)
+        or not isinstance(size, (int, float))
+        or not 6 <= size <= 150
+    ):
+        raise HTTPException(422, "Taille de texte : entre 6 et 150.")
+    if "color" in look and not (
+        isinstance(look["color"], str) and COLOR.match(look["color"])
+    ):
+        raise HTTPException(422, "Couleur invalide.")
+    if any(not isinstance(look.get(key, False), bool) for key in ("bold", "italic")):
+        raise HTTPException(422, "Style de texte invalide.")
+
+
+def check_styles(styles) -> None:
+    """A section's `styles`: a look per text, or per list a look per text of its items."""
+    if not isinstance(styles, dict):
+        raise HTTPException(422, "Style de texte invalide.")
+    for value in styles.values():
+        if (
+            isinstance(value, dict)
+            and value
+            and all(isinstance(item, dict) for item in value.values())
+        ):
+            for look in value.values():
+                check_look(look)
+        else:
+            check_look(value)
 
 
 def check_value(value, key: str = "", depth: int = 0) -> None:
@@ -232,6 +277,9 @@ def save_content(body: Content, user: Team) -> dict:
     ):
         raise HTTPException(422, "Ordre des sections invalide.")
     check_value(content)
+    for section in SECTIONS & set(content):
+        if isinstance(content[section], dict) and "styles" in content[section]:
+            check_styles(content[section]["styles"])
     if len(json.dumps(content)) > MAX_CONTENT:
         raise HTTPException(413, "Contenu trop long.")
     check_photos(content)

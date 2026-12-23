@@ -1,3 +1,4 @@
+import { edit } from '../../textStyle.js';
 
 // Violet wave closing the band above and below (same as the platform's public site).
 function Wave({ className }) {
@@ -5,13 +6,14 @@ function Wave({ className }) {
 }
 
 export default function PillarsSection({ pillars }) {
+  const e = (key, list) => edit('pillars', pillars.styles, key, list);
   return <section className="landing-band" aria-labelledby="pillars-title">
     <div className="landing-wrap">
       <h2 id="pillars-title" className="sr-only">Ce que l’on vit Chez Marthe</h2>
       <div className="pillars">{pillars.items.map((pillar, index) => <article key={`${pillar.title}-${index}`} className="pillar">
         <img src={pillar.photo} alt="" loading="lazy" />
-        <h3>{pillar.title}</h3>
-        <p>{pillar.text}</p>
+        <h3 {...e('title', { key: 'items', index })}>{pillar.title}</h3>
+        <p {...e('text', { key: 'items', index })}>{pillar.text}</p>
       </article>)}</div>
     </div>
     <Wave className="wave wave-bottom" />

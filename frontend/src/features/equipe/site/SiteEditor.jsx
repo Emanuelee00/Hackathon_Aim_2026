@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useStore } from '../../../app/store.jsx';
 import Icon from '../../../shared/components/Icon.jsx';
 import { PageIntro } from '../../../shared/components/Primitives.jsx';
@@ -6,6 +6,7 @@ import { spaceUrl } from '../../../shared/lib/spaces.js';
 import { defaultSite, sectionAnchors, sectionOrder } from '../../public/landing/siteContent.js';
 import RentalCards from './RentalCards.jsx';
 import SitePreview from './SitePreview.jsx';
+import TextLook from './TextLook.jsx';
 import { SITE_PHOTOS, move, moveTo } from './rentalCards.js';
 import { shrinkPhoto } from '../../../shared/lib/images.js';
 import { SITE_SECTIONS, checkSection, cleanSection } from './schema.js';
@@ -14,8 +15,26 @@ import usePointerSort from '../../../shared/lib/hooks/usePointerSort.js';
 import './rentals.css';
 import './site.css';
 
-// « Site » : la page d'accueil section par section. Pour chacune : l'afficher ou la cacher, changer ses textes et ses photos,
-// ajouter, ranger ou retirer les éléments de ses listes. « Enregistrer et publier » met la page à jour tout de suite.
+// « Site » : la page d'accueil section par section. Pour chacune : l'afficher ou la cacher, changer ses textes (et leur aspect :
+// police, taille, couleur), ses photos, ajouter, ranger ou retirer les éléments de ses listes. Un clic sur un texte de l'aperçu
+// ouvre son champ. « Enregistrer et publier » (barre du haut, toujours visible) met la page à jour tout de suite.
+
+// What the fields share with the editor: the looks (chosen and shown), which « Aa » is open, the text being edited.
+const Editing = createContext(null);
+
+// A look kept in the section's `styles`: « title » or, for a list's texts, « items.title » (one look for every item).
+export function putLook(styles = {}, path, look) {
+  const [first, second] = path.split('.');
+  const clean = look && Object.keys(look).length ? look : null;
+  const next = { ...styles };
+  if (second) {
+    const inner = { ...(next[first] || {}) };
+    if (clean) inner[second] = clean; else delete inner[second];
+    if (Object.keys(inner).length) next[first] = inner; else delete next[first];
+  } else if (clean) next[first] = clean; else delete next[first];
+  return next;
+}
+const lookAt = (styles, path) => path.split('.').reduce((value, part) => value?.[part], styles) || {};
 
 async function call(method, body) {
   const response = await fetch('/api/site/contenu', body ? { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { method }).catch(() => null);
@@ -59,8 +78,33 @@ function PhotoField({ field, value, onChange }) {
   </div>;
 }
 
+// A line or a paragraph: its label, « Aa » for its look, the text; a click on it in the preview lands here.
+function TextField({ field, value, onChange, list }) {
+  const editing = useContext(Editing);
+  const id = list ? `${list.key}.${list.index}.${field.key}` : field.key;
+  const path = list ? `${list.key}.${field.key}` : field.key;
+  const open = editing.lookOpen === id;
+  const chosen = lookAt(editing.styles, path);
+  const styled = Object.keys(chosen).length > 0;
+  const Input = field.type === 'textarea' ? 'textarea' : 'input';
+  return <div className={`field site-text${open ? ' is-open' : ''}`}>
+    <div className="site-text-head">
+      <label htmlFor={`site-field-${id}`}>{field.label}</label>
+      {(editing.shown[path] || styled) && <button type="button" className={`site-look-button${styled ? ' is-styled' : ''}`} aria-expanded={open} title="Police, taille et couleur" onClick={() => editing.setLookOpen(open ? null : id)}><span aria-hidden="true">Aa</span>{styled ? 'Style modifié' : 'Style'}</button>}
+    </div>
+    {open && <TextLook chosen={chosen} shown={editing.shown[path]} shared={list ? list.shared : ''} onChange={look => editing.setLook(path, look)} />}
+    <Input id={`site-field-${id}`} rows={field.type === 'textarea' ? 4 : undefined} value={value || ''} onFocus={() => editing.point(id)} onChange={event => onChange(event.target.value)} />
+  </div>;
+}
+
 function ListField({ field, value = [], onChange }) {
   const [open, setOpen] = useState(null);
+  const editing = useContext(Editing);
+  // A text of this list clicked in the preview: its item opens.
+  useEffect(() => {
+    const [list, index] = editing.request?.key.split('.') || [];
+    if (list === field.key && /^\d+$/.test(index || '')) setOpen(Number(index));
+  }, [editing.request]);
   const set = (index, item) => onChange(value.map((current, at) => (at === index ? item : current)));
   const sort = usePointerSort((from, to) => { onChange(moveTo(value, from, to)); setOpen(null); });
   return <fieldset className="site-list"><legend>{field.label}</legend>
@@ -73,13 +117,13 @@ function ListField({ field, value = [], onChange }) {
         <button type="button" className="icon-button" aria-label="Descendre" disabled={index === value.length - 1} onClick={() => { onChange(move(value, index, 1)); setOpen(null); }}><Icon name="down" size={15} /></button>
         <button type="button" className="icon-button rental-delete" aria-label={`Retirer ${item[field.titleKey] || field.itemLabel}`} onClick={() => { onChange(value.filter((_, at) => at !== index)); setOpen(null); }}><Icon name="trash" size={15} /></button>
       </div>
-      {open === index && <div className="site-item-body"><Fields fields={field.fields} values={item} onChange={next => set(index, next)} /></div>}
+      {open === index && <div className="site-item-body"><Fields fields={field.fields} values={item} list={{ key: field.key, index, shared: `tous les éléments de « ${field.label} »` }} onChange={next => set(index, next)} /></div>}
     </div>)}
     <button type="button" className="text-link site-add" onClick={() => { onChange([...value, { ...field.blank }]); setOpen(value.length); }}><Icon name="plus" size={15} />Ajouter {field.itemLabel}</button>
   </fieldset>;
 }
 
-function Fields({ fields, values, onChange }) {
+function Fields({ fields, values, onChange, list }) {
   const set = (key, value) => onChange({ ...values, [key]: value });
   return fields.map(field => {
     const value = values[field.key];
@@ -87,8 +131,8 @@ function Fields({ fields, values, onChange }) {
     if (field.type === 'list') return <ListField key={field.key} field={field} value={value} onChange={next => set(field.key, next)} />;
     if (field.type === 'bool') return <label key={field.key} className="site-check"><input type="checkbox" checked={value !== false} onChange={event => set(field.key, event.target.checked)} /> {field.label}</label>;
     if (field.type === 'lines') return <label key={field.key} className="field"><span>{field.label}</span><textarea rows={4} value={(value || []).join('\n')} onChange={event => set(field.key, event.target.value.split('\n'))} /></label>;
-    if (field.type === 'textarea') return <label key={field.key} className="field"><span>{field.label}</span><textarea rows={4} value={value || ''} onChange={event => set(field.key, event.target.value)} /></label>;
-    return <label key={field.key} className="field"><span>{field.label}</span><input value={value || ''} onChange={event => set(field.key, event.target.value)} /></label>;
+    if (field.type === 'url') return <label key={field.key} className="field"><span>{field.label}</span><input value={value || ''} onChange={event => set(field.key, event.target.value)} /></label>;
+    return <TextField key={field.key} field={field} value={value} list={list} onChange={next => set(field.key, next)} />;
   });
 }
 
@@ -99,6 +143,22 @@ export default function SiteEditor() {
   const [drafts, setDrafts] = useState({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [shown, setShown] = useState({}); // l'aspect de chaque texte de la section, mesuré dans l'aperçu
+  const [lookOpen, setLookOpen] = useState(null);
+  const [pointed, setPointed] = useState(null); // le texte en cours, entouré dans l'aperçu
+  const [request, setRequest] = useState(null); // un texte cliqué dans l'aperçu : { key, at }
+  useEffect(() => {
+    if (!request) return undefined;
+    const timer = setTimeout(() => {
+      const element = document.getElementById(`site-field-${request.key}`);
+      if (!element) return;
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      element.focus({ preventScroll: true });
+      element.closest('.site-text')?.classList.add('is-flash');
+      setTimeout(() => element.closest('.site-text')?.classList.remove('is-flash'), 1400);
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [request]);
   useEffect(() => {
     fetch('/api/site').then(response => (response.ok ? response.json() : Promise.reject(new Error()))).then(data => setSaved(data.content || {}), () => { setSaved({}); setError('Le contenu du site n’a pas pu être chargé.'); });
   }, []);
@@ -115,8 +175,23 @@ export default function SiteEditor() {
   const changed = JSON.stringify(draft) !== JSON.stringify(current);
   // Ce que l'aperçu montre : la page publiée, avec le brouillon de la section ouverte.
   const preview = { ...saved, [tab]: draft };
-  const choose = id => { setTab(id); setError(''); try { sessionStorage.setItem('marthe-site-tab', id); } catch { /* pour cette visite */ } };
+  const choose = id => { setTab(id); setError(''); setShown({}); setLookOpen(null); setPointed(null); try { sessionStorage.setItem('marthe-site-tab', id); } catch { /* pour cette visite */ } };
   const edit = next => setDrafts(all => ({ ...all, [tab]: next }));
+  const pick = key => {
+    const [section, ...rest] = key.split('.');
+    if (!SITE_SECTIONS.some(item => item.id === section)) return;
+    if (section !== tab) choose(section);
+    const id = rest.join('.');
+    setLookOpen(id);
+    setPointed(id);
+    setRequest({ key: id, at: Date.now() });
+  };
+  const editing = {
+    styles: draft.styles || {}, shown, lookOpen, setLookOpen, request,
+    setLook: (path, look) => edit({ ...draft, styles: putLook(draft.styles, path, look) }),
+    point: setPointed,
+  };
+  const discard = () => setDrafts(all => { const next = { ...all }; delete next[tab]; return next; });
   const publish = async (content, keepDraft = false) => {
     setBusy(true); setError('');
     try {
@@ -154,8 +229,17 @@ export default function SiteEditor() {
     <div className="doc-tabs site-tabs" role="tablist">{order.map(id => SITE_SECTIONS.find(item => item.id === id)).map((item, index) => <button key={item.id} type="button" role="tab" data-drag={tabs.state(index)} {...tabs.handle(index)} {...tabs.target(index)} aria-selected={tab === item.id} className={`doc-tab${tab === item.id ? ' active' : ''}${({ ...defaultSite[item.id], ...(saved[item.id] || {}) }).visible === false ? ' is-hidden' : ''}`} onClick={() => choose(item.id)}>
       {item.label}{drafts[item.id] && JSON.stringify(drafts[item.id]) !== JSON.stringify({ ...defaultSite[item.id], ...(saved[item.id] || {}) }) ? ' •' : ''}
     </button>)}</div>
+    <div className={`site-bar${changed ? ' is-changed' : ''}`}>
+      <div className="site-bar-text"><strong>{section.label}</strong><span>{changed ? 'Modifications pas encore publiées' : 'Tout est publié'}</span></div>
+      {saved[tab] && !changed && <button type="button" className="text-link" disabled={busy} onClick={restore}>Revenir au contenu d’origine</button>}
+      {changed && <button type="button" className="button button-quiet button-small" disabled={busy} onClick={discard}>Annuler mes changements</button>}
+      <button type="button" className="button button-dark" disabled={busy || !changed} onClick={save}><Icon name="check" size={16} />{busy ? 'Publication…' : 'Enregistrer et publier'}</button>
+    </div>
+    {error && <p className="doc-error site-bar-error" role="alert">{error}</p>}
+    <Editing.Provider value={editing}>
     <div className="site-split">
     <section className="panel site-panel">
+      <p className="site-tip"><span aria-hidden="true">👆</span> Cliquez sur un texte dans l’aperçu pour le modifier. « Aa Style » à côté d’un texte : police, taille, couleur.</p>
       <p className="funding-hint">{section.hint}</p>
       <div className="site-visible-row">
         <label className="site-check site-visible"><input type="checkbox" checked={draft.visible !== false} onChange={event => edit({ ...draft, visible: event.target.checked })} /> Afficher cette section sur le site</label>
@@ -165,15 +249,10 @@ export default function SiteEditor() {
         </span>
       </div>
       <div className="site-fields"><Fields fields={section.fields} values={draft} onChange={edit} /></div>
-      {error && <p className="doc-error" role="alert">{error}</p>}
-      <div className="rental-actions">
-        <button type="button" className="button button-dark" disabled={busy || !changed} onClick={save}>{busy ? 'Publication…' : 'Enregistrer et publier'}</button>
-        {changed && <button type="button" className="button button-quiet" onClick={() => setDrafts(all => { const next = { ...all }; delete next[tab]; return next; })}>Annuler mes changements</button>}
-        {saved[tab] && <button type="button" className="text-link" disabled={busy} onClick={restore}>Revenir au contenu d’origine</button>}
-      </div>
     </section>
-    <SitePreview content={preview} section={tab} />
+    <SitePreview content={preview} section={tab} focus={pointed ? `${tab}.${pointed}` : ''} onPick={pick} onMeasured={setShown} />
     </div>
+    </Editing.Provider>
     {tab === 'spaces' && <div className="site-cards"><RentalCards embedded /></div>}
   </>;
 }

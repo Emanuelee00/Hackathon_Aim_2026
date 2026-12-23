@@ -131,3 +131,30 @@ def test_a_photo_stays_while_the_content_or_a_card_uses_it(client_as):
     assert anonymous.get(url).status_code == 200
     team.delete("/api/site/contenu")
     assert anonymous.get(url).status_code == 404
+
+
+def test_the_team_changes_the_look_of_a_text_within_limits(client_as):
+    team = clients(client_as)[0]
+    looks = {
+        "title": {"font": "georgia", "size": 40, "color": "#1f5ee8", "bold": True},
+        "items": {"title": {"size": 18.5, "italic": True}},
+    }
+    saved = team.put(
+        "/api/site/contenu", json={"content": {"involve": {"styles": looks}}}
+    )
+    assert saved.status_code == 200
+    assert saved.json()["content"]["involve"]["styles"] == looks
+    for bad in (
+        {"title": {"font": "comic"}},
+        {"title": {"size": 400}},
+        {"title": {"color": "red; background: url(x)"}},
+        {"title": {"bold": "yes"}},
+        {"title": {"weight": 900}},
+        {"items": {"title": {"size": "big"}}},
+    ):
+        assert (
+            team.put(
+                "/api/site/contenu", json={"content": {"involve": {"styles": bad}}}
+            ).status_code
+            == 422
+        ), bad

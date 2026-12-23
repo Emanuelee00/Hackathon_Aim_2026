@@ -58,7 +58,7 @@ export default function Landing() {
     place: () => <LieuSection place={place} />,
     team: () => <TeamSection team={team} />,
     pillars: () => <PillarsSection pillars={pillars} />,
-    events: () => <EvenementsSection title={content.events.title} />,
+    events: () => <EvenementsSection title={content.events.title} styles={content.events.styles} />,
     spaces: () => <EspacesSection spaces={spaces} publicSpaces={publicSpaces} />,
     partners: () => <PartenairesSection partners={partners} />,
     involve: () => <InvolveSection involve={involve} />,
