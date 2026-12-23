@@ -77,4 +77,15 @@ def test_without_libreoffice_the_team_is_told(team, tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", str(tmp_path))
     response = send(team, "Convention.docx")
     assert response.status_code == 503
-    assert "pas installée" in response.json()["detail"]
+    assert "ne se convertissent pas sur ce serveur" in response.json()["detail"]
+
+
+def test_the_page_knows_whether_office_files_can_be_converted(
+    team, tmp_path, monkeypatch
+):
+    monkeypatch.setenv("PATH", str(tmp_path / "nothing"))
+    assert team.get("/api/documents/convertir").json() == {"office": False}
+
+
+def test_with_libreoffice_the_page_offers_office_files(team, office):
+    assert team.get("/api/documents/convertir").json() == {"office": True}

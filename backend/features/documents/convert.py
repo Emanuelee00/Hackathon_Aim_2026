@@ -71,7 +71,8 @@ def with_office(data: bytes, suffix: str, target: str) -> bytes:
     if not program:
         raise HTTPException(
             503,
-            "La conversion de ce type de fichier n’est pas installée sur ce serveur (LibreOffice).",
+            "Les fichiers Word, Excel et PowerPoint ne se convertissent pas sur ce serveur : enregistrez-le en PDF "
+            "depuis Word, Excel ou PowerPoint (Fichier › Enregistrer sous › PDF), puis ouvrez le PDF ici.",
         )
     with tempfile.TemporaryDirectory(prefix="marthe-convert-") as folder:
         work = Path(folder)
@@ -121,6 +122,12 @@ def converted(
         "ouvert": lambda: pdf_tools.unlock(data, password),
     }
     return tools[target](), TYPES.get(target, TYPES["pdf"])
+
+
+@router.get("")
+def available(user: Team) -> dict:
+    """Whether Word, Excel and PowerPoint files can be converted here (LibreOffice is optional: not in the image today)."""
+    return {"office": office() is not None}
 
 
 @router.post("")

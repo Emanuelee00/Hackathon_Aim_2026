@@ -1,3 +1,10 @@
+// Le serveur sait-il convertir Word, Excel et PowerPoint (LibreOffice) ? Demandé une fois.
+let office = null;
+export function officeReady() {
+  office ??= fetch('/api/documents/convertir').then(response => (response.ok ? response.json() : {}), () => ({})).then(data => data.office === true);
+  return office;
+}
+
 // Une conversion faite par le serveur (backend/features/documents/convert.py) : le fichier part, le résultat revient.
 export async function serverConvert(file, target, password = '') {
   const form = new FormData();

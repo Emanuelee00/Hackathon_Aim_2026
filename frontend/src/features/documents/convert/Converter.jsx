@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from '../../../shared/components/Icon.jsx';
 import { download } from '../../../shared/lib/exports.js';
 import { baseName } from './browser.js';
 import { CONVERSIONS, KIND_LABELS, kindOf } from './formats.js';
-import { serverConvert } from './server.js';
+import { officeReady, serverConvert } from './server.js';
 import { zip } from './zip.js';
 
 // « Convertir » : choisir un ou plusieurs fichiers du même type, puis ce qu'ils doivent devenir. Le résultat se télécharge (un ZIP
@@ -30,7 +30,10 @@ export default function Converter({ onOpen }) {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [done, setDone] = useState(null);
+  const [office, setOffice] = useState(true);
+  useEffect(() => { officeReady().then(setOffice); }, []);
   const kind = files.length ? kindOf(files[0]) : null;
+  const officeKind = ['text', 'sheet', 'slides'].includes(kind);
   const choose = list => {
     setError(''); setDone(null); setChosen(null);
     const kinds = new Set(list.map(kindOf));
@@ -58,14 +61,15 @@ export default function Converter({ onOpen }) {
       <Icon name="rotate" size={30} />
       <h2>{files.length ? `${files.length} ${KIND_LABELS[kind]}${files.length > 1 ? 's' : ''} à convertir` : 'Convertir un fichier'}</h2>
       {files.length ? <ul className="convert-files">{files.map(file => <li key={`${file.name}-${file.size}`}><strong>{file.name}</strong> · {size(file.size)}</li>)}</ul>
-        : <p>PDF, photos, Word, LibreOffice, Excel, PowerPoint… Glissez un ou plusieurs fichiers ici, ou choisissez-les.</p>}
+        : <p>{office ? 'PDF, photos, Word, LibreOffice, Excel, PowerPoint…' : 'PDF ou photos.'} Glissez un ou plusieurs fichiers ici, ou choisissez-les.</p>}
       <div className="doc-actions"><button type="button" className="button button-dark" onClick={() => input.current.click()}><Icon name="upload" size={16} />{files.length ? 'Choisir d’autres fichiers' : 'Choisir sur l’ordinateur'}</button></div>
       <input ref={input} type="file" multiple hidden onChange={event => { choose([...event.target.files]); event.target.value = ''; }} />
     </div>
     {error && <p className="doc-error" role="alert">{error}</p>}
     {done && <p className="sign-ok" role="status"><Icon name="check" size={16} />« {done.name} » est téléchargé{done.count > 1 ? ` (${done.count} fichiers)` : ''}.
       {done.pdf && <button type="button" className="text-link" onClick={() => onOpen({ bytes: done.pdf.bytes, name: done.pdf.name })}>L’ouvrir dans l’éditeur</button>}</p>}
-    {kind && <>
+    {officeKind && !office && <p className="doc-error" role="alert">Les fichiers Word, Excel et PowerPoint ne se convertissent pas sur ce serveur. Enregistrez-le en PDF depuis Word, Excel ou PowerPoint (Fichier › Enregistrer sous › PDF), puis convertissez ou ouvrez le PDF ici.</p>}
+    {kind && !(officeKind && !office) && <>
       <h3 className="convert-title">Convertir en</h3>
       <div className="convert-grid">{CONVERSIONS[kind].filter(conversion => !conversion.all || conversion.id !== 'merge' || files.length > 1).map(conversion => <div key={conversion.id} className={`convert-card${chosen === conversion.id ? ' is-chosen' : ''}`}>
         <button type="button" disabled={Boolean(busy)} onClick={() => convert(conversion)}>
