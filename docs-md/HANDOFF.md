@@ -9,11 +9,18 @@ cosa è stato deciso e perché, e cosa resta da fare. Ordine di lettura: questo 
 
 ## 0. In produzione dal 23/12/2026: Documents, cappella 3D, editor del sito, invio di devis e fatture
 
-Branch `documents` unito in `main` (fast-forward) e VM aggiornata il 23/12/2026, su richiesta dell'utente.
+Branch `documents` unito in `main` (fast-forward, `863cda2`) e VM aggiornata il 23/12/2026, su richiesta dell'utente.
+**Lezione del giorno**: la prima ricostruzione (con LibreOffice) ha esaurito i 2 GB di RAM della VM (swap assente): sito e SSH
+bloccati ~15 minuti, ricostruzione fermata con `pkill`, il vecchio container è ripartito da solo. Rimedi: **LibreOffice tolto
+dall'immagine** (riga commentata in `deploy/Dockerfile.prod`) e **file di swap da 2 GB** sulla VM (`/swapfile`, in `/etc/fstab`,
+gratis: usa il disco). Dopo, la ricostruzione è durata ~4 minuti con il sito sempre online. Lanciarla staccata dalla sessione
+SSH: `nohup sh -c "docker compose up -d --build app > ~/build.log 2>&1; echo EXIT \$? >> ~/build.log" &`.
 **Per tornare indietro**: codice = tag `main-prima-documents-2026-12-23` (`294cfc6`); immagine =
 `deploy-app:prima-documents-2026-12-23-1232` (anche `deploy-app:precedente`); database = `~/backup-2026-12-23-1232.sql.gz`;
 configurazione = `~/config-2026-12-23-1232.tgz` (`.env`, `secrets/`, `Caddyfile`, `docker-compose.yml`); copia dei due file sul
-PC in `~/backups-chezmarthe/`. Nessuna migrazione del database: le novità salvano documenti JSON nello store.
+PC in `~/backups-chezmarthe/`. **Immagini sulla VM**: quella in uso più le **2 di backup più recenti** (oggi
+`prima-documents-2026-12-23-1232` e `prima-password-2026-12-02-1505`); le più vecchie si cancellano (regola dell'utente, 23/12).
+Le immagini non contengono dati: database nel volume `pgdata`, file segreti in `deploy/secrets/`. Nessuna migrazione del database: le novità salvano documenti JSON nello store.
 
 - **Documents** (`features/documents/`, front e back; voce « Documents » dello spazio équipe):
   - **PDF**: aprire, compilare, firmare, aggiungere testo/immagini/caselle, ruotare, togliere pagine (anche l'ultima, chiude
@@ -22,10 +29,11 @@ PC in `~/backups-chezmarthe/`. Nessuna migrazione del database: le novità salva
     (copia/ricerca lo trovano ancora); toglierlo davvero dal content stream è un passo possibile.
   - **Écrire**: un documento scritto nel browser e salvato in PDF.
   - **Convertir**: dal PDF → Word, Excel (tabelle), immagini, testo, un PDF per pagina, unire, alleggerire, password
-    (aggiungere/togliere); foto → PDF/JPEG/PNG/WebP; Word/Excel/PowerPoint ↔ PDF e formati ufficio con **LibreOffice**,
-    installato nell'immagine di produzione (`deploy/Dockerfile.prod`, ~+400 MB). Il browser fa quello che può (pdf.js,
+    (aggiungere/togliere); foto → PDF/JPEG/PNG/WebP. Word/Excel/PowerPoint ↔ PDF con **LibreOffice**: il codice c'è,
+    ma LibreOffice **non è nell'immagine** (~+400 MB, vedi sopra); la pagina lo chiede al server (`GET /api/documents/convertir`)
+    e per quei file spiega come salvarli in PDF. Per rimetterlo: togliere il commento in `deploy/Dockerfile.prod`. Il browser fa quello che può (pdf.js,
     pdf-lib); il server `POST /api/documents/convertir` (`convert.py`, `pdf_tools.py` con pdfplumber MIT, niente AGPL).
-    In locale LibreOffice non c'è: quelle conversioni sono provate con un finto `soffice` nei test.
+    LibreOffice non è provato con il vero programma: i test usano un finto `soffice`.
   - **Signatures** (tipo DocuSign): si manda un PDF a firmatari esterni con un link personale (`/signer/<token>`, token
     salvati solo come hash), firma col dito o il mouse, consenso, copia firmata con pagina-certificato a tutti
     (`records.py`, `stamp.py`, `mail.py`, `public.py`). Servono il servizio e-mail (c'è: SMTP IONOS) e `CANONICAL_DOMAIN`.
@@ -55,13 +63,13 @@ PC in `~/backups-chezmarthe/`. Nessuna migrazione del database: le novità salva
 `97b2b4f`), VM aggiornata e verificata (app avviata, migrazione `0004` applicata, sito e spazi 200, Trascrivi intatta).
 Storico importato in produzione da `deploy/secrets/Facturation.xlsx`: 21 fatture, 10 devis, 17 schede clienti; prossimi
 numeri `FA-2026-021` e `DE-2026-011`.
-**Per tornare indietro**: codice = tag `main-prima-impact-2026-12-02` (`779fd49`); immagine = `deploy-app:prima-impact-2026-12-02`
-(anche `deploy-app:precedente`); database = `~/backup-2026-12-02-1314.sql.gz`; configurazione = `~/config-2026-12-02-1314.tgz`
+**Per tornare indietro**: codice = tag `main-prima-impact-2026-12-02` (`779fd49`); immagine: cancellata il 23/12/2026
+(non conteneva dati, solo il programma; per quella versione: tag di codice + ricostruzione); database = `~/backup-2026-12-02-1314.sql.gz`; configurazione = `~/config-2026-12-02-1314.tgz`
 (`.env`, `secrets/`, `Caddyfile`, `docker-compose.yml`). Copia dei due file sul PC: `~/backups-chezmarthe/`.
 I branch `impact` e `factures` sono ora uguali a `main` (si possono cancellare).
 **Secondo aggiornamento, 02/12/2026 13:42** (`86735dc`, solo colori dei temi scuri: storico, clienti, tarifs, assistente):
 backup `~/backup-2026-12-02-1342.sql.gz` e `~/config-2026-12-02-1342.tgz` (anche in `~/backups-chezmarthe/` sul PC), immagine
-`deploy-app:prima-temi-2026-12-02-1342`. Su richiesta dell'utente **si tengono entrambi i backup** del 02/12 (13:14 e 13:42).
+`deploy-app:prima-temi-2026-12-02-1342` cancellata il 23/12/2026. Su richiesta dell'utente **si tengono entrambi i backup** del 02/12 (13:14 e 13:42).
 **Password (02/12/2026)**: ogni account la cambia da solo in « Mot de passe » (accanto a « Se déconnecter », tutti gli
 spazi; le altre sessioni dell'account si chiudono). Le password non sono leggibili da nessuno (solo hash, scelta voluta):
 se un'associazione la dimentica, il webmaster ne dà una nuova con `reset_password` (`deploy/README.md` §2, in locale
