@@ -11,10 +11,10 @@ export default function PageList({ pages, viewer, onChange, onBlank }) {
         <span>{index + 1}</span>
       </button>
       <div className="pdf-thumb-actions">
-        <button type="button" className="icon-button" aria-label={`Monter la page ${index + 1}`} disabled={index === 0} onClick={() => onChange(page.key, -1)}><Icon name="up" size={14} /></button>
-        <button type="button" className="icon-button" aria-label={`Descendre la page ${index + 1}`} disabled={index === pages.length - 1} onClick={() => onChange(page.key, 1)}><Icon name="down" size={14} /></button>
-        <button type="button" className="icon-button" aria-label={`Tourner la page ${index + 1}`} onClick={() => onChange(page.key, 'turn')}><Icon name="rotate" size={14} /></button>
-        <button type="button" className="icon-button rental-delete" aria-label={`Retirer la page ${index + 1}`} disabled={pages.length === 1} onClick={() => onChange(page.key, 'remove')}><Icon name="trash" size={14} /></button>
+        <button type="button" className="icon-button" aria-label={`Monter la page ${index + 1}`} title="Monter" disabled={index === 0} onClick={() => onChange(page.key, -1)}><Icon name="up" size={14} /></button>
+        <button type="button" className="icon-button" aria-label={`Descendre la page ${index + 1}`} title="Descendre" disabled={index === pages.length - 1} onClick={() => onChange(page.key, 1)}><Icon name="down" size={14} /></button>
+        <button type="button" className="icon-button" aria-label={`Tourner la page ${index + 1}`} title="Tourner d’un quart de tour" onClick={() => onChange(page.key, 'turn')}><Icon name="rotate" size={14} /></button>
+        <button type="button" className="icon-button rental-delete" aria-label={`Retirer la page ${index + 1}`} title="Retirer cette page" onClick={() => onChange(page.key, 'remove')}><Icon name="trash" size={14} /></button>
       </div>
     </li>)}
     <li><button type="button" className="text-link pdf-add-blank" onClick={onBlank}><Icon name="plus" size={14} />Page blanche</button></li>

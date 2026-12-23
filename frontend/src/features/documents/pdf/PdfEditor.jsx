@@ -63,6 +63,11 @@ export default function PdfEditor({ opened, sender, onSent }) {
   const [width, setWidth] = useState(760);
   const column = useRef(null);
   const imageInput = useRef(null);
+  // Retirer la dernière page qui reste ferme le document (retour à l'accueil), après confirmation.
+  const changePage = (key, change) => {
+    if (change !== 'remove' || doc.pages.length > 1) return doc.changePage(key, change);
+    if (window.confirm('C’est la dernière page : la retirer ferme le document. Continuer ?')) { doc.reset(); setSelected(null); setTool(null); }
+  };
   const [converting, setConverting] = useState(false);
   const open = async files => {
     setError(''); setConverting(files.some(file => OFFICE.test(file.name)));
@@ -133,7 +138,7 @@ export default function PdfEditor({ opened, sender, onSent }) {
     {status}{error && <p className="doc-error" role="alert">{error}</p>}
     <FormFields sources={doc.sources} values={doc.values} onChange={doc.setValue} />
     <div className="pdf-body">
-      <PageList pages={doc.pages} viewer={doc.viewer} onChange={doc.changePage} onBlank={doc.addBlank} />
+      <PageList pages={doc.pages} viewer={doc.viewer} onChange={changePage} onBlank={doc.addBlank} />
       <div className="pdf-pages" ref={column}>{doc.pages.map(page => <PageView key={page.key} page={page} viewer={page.source && doc.viewer(page.source)} width={width} items={doc.items.filter(item => item.page === page.key)} tool={tool} selected={selected}
         people={signing.people} onPlace={place} onSelect={setSelected} onChange={doc.updateItem} onRemove={id => { doc.removeItem(id); setSelected(null); }} />)}</div>
     </div>
