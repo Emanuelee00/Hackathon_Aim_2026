@@ -15,7 +15,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel
 
 from .docx import fill_docx
-from .mail import Sending, document_mail, log
+from .mail import Drafting, Sending, document_mail, draft, log
 from .models import (
     FORMATS,
     TITLES,
@@ -71,6 +71,13 @@ def take_number(kind: str, used: Used, user: Team) -> dict:
     number = used.number or next_number(kind, this_year())
     record_number(kind, number)
     return {"number": number, "next": next_number(kind, this_year())}
+
+
+@router.post("/{kind}/message")
+def message(kind: str, drafting: Drafting, user: Team) -> dict:
+    """The e-mail as it would leave (subject, text, addresses), for the team to read and change before sending."""
+    check_kind(kind)
+    return draft(kind, drafting) | {"ready": mailer.configured()}
 
 
 @router.post("/{kind}/envoyer")

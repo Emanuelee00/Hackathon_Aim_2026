@@ -26,34 +26,57 @@ TEMPLATE_OF = {"devis": "quote", "facture": "invoice"}
 Email = Annotated[str, Field(max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")]
 
 
-class Sending(BaseModel):
+class Drafting(BaseModel):
+    """What the e-mail's text is made from: the document, and the event it is for (if any)."""
+
     model_config = ConfigDict(str_strip_whitespace=True)
-    to: Email
     document: Document
     event: Text = ""  # the event's name and date, for the e-mail's text
     event_date: dt.date | None = None
 
 
-def document_mail(kind: str, sending: Sending) -> EmailMessage:
-    document = sending.document
+class Sending(Drafting):
+    to: Email
+    # Written by the team in the sending window; empty: the text of the « Messages » page.
+    subject: Annotated[str, Field(max_length=300)] = ""
+    message: Annotated[str, Field(max_length=10000)] = ""
+    # Where the client's answer goes. The e-mail itself always leaves from the site's address (MAIL_FROM): the mail service only
+    # sends from the association's own domain, and another sender would look forged and land in spam.
+    reply_to: Email | None = None
+
+
+def draft(kind: str, drafting: Drafting) -> dict:
+    """The subject and text the client would get, from the « Messages » page, and the addresses it leaves from and answers go to."""
+    document = drafting.document
     amounts = totals(document)
     values = {
         "nom": document.name,
         "numero": document.number,
         "montant": money(amounts["due"] if kind == "facture" else amounts["total"]),
-        "evenement": sending.event or document.nature or TITLES[kind].lower(),
+        "evenement": drafting.event or document.nature or TITLES[kind].lower(),
         "date_evenement": french_date(
-            (sending.event_date or document.date).isoformat()
+            (drafting.event_date or document.date).isoformat()
         ),
         "contact": messages.contact_address(),
     }
     subject, body = messages.current(TEMPLATE_OF[kind])
+    return {
+        "subject": messages.render(subject, values),
+        "message": messages.render(body, values),
+        "from": messages.funding_from(),
+        "reply_to": messages.contact_address(),
+    }
+
+
+def document_mail(kind: str, sending: Sending) -> EmailMessage:
+    document = sending.document
+    text = draft(kind, sending)
     mail = EmailMessage()
-    mail["Subject"] = messages.render(subject, values)
-    mail["From"] = messages.funding_from()
+    mail["Subject"] = sending.subject or text["subject"]
+    mail["From"] = text["from"]
     mail["To"] = sending.to
-    mail["Reply-To"] = messages.contact_address()
-    mail.set_content(messages.render(body, values))
+    mail["Reply-To"] = sending.reply_to or text["reply_to"]
+    mail.set_content(sending.message or text["message"])
     name = f"{TITLES[kind].capitalize()} {document.number}".replace("/", "-")
     mail.add_attachment(
         make_pdf(kind, document),

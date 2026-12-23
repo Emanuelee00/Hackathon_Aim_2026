@@ -200,3 +200,13 @@ mark.ph { color: inherit; }
 .client-fields .doc-wide { grid-column: 1 / -1; }
 .client-card h4 { margin: 6px 0 0; }
 @media (max-width: 760px) { .clients, .client-fields { grid-template-columns: 1fr; } }
+
+/* « Envoyer par e-mail » */
+.send-doc { display: grid; gap: 12px; }
+.send-doc textarea { min-height: 200px; font: inherit; line-height: 1.45; }
+.send-doc-attachment { display: flex; align-items: center; gap: 8px; margin: 0; color: #682a7f; font-weight: 600; }
+.send-doc-addresses { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; padding: 12px 14px; border-radius: 12px; background: #f6f2f8; }
+.send-doc-addresses p { display: grid; gap: 2px; margin: 0; }
+.send-doc-addresses small { color: var(--muted); }
+.doc-sent { display: flex; align-items: center; gap: 8px; margin: 0; color: #2f7d6b; font-weight: 600; }
+@media (max-width: 640px) { .send-doc-addresses { grid-template-columns: 1fr; } }

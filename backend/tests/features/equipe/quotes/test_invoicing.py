@@ -266,3 +266,38 @@ def test_a_discount_line_is_taken_off_but_never_below_zero():
 def test_an_invoice_names_the_quote_it_follows():
     document = modeles.Document.model_validate({**BODY, "quote": "DE-2026-011"})
     assert modeles.heading(document) == "Location de la Chapelle · Devis n° DE-2026-011"
+
+
+def test_the_team_reads_the_email_then_writes_its_own_text_and_answer_address(
+    client_as, monkeypatch
+):
+    team, resident, _ = teams(client_as)
+    drafting = {key: value for key, value in SENDING.items() if key != "to"}
+    shown = team.post("/api/modeles/devis/message", json=drafting).json()
+    assert shown["subject"] == "Chez Marthe : votre devis n° 2026-014"
+    assert "Bonjour Association Soleil & Co" in shown["message"]
+    assert "@" in shown["from"] and "@" in shown["reply_to"]
+    assert resident.post("/api/modeles/devis/message", json=drafting).status_code == 403
+
+    sent = []
+    monkeypatch.setattr(mailer, "configured", lambda: True)
+    monkeypatch.setattr(mailer, "deliver", lambda mail: sent.append(mail) or True)
+    own = {
+        **SENDING,
+        "subject": "Votre devis pour le séminaire",
+        "message": "Bonjour Awa,\nVoici le devis dont nous avons parlé.\nVéronique",
+        "reply_to": "veronique@chezmarthe.org",
+    }
+    assert team.post("/api/modeles/devis/envoyer", json=own).status_code == 200
+    mail = sent[0]
+    assert mail["Subject"] == "Votre devis pour le séminaire"
+    assert mail["Reply-To"] == "veronique@chezmarthe.org"
+    assert mail["From"] == shown["from"]  # always the site's address
+    assert (
+        "Voici le devis dont nous avons parlé."
+        in mail.get_body(("plain",)).get_content()
+    )
+    (attachment,) = mail.iter_attachments()
+    assert attachment.get_filename() == "Devis 2026-014.pdf"
+    bad = team.post("/api/modeles/devis/envoyer", json={**own, "reply_to": "nimporte"})
+    assert bad.status_code == 422

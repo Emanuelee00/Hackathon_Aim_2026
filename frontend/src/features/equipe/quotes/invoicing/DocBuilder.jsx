@@ -7,6 +7,7 @@ import AddToHistory from '../history/AddToHistory.jsx';
 import ClientList from '../clients/ClientList.jsx';
 import { findClient, useKnownClients } from '../clients/clients.js';
 import PriceManager from './PriceManager.jsx';
+import SendDocModal from './SendDocModal.jsx';
 import { designationOf } from './priceList.js';
 
 // Créer un devis ou une facture : à gauche le client et les prestations (avec les tarifs à cliquer), à droite l'aperçu du document.
@@ -31,6 +32,8 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
   const [editing, setEditing] = useState(false);
   // A document just downloaded: the page offers to add it to the history, on its client's card.
   const [downloaded, setDownloaded] = useState(null);
+  const [sending, setSending] = useState(false);
+  const [sentTo, setSentTo] = useState('');
   const lastLine = useRef(null);
   const set = (name, value) => setDoc(current => ({ ...current, [name]: value }));
   const clients = useKnownClients();
@@ -81,6 +84,13 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
     try { await downloadDoc(kind, doc, extension); setDownloaded(doc); } catch (failure) { setError(failure.message); } finally { setBusy(''); }
   };
 
+  // Seul (pas dans la fenêtre Comptabilité, qui a son propre envoi) : « Envoyer par e-mail », avec le PDF joint.
+  const openSending = () => {
+    setError(''); setSentTo('');
+    const problem = checkDoc(kind, doc);
+    if (problem) return setError(problem);
+    setSending(true);
+  };
   const downloads = <>
     <button type="button" className="button button-dark" disabled={!!busy} onClick={() => download('docx')}><Icon name="file" size={16} />{busy === 'docx' ? 'Préparation…' : 'Word'}</button>
     <button type="button" className="button button-dark" disabled={!!busy} onClick={() => download('pdf')}><Icon name="file" size={16} />{busy === 'pdf' ? 'Préparation…' : 'PDF'}</button>
@@ -152,12 +162,15 @@ export default function DocBuilder({ kind, groups, onSavePrices, onResetPrices, 
         <div className="doc-total-bar"><span>{kind === 'facture' ? 'À payer' : 'Total'}</span><strong>{euros(kind === 'facture' ? due : total)}</strong></div>
         <DocPreview kind={kind} doc={{ ...doc, lines: priced }} total={total} deposit={deposit} />
         {error && <p className="doc-error" role="alert">{error}</p>}
+        {sentTo && <p className="doc-sent" role="status"><Icon name="check" size={16} />{kind === 'devis' ? 'Le devis est parti' : 'La facture est partie'} à {sentTo}, avec le PDF.</p>}
         <div className="doc-actions">
           {downloads}
+          {!children && <button type="button" className="button button-dark" disabled={!!busy} onClick={openSending}><Icon name="mail" size={16} />Envoyer par e-mail</button>}
           {children ?? <button type="button" className="button button-quiet" disabled={!!busy} onClick={() => { suggested.current = ''; setDoc(blankDoc()); setError(''); suggest(); }}>Nouveau</button>}
         </div>
       </div>
     </aside>
-    {downloaded && <AddToHistory kind={kind} doc={downloaded} email={clientEmail} onClose={() => setDownloaded(null)} />}
+    {sending && <SendDocModal kind={kind} doc={doc} email={clientEmail} onClose={() => setSending(false)} onSent={to => { setSending(false); setSentTo(to); setDownloaded({ ...doc, sentTo: to }); }} />}
+    {downloaded && <AddToHistory kind={kind} doc={downloaded} email={downloaded.sentTo || clientEmail} onClose={() => setDownloaded(null)} />}
   </div>;
 }

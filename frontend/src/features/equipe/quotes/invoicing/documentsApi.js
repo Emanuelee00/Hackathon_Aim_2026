@@ -29,10 +29,16 @@ export async function downloadDoc(kind, doc, extension) {
   URL.revokeObjectURL(url);
 }
 
-// Envoie le document en PDF au client, avec le texte de la page Messages. Erreur claire si l'envoi n'est pas branché.
-export async function sendDoc(kind, doc, to, event) {
-  const response = await call(`${kind}/envoyer`, { method: 'POST', body: { to, document: toBody(kind, doc), event: event?.title || '', event_date: event?.date || null } });
-  return response.json();
+// L'e-mail tel qu'il partirait : objet et texte de la page Messages, adresse d'envoi et adresse des réponses, envoi branché ou non.
+export async function draftMail(kind, doc, event) {
+  return (await call(`${kind}/message`, { method: 'POST', body: { document: toBody(kind, doc), event: event?.title || '', event_date: event?.date || null } })).json();
+}
+
+// Envoie le document en PDF au client : avec le texte de la page Messages, ou celui écrit par l'équipe (`own` : subject, message,
+// replyTo). Erreur claire si l'envoi n'est pas branché.
+export async function sendDoc(kind, doc, to, event, own = {}) {
+  const body = { to, document: toBody(kind, doc), event: event?.title || '', event_date: event?.date || null, subject: own.subject || '', message: own.message || '', reply_to: own.replyTo || null };
+  return (await call(`${kind}/envoyer`, { method: 'POST', body })).json();
 }
 
 async function prices(method, groups) {
